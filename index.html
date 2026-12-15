@@ -102,6 +102,9 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none}
 .scard .av{width:84px;border:1px solid #2f3742;border-radius:14px;background:#202731;color:var(--tx);cursor:pointer;font:500 14px Barlow,sans-serif}
 .badge2{display:inline-block;padding:2px 10px;border-radius:12px;background:#2a3038;font-size:13px;margin-left:8px;vertical-align:middle}
 .badge2.rdy{background:var(--r2)}
+.badge2.cnc{background:#5a2420;color:#ffd9d6}
+.vis.cnc{border-color:#5a2420}
+.vis.cnc .vmain{opacity:.65}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pay .chip{min-height:60px;font-size:19px;border-radius:14px}
 .pay .chip.on{background:var(--r2);border-color:var(--r1)}
@@ -919,6 +922,7 @@ flow.addEventListener('change', async e => {
 
 // ---------- Administração (parte I) ----------
 const CATS = ['Produtos','Material','Outros'];
+const MOTIVOS_C = ['Cliente desistiu','Erro de registo','Viatura não veio'];
 const EST = {em_curso:'Em curso', em_espera:'Em espera', pronta:'Pronta', entregue:'Entregue', cancelada:'Cancelada'};
 let A = null;
 const pad2 = n => String(n).padStart(2, '0');
@@ -998,7 +1002,7 @@ function listaHist(){
   const q = norm(A.q), r = q ? A.vs.filter(x => x.chave.indexOf(q) >= 0) : A.vs, mostra = r.slice(0, 50);
   el.innerHTML = mostra.length ? mostra.map(x => {
     const n = x.at.length;
-    return '<div class="scard"><button class="main" data-ad="det" data-v="' + x.v.id + '"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span><br>' +
+    return '<div class="scard"><button class="main" data-ad="det" data-v="' + x.v.id + '"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span>' + (x.at.length && x.at[0].estado === 'cancelada' ? '<span class="badge2 cnc">Serviço cancelado</span>' : '') + '<br>' +
       esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (x.v.cor ? ' · ' + esc(x.v.cor) : '') + (x.c && x.c.nome ? '<br>' + esc(x.c.nome) : '') +
       '<br><small style="color:var(--mut)">Última: ' + fmtD(x.ultima) + ' · Total: ' + eur(x.total) + '</small></button></div>';
   }).join('') + (r.length > 50 ? '<p class="lbl">A mostrar 50 de ' + r.length + '. Refine a pesquisa.</p>' : '')
@@ -1017,23 +1021,28 @@ async function abrirDet(id){
 }
 function htmlDet(){
   const x = A.det.x, v = x.v, c = x.c, vis = A.det.vis;
-  const ent = x.at.filter(a => a.estado === 'entregue'), ds = x.at.map(a => a.entrada_em).sort((a, b) => a - b);
+  const ent = x.at.filter(a => a.estado === 'entregue'), vv = x.at.filter(a => a.estado !== 'cancelada'), ds = vv.map(a => a.entrada_em).sort((a, b) => a - b);
   const freq = ds.length >= 2 ? Math.max(1, Math.round((ds[ds.length - 1] - ds[0]) / (ds.length - 1) / 86400000)) : null;
   return hdrA(fmtMat(v.matricula), 'hist') + '<div class="fb">' +
     '<div class="sum">' + esc([v.marca, v.modelo].filter(Boolean).join(' ') || 'Viatura') + (v.cor ? ' · ' + esc(v.cor) : '') + '</div>' +
-    '<div class="kpis"><div class="kpi"><small>Visitas</small><b>' + x.at.length + '</b></div><div class="kpi"><small>Total gasto</small><b>' + eur(x.total) + '</b></div><div class="kpi"><small>Ticket médio</small><b>' + eur(ent.length ? x.total / ent.length : 0) + '</b></div></div>' +
+    '<div class="kpis"><div class="kpi"><small>Visitas</small><b>' + vv.length + '</b></div><div class="kpi"><small>Total gasto</small><b>' + eur(x.total) + '</b></div><div class="kpi"><small>Ticket médio</small><b>' + eur(ent.length ? x.total / ent.length : 0) + '</b></div></div>' +
     (freq ? '<p class="lbl">Costuma voltar a cada ~' + freq + (freq === 1 ? ' dia' : ' dias') + '.</p>' : '') +
     '<button class="chip" data-ad="lembrar">🔔 Lembrar retorno</button><div class="lbl">Cliente</div><input class="t" id="adn" placeholder="Nome" value="' + esc(c ? c.nome : '') + '" aria-label="Nome do cliente"><input class="t" id="adt" type="tel" placeholder="Telemóvel" value="' + esc(c ? c.telemovel : '') + '" aria-label="Telemóvel do cliente">' +
     '<div class="lbl">Grupo de preços</div><div class="chips">' + GRUPOS.map((g, i) => '<button class="chip' + (v.grupo === i ? ' on' : '') + '" data-ad="vgrupo" data-v="' + i + '">' + g[0] + '</button>').join('') + '</div>' +
     '<div class="lbl">Notas da viatura</div><textarea class="t" id="adnotas" placeholder="Ex.: pintura delicada, cliente exigente com o interior" aria-label="Notas da viatura">' + esc(v.notas || '') + '</textarea>' +
     '<div class="lbl">Visitas</div>' + (vis.length ? vis.map(o => {
       const a = o.a, pago = a.estado === 'entregue';
-      return '<div class="vis"><div class="line"><b>' + fmtDT(a.entrada_em) + '</b><span class="badge2' + (a.estado === 'pronta' ? ' rdy' : '') + '">' + (EST[a.estado] || a.estado) + '</span></div>' +
+      const cnc = a.estado === 'cancelada';
+      return '<div class="vis' + (cnc ? ' cnc' : '') + '"><div class="line"><b>' + fmtDT(a.entrada_em) + '</b><span class="badge2' + (a.estado === 'pronta' ? ' rdy' : cnc ? ' cnc' : '') + '">' + (cnc ? 'Serviço cancelado' : (EST[a.estado] || a.estado)) + '</span></div>' + (cnc ? '<small style="display:block;color:var(--mut)">' + (a.cancelado_em ? 'Cancelado em ' + fmtDT(a.cancelado_em) + ' · ' : '') + 'não conta na caixa nem no Cálculo</small>' + (a.motivo_cancelamento ? '<div class="obs">Motivo: ' + esc(a.motivo_cancelamento) + '</div>' : '') : '') + '<div class="vmain">' +
         '<div>' + esc(o.s.map(i => i.descricao).join(', ') || 'Sem serviços') + '</div>' +
         '<div class="line"><span>' + (pago ? 'Pago com ' + nomePag(a.forma_pagamento) : 'Valor previsto') + '</span><b>' + eur(pago ? (a.valor_recebido || 0) : (a.valor_orcado || 0)) + '</b></div>' +
         (a.observacoes ? '<div class="obs">Obs.: ' + esc(a.observacoes) + '</div>' : '') +
         o.av.map(q => '<div class="obs">⚠ ' + esc(q.tipo) + ' (' + esc(nomePos(q.pos)) + ')' + (q.descricao ? ': ' + esc(q.descricao) : '') + '</div>').join('') +
-        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '</div>';
+        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '</div>' +
+        (cnc ? '<button class="chip" style="margin-top:8px" data-ad="reativ" data-v="' + a.id + '">↩ Reativar serviço</button>'
+             : A.conf === 'cx' + a.id
+               ? '<div class="lbl">Motivo do cancelamento</div><div class="chips">' + MOTIVOS_C.map(m => '<button class="chip' + (A.mot === m ? ' on' : '') + '" data-ad="motivo" data-v="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div><input class="t" id="admot" placeholder="Escreva o motivo" value="' + esc(A.mot || '') + '" aria-label="Motivo do cancelamento" maxlength="120"><div class="orow"><button class="chip" data-ad="cancelno">Voltar</button><button class="chip on" data-ad="cancel" data-v="' + a.id + '">Confirmar cancelamento</button></div>'
+               : '<button class="chip" style="margin-top:8px" data-ad="cancel" data-v="' + a.id + '">Cancelar serviço</button>') + '</div>';
     }).join('') : '<p class="lbl">Sem visitas registadas.</p>') + '</div>';
 }
 async function guardarCli(){
@@ -1172,6 +1181,15 @@ flow.addEventListener('click', e => {
   else if (f === 'menu'){ A.view = 'menu'; A.conf = null; renderA(); }
   else if (f === 'hist') irHist();
   else if (f === 'det') abrirDet(v);
+  else if (f === 'motivo'){ A.mot = v; renderA(true); }
+  else if (f === 'cancelno'){ A.conf = null; A.mot = ''; renderA(true); }
+  else if (f === 'cancel' || f === 'reativ'){
+    const at = A.det && A.det.x.at.find(y => y.id === v); if (!at) return;
+    if (f === 'cancel' && A.conf !== 'cx' + v){ A.conf = 'cx' + v; A.mot = ''; return renderA(true); }
+    if (f === 'cancel' && !(A.mot || '').trim()) return msg('Indique o motivo do cancelamento.');
+    const vid = A.det.x.v.id, ch = f === 'cancel' ? {estado:'cancelada', estado_antes:at.estado, cancelado_em:Date.now(), motivo_cancelamento:A.mot.trim()} : {estado:at.estado_antes && at.estado_antes !== 'cancelada' ? at.estado_antes : 'em_curso', cancelado_em:null, motivo_cancelamento:null};
+    db.atendimentos.update(v, ch).then(async () => { A.conf = null; await carregarHist(); await abrirDet(vid); refresh(); msg(f === 'cancel' ? 'Serviço cancelado.' : 'Serviço reativado.'); }).catch(() => msg('Não foi possível atualizar.'));
+  }
   else if (f === 'fotos') showFotos(v).then(() => scrim.classList.add('on')).catch(() => msg('Não foi possível abrir as fotos.'));
   else if (f === 'caixa'){ A.view = 'caixa'; A.cont = ''; renderA(); }
   else if (f === 'modo'){ A.modo = v; A.cont = ''; renderA(); }
@@ -1211,6 +1229,7 @@ flow.addEventListener('input', e => {
   const id = e.target.id, v = e.target.value;
   if (id === 'adq'){ A.q = v; listaHist(); }
   else if (id === 'adcont'){ A.cont = v; updFecho(); }
+  else if (id === 'admot') A.mot = v;
   else if (id === 'adpct'){
     const p = valEur(v), box = document.getElementById('adpctbox'), out = document.getElementById('adpctv');
     if (p === null || !box || !out) return;

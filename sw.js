@@ -1,4 +1,4 @@
-const VERSAO = 'lavagem-v10';
+const VERSAO = 'lavagem-v12';
 const CASA = [
   './', 'index.html', 'manifest.webmanifest',
   'vendor/dexie.min.js', 'vendor/jszip.min.js', 'vendor/tesseract.min.js', 'vendor/fonts.css',
