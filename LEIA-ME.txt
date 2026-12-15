@@ -1,0 +1,22 @@
+CONTROLO DE LAVAGEM - pacote para instalar no telemóvel
+
+1) Subir para o GitHub Pages
+   - Crie um repositório no GitHub e envie para lá TODO o conteúdo desta pasta (index.html, sw.js, manifest.webmanifest, vendor/, icons/, .nojekyll).
+   - Em Settings > Pages escolha "Deploy from a branch", branch main, pasta / (root). O endereço fica https://SEU-UTILIZADOR.github.io/NOME-DO-REPOSITORIO/
+   - Todos os caminhos são relativos, por isso funciona dentro da subpasta do repositório.
+   Alternativa: Netlify (app.netlify.com/drop) ou Cloudflare Pages.
+
+2) Instalar no Samsung
+   - Chrome: abra o endereço, toque em ⋮ e escolha "Instalar aplicação" ou "Adicionar ao ecrã principal".
+   - Samsung Internet: toque em ☰, "Adicionar página a" e "Ecrã inicial".
+   - Abra a app uma vez com internet; depois funciona sem ligação.
+   - Para mudar o ecrã (fullscreen) numa versão já instalada, desinstale e instale de novo.
+
+3) Bloqueio
+   - A app pede um código de 6 dígitos ao abrir e depois de 2 minutos em segundo plano.
+   - O código está no index.html como hash (constantes _s e _h no início do script). Para o trocar, gere SHA-256 de (_s + novo código) em hexadecimal e substitua _h.
+   - É uma barreira de privacidade simples, não segurança forte: quem tiver acesso técnico ao ficheiro pode contorná-la.
+
+4) Dados
+   - Ficam só neste telemóvel. Faça backup com fotos em Administração > Dados e espaço e guarde o ficheiro fora do telemóvel.
+   - Ao atualizar a app, os dados mantêm-se (o endereço não pode mudar).

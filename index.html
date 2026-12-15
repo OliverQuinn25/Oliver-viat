@@ -20,7 +20,10 @@ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bott
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,system-ui,sans-serif}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:12px}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px}
+header h1{flex:1}
+.xbtn{width:44px;height:44px;border-radius:50%;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 20px Barlow,sans-serif;cursor:pointer;flex:none}
+.xbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1{font:800 22px 'Barlow Condensed',sans-serif;letter-spacing:.02em;margin:0}
 .status{font-size:14px;color:var(--mut)}
 .status b{color:var(--tx);font-weight:500}
@@ -120,6 +123,19 @@ input.money{font:800 40px 'Barlow Condensed',sans-serif;height:70px;text-align:c
 .go.blue{background:linear-gradient(180deg,var(--b1),var(--b2))}
 .oq .chip.on{background:var(--b2);border-color:var(--b1)}
 .scrim{z-index:9}
+#lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+#lock.on{display:flex}
+#lock h2{margin:0;font:800 30px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+#lock .dots{display:flex;gap:14px;height:18px}
+#lock .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #4a5361}
+#lock .dots i.f{background:var(--tx);border-color:var(--tx)}
+#lock .dots.er i{border-color:#e0443e;background:#e0443e}
+#lock .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+#lock .pad button{height:76px;border-radius:50%;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 28px Barlow,sans-serif;cursor:pointer}
+#lock .pad button:active{background:#202731}
+#lock .pad button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#lock .lm{min-height:22px;color:var(--mut);font-size:15px;text-align:center}
+
 .admb{display:block;width:100%;text-align:left;border:1px solid #2f3742;border-radius:16px;background:#151a20;color:var(--tx);padding:18px 16px;margin-bottom:10px;cursor:pointer}
 .admb b{display:block;font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
 .admb span{color:var(--mut);font-size:15px}
@@ -156,19 +172,56 @@ textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;bo
 </head>
 <body>
 <div class="app">
-  <header><h1>Controlo de Lavagem</h1><button class="status" id="status">a carregar…</button></header>
+  <header><h1>Controlo de Lavagem</h1><button class="status" id="status">a carregar…</button><button class="xbtn" id="xbtn" aria-label="Sair da aplicação">✕</button></header>
   <button class="btn in" data-go="entrada">ENTRADA<small>Registar viatura que chegou</small></button>
   <button class="btn orc" data-go="orcamento">ORÇAMENTO<small>Montar valor para o cliente</small></button>
   <button class="btn out" data-go="saida">SAÍDA<small>Receber e entregar</small><span class="badge" id="badge">0</span></button>
   <button class="adm" data-go="admin">ADMINISTRAÇÃO</button>
 </div>
 
+<div id="lock" class="on" role="dialog" aria-modal="true" aria-label="Ecrã de bloqueio"><h2>Controlo de Lavagem</h2><div class="dots" id="ldots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lm" id="lmsg" role="status">Introduza o código</div><div class="pad" id="lpad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="x" aria-label="Apagar">⌫</button></div></div>
 <div class="viewer" id="viewer"></div>
 <div class="flow" id="flow"></div>
 <div class="toast" id="toast"></div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
+// ---------- Bloqueio de acesso ----------
+const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68d739b99c021d4be8651d';
+(function(){
+  const lk = document.getElementById('lock'), dots = document.getElementById('ldots').children, lm = document.getElementById('lmsg'), wrap = document.getElementById('ldots');
+  const area = () => [document.querySelector('.app'), document.getElementById('flow'), document.getElementById('viewer')].filter(Boolean);
+  let v = '', falhas = 0, ate = 0, oculto = 0, ocupado = false;
+  const pinta = () => { for (let i = 0; i < 6; i++) dots[i].className = i < v.length ? 'f' : ''; };
+  const trava = () => { v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; };
+  const abre = () => { lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); };
+  const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+  async function confere(){
+    ocupado = true;
+    let ok = false;
+    try { ok = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(_s + v))) === _h; }
+    catch(e) { lm.textContent = 'Não foi possível validar neste ecrã.'; ocupado = false; v = ''; pinta(); return; }
+    if (ok){ falhas = 0; ocupado = false; abre(); return; }
+    falhas++; wrap.classList.add('er');
+    if (falhas >= 5){ ate = Date.now() + 30000; falhas = 0; }
+    setTimeout(() => { wrap.classList.remove('er'); v = ''; pinta(); ocupado = false; lm.textContent = ate > Date.now() ? 'Demasiadas tentativas. Aguarde 30 segundos.' : 'Código errado'; }, 450);
+  }
+  function tecla(k){
+    if (!lk.classList.contains('on') || ocupado) return;
+    if (ate > Date.now()){ lm.textContent = 'Demasiadas tentativas. Aguarde ' + Math.ceil((ate - Date.now()) / 1000) + ' s.'; return; }
+    if (k === 'x') v = v.slice(0, -1); else if (v.length < 6) v += k;
+    lm.textContent = ''; pinta();
+    if (v.length === 6) confere();
+  }
+  document.getElementById('lpad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) tecla(b.dataset.k); });
+  document.addEventListener('keydown', e => { if (!lk.classList.contains('on')) return; if (/^[0-9]$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('x'); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) oculto = Date.now();
+    else if (oculto && Date.now() - oculto > 120000) trava();
+  });
+  trava();
+})();
+
 // ---------- Base de dados local (Dexie / IndexedDB) ----------
 const db = new Dexie('lavagem');
 db.version(1).stores({
@@ -282,6 +335,20 @@ document.addEventListener('click', async (e) => {
   if (e.target === scrim) scrim.classList.remove('on');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') scrim.classList.remove('on'); });
+// ---------- Sair da app (botão X no topo do ecrã inicial) ----------
+document.getElementById('xbtn').addEventListener('click', () => {
+  sheet.innerHTML = '<h2>Sair da app?</h2><p>Os seus dados ficam guardados neste telemóvel.</p><button data-x="sair">Sair</button><button data-x="ficar">Ficar</button>';
+  scrim.classList.add('on');
+});
+sheet.addEventListener('click', e => {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  if (b.dataset.x === 'ficar'){ scrim.classList.remove('on'); return; }
+  try { window.close(); } catch(err) {}
+  setTimeout(() => {
+    sheet.innerHTML = '<h2>Quase lá</h2><p>O Android não deixa a app fechar-se sozinha. Toque no botão Recentes (ou deslize para cima a partir do fundo) e feche a app aí.</p><button data-x="ficar">OK</button>';
+  }, 350);
+});
+
 
 // ---------- Entrada (passos 1 a 3) ----------
 const flow = document.getElementById('flow'), toast = document.getElementById('toast');
