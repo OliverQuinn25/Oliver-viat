@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Controlo de Lavagem</title>
+<meta name="claude:search" content="Aplicação móvel em modo escuro para controlo diário de lavagem de carros. O ecrã inicial tem três botões grandes, Entrada, Orçamento e Saída, e uma barra de Administração em baixo. Mostra quantas viaturas estão em curso e prontas. Parecido com uma app de oficina ou estética automóvel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<script>window.APP_LOCAL=true</script>
+<script src="vendor/dexie.min.js"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--bg:#0b0d10;--tx:#f2f4f7;--mut:#8b94a1;--bar:#1a1e24;
+--g1:#37c443;--g2:#1c8f2a;--b1:#2f7de1;--b2:#1a4fa8;--r1:#e5383b;--r2:#a01d20;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,system-ui,sans-serif}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:12px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px}
+h1{font:800 22px 'Barlow Condensed',sans-serif;letter-spacing:.02em;margin:0}
+.status{font-size:14px;color:var(--mut)}
+.status b{color:var(--tx);font-weight:500}
+.btn{flex:1;position:relative;border:0;border-radius:18px;color:#fff;cursor:pointer;
+font:800 clamp(38px,11vw,56px)/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;
+box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -6px 14px rgba(0,0,0,.28);transition:transform .1s,filter .1s}
+.btn:active{transform:scale(.975);filter:brightness(.9)}
+.btn:focus-visible,.adm:focus-visible,.sheet button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.in{background:linear-gradient(180deg,var(--g1),var(--g2))}
+.orc{background:linear-gradient(180deg,var(--b1),var(--b2))}
+.out{background:linear-gradient(180deg,var(--r1),var(--r2))}
+.btn small{display:block;font:500 15px Barlow,sans-serif;letter-spacing:0;opacity:.88;margin-top:6px}
+.badge{position:absolute;top:12px;right:14px;min-width:34px;height:34px;padding:0 10px;border-radius:17px;background:#fff;color:var(--r2);
+font:800 20px/34px 'Barlow Condensed',sans-serif;display:none}
+.adm{height:54px;border:0;border-radius:14px 14px 0 0;background:var(--bar);color:var(--tx);font:600 18px 'Barlow Condensed',sans-serif;letter-spacing:.08em;cursor:pointer;border-top:1px solid #2b313a}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.scrim.on{display:flex}
+.sheet{width:100%;max-width:520px;background:#151a20;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid #2b313a}
+.sheet h2{margin:0 0 6px;font:800 28px 'Barlow Condensed',sans-serif}
+.sheet p{margin:0 0 16px;color:var(--mut);line-height:1.45}
+.sheet button{display:block;width:100%;height:52px;margin-top:10px;border-radius:12px;border:1px solid #2f3742;background:#202731;color:var(--tx);font:500 17px Barlow,sans-serif;cursor:pointer}
+.sheet button.main{background:#2f7de1;border-color:#2f7de1;font-weight:500}
+.sheet button.danger{color:#ff8a8c}
+.sheet .tag{color:var(--mut);font-size:13px;margin-top:14px}
+button.status{background:none;border:0;font:inherit;font-size:14px;color:var(--mut);cursor:pointer;padding:8px 0}
+.status::after{content:' ›'}
+.sheet{max-height:85vh;overflow:auto}
+.flow{position:fixed;inset:0;background:var(--bg);z-index:8;display:none;flex-direction:column;gap:10px;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.flow.on{display:flex}
+.fh{display:flex;align-items:center;gap:12px}
+.back{width:48px;height:48px;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:#fff;font-size:22px;cursor:pointer}
+.prog{flex:1;display:flex;gap:6px}.prog i{flex:1;height:6px;border-radius:3px;background:#2a3038}.prog i.on{background:var(--g1)}
+.fb{flex:1;overflow:auto;padding:14px 2px}
+.fb h2{font:800 30px 'Barlow Condensed',sans-serif;margin:0 0 14px}
+.lbl{color:var(--mut);font-size:14px;margin:18px 0 8px}
+.mat{width:100%;height:84px;border-radius:14px;border:2px solid #2f3742;background:#151a20;color:#fff;font:800 48px 'Barlow Condensed',sans-serif;text-align:center;letter-spacing:.12em;text-transform:uppercase}
+input.t{width:100%;height:54px;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 18px Barlow,sans-serif;padding:0 14px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 17px Barlow,sans-serif;cursor:pointer}
+.chip.on{background:var(--g2);border-color:var(--g1)}
+.sw{width:48px;height:48px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px #4a525d;cursor:pointer}
+.sw.on{border-color:#fff}
+.go{height:64px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.04em;cursor:pointer}
+.go:disabled{opacity:.35}
+.hint{margin-top:14px;padding:12px 14px;border-radius:12px;background:#12261a;border:1px solid var(--g2);line-height:1.45}
+.sum{padding:10px 12px;border-radius:12px;background:#151a20;margin-bottom:16px;line-height:1.5}
+.lnk{background:none;border:0;color:#6fa8ff;font:500 16px Barlow,sans-serif;cursor:pointer;padding:6px}
+.flow button:focus-visible,.flow input:focus-visible,.flow summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#fff;color:#0b0d10;padding:12px 18px;border-radius:12px;font-weight:500;z-index:20;display:none}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2b313a}
+.row .m{font:800 24px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.row small{display:block;color:var(--mut);margin-top:2px}
+.sheet .row button{width:auto;height:44px;margin:0;padding:0 16px;flex:none}
+.ok{color:var(--g1);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{position:relative;aspect-ratio:1;border-radius:12px;border:1px dashed #3a4350;background:#151a20;color:var(--tx);cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.slot.has{border:2px solid var(--g1)}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot em{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);font:500 11px Barlow,sans-serif;font-style:normal;padding:3px 2px;text-align:center}
+.slot .ic{font-size:22px;margin-bottom:12px}
+.sheet .slot{display:flex;height:auto;margin:0;border:1px dashed #3a4350;background:#151a20;font-size:inherit}
+.sheet .slot.has{border:2px solid var(--g1)}
+.viewer{position:fixed;inset:0;z-index:12;background:var(--bg);display:none;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
+.viewer.on{display:flex}
+.viewer button:focus-visible,.viewer input:focus-visible,.viewer a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vt{font:800 24px 'Barlow Condensed',sans-serif}
+.pic{position:relative;line-height:0;border-radius:12px;overflow:hidden;touch-action:manipulation;flex:none}
+.pic img{display:block;width:100%;height:auto;background:#000}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--r1);border:2px solid #fff;color:#fff;font:700 13px/22px sans-serif;text-align:center}
+.pin.tmp{background:#ffb703;color:#000}
+a.chip{display:inline-flex;align-items:center;text-decoration:none}
+.scard{display:flex;gap:8px;margin-bottom:10px}
+.scard .main{flex:1;text-align:left;border:1px solid #2f3742;border-radius:14px;background:#151a20;color:var(--tx);padding:14px;cursor:pointer;font:500 16px Barlow,sans-serif;line-height:1.4}
+.scard .main b{font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.scard .main.rdy{border-color:var(--r1)}
+.scard .av{width:84px;border:1px solid #2f3742;border-radius:14px;background:#202731;color:var(--tx);cursor:pointer;font:500 14px Barlow,sans-serif}
+.badge2{display:inline-block;padding:2px 10px;border-radius:12px;background:#2a3038;font-size:13px;margin-left:8px;vertical-align:middle}
+.badge2.rdy{background:var(--r2)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay .chip{min-height:60px;font-size:19px;border-radius:14px}
+.pay .chip.on{background:var(--r2);border-color:var(--r1)}
+input.money{font:800 40px 'Barlow Condensed',sans-serif;height:70px;text-align:center}
+.go.red{background:linear-gradient(180deg,var(--r1),var(--r2))}
+.line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.tk{background:#f7f5ee;color:#1a1a1a;border-radius:6px;padding:18px 16px;margin:6px 0 4px;font:500 15px/1.5 'Courier New',monospace}
+.tk h3{margin:0 0 6px;text-align:center;font:800 22px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tk hr{border:0;border-top:1px dashed #888;margin:8px 0}
+.tk .tot{font-weight:700;font-size:17px}
+.tk .ctr{text-align:center;margin-top:6px}
+.xr{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.xr .t{flex:1;width:auto;min-width:0;margin:0}
+.xr .t:first-child{flex:2}
+.xr .chip{flex:none;width:54px;padding:0;justify-content:center}
+.otot{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 0;font:800 34px 'Barlow Condensed',sans-serif}
+.orow{display:flex;gap:10px}
+.orow .go{flex:1;font-size:24px}
+.go.blue{background:linear-gradient(180deg,var(--b1),var(--b2))}
+.oq .chip.on{background:var(--b2);border-color:var(--b1)}
+.scrim{z-index:9}
+.admb{display:block;width:100%;text-align:left;border:1px solid #2f3742;border-radius:16px;background:#151a20;color:var(--tx);padding:18px 16px;margin-bottom:10px;cursor:pointer}
+.admb b{display:block;font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.admb span{color:var(--mut);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.kpi{background:#151a20;border-radius:14px;padding:12px 6px;text-align:center}
+.kpi small{display:block;color:var(--mut);font-size:13px}
+.kpi b{font:800 22px 'Barlow Condensed',sans-serif}
+.pos{color:var(--g1)}
+.neg{color:#ff8a8c}
+.nav{display:flex;align-items:center;gap:10px;margin:12px 0}
+.nav span{flex:1;text-align:center;font:500 18px Barlow,sans-serif}
+.go.sm{font-size:22px;height:56px}
+.nav .back:disabled{opacity:.3}
+.vis{border:1px solid #2b313a;border-radius:14px;padding:12px;margin-bottom:10px;background:#151a20;line-height:1.5}
+.obs{color:#ffd27d;font-size:14px;margin-top:4px}
+textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 17px Barlow,sans-serif;margin-bottom:8px}
+.wide{display:block;width:100%;height:52px;margin-top:10px;border-radius:12px;border:1px solid #2f3742;background:#202731;color:var(--tx);font:500 17px Barlow,sans-serif;cursor:pointer}
+.wide.danger{color:#ff8a8c}
+.flow input[type=search]{-webkit-appearance:none;appearance:none}
+.bigq{font:800 52px 'Barlow Condensed',sans-serif;line-height:1.1}
+.mt{font:800 24px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bar .bl{flex:0 0 44%;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bt{flex:1;height:14px;border-radius:7px;background:#232a33;overflow:hidden}
+.bar .bt i{display:block;height:100%;background:var(--b1);border-radius:7px}
+.bar b{flex:0 0 auto;min-width:44px;text-align:right;font-weight:500;font-size:15px}
+.chip.sc{text-align:left;white-space:normal;line-height:1.25;padding-top:8px;padding-bottom:8px;border-radius:18px}
+.chip small.dt{display:block;font-size:12px;font-weight:400;opacity:.75;margin-top:2px}
+.p3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.p3 .t{margin:0;text-align:center;padding:0 6px}
+.cap{display:block;color:var(--mut);font-size:12px;text-align:center;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Controlo de Lavagem</h1><button class="status" id="status">a carregar…</button></header>
+  <button class="btn in" data-go="entrada">ENTRADA<small>Registar viatura que chegou</small></button>
+  <button class="btn orc" data-go="orcamento">ORÇAMENTO<small>Montar valor para o cliente</small></button>
+  <button class="btn out" data-go="saida">SAÍDA<small>Receber e entregar</small><span class="badge" id="badge">0</span></button>
+  <button class="adm" data-go="admin">ADMINISTRAÇÃO</button>
+</div>
+
+<div class="viewer" id="viewer"></div>
+<div class="flow" id="flow"></div>
+<div class="toast" id="toast"></div>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+// ---------- Base de dados local (Dexie / IndexedDB) ----------
+const db = new Dexie('lavagem');
+db.version(1).stores({
+  clientes: 'id, nome, telemovel',
+  viaturas: 'id, &matricula, cliente_id',
+  servicos: 'id, nome, ativo',
+  atendimentos: 'id, viatura_id, estado, entrada_em',
+  atendimento_servicos: 'id, atendimento_id',
+  fotos: 'id, atendimento_id',
+  avarias: 'id, foto_id'
+});
+db.version(2).stores({ orcamentos: 'id, estado, criado_em' });
+db.version(3).stores({ despesas: 'id, data, categoria', fechos: 'data' });
+db.version(4).stores({ produtos: 'id, nome', movimentos_stock: 'id, produto_id, criado_em', lembretes: 'id, viatura_id, estado, data', config: 'chave' });
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+
+const GRUPOS = [['Grupo 1','G1'],['Grupo 2','G2'],['7 Lugares','7L']];
+const NOMES_ANTIGOS = ['Lavagem simples','Lavagem completa','Limpeza de interior','Polimento','Descontaminação','Cera protetora'];
+const CATALOGO = [
+  ['Limpeza Interior','aspiração, limpeza do pó e vidros','servico',[21,25,30]],
+  ['Limpeza Interior Maxi','limpeza interior + hidratação interior','servico',[25,30,35]],
+  ['Lavagem Exterior','','servico',[25,30,35]],
+  ['Lavagem Completa Plus','limpeza interior + exterior + brilho nos pneus + aroma','servico',[32,35,45]],
+  ['Lavagem Completa Maxi','lavagem completa plus + hidratação interior','servico',[39,42,52]],
+  ['Lavagem Completa Maxi + Tapetes','','servico',[50,55,60]],
+  ['Hidratação dos Plásticos Interior','','adicional',[18,24,30]],
+  ['Higienização A.C','','adicional',[20,20,20]],
+  ['Limpeza e Hidratação Peles','','adicional',[90,110,150]],
+  ['Limpeza de Estofos','','adicional',[90,110,150]],
+  ['Limpeza Banco Individual','','adicional',[30,30,30]],
+  ['Limpeza Banco Traseiro','','adicional',[60,60,60]]
+];
+const precoG = (s, g) => (s.precos && typeof s.precos[g] === 'number') ? s.precos[g] : s.preco_base;
+const chipSrv = (s, g, on, attrs) => '<button class="chip sc' + (on ? ' on' : '') + '" ' + attrs + '>' + esc(s.nome) + ' · ' + eur(precoG(s, g)) + (s.detalhe ? '<small class="dt">' + esc(s.detalhe) + '</small>' : '') + '</button>';
+async function seedServicos(){
+  const cv = await db.config.get('catalogo_v');
+  if (cv && cv.valor >= 2) return;
+  const todos = await db.servicos.toArray();
+  if (todos.some(s => s.precos)){ await db.config.put({chave:'catalogo_v', valor:2}); return; }
+  for (const s of todos){
+    if (NOMES_ANTIGOS.indexOf(s.nome) >= 0) await db.servicos.update(s.id, {ativo:false});
+    else await db.servicos.update(s.id, {precos:[s.preco_base, s.preco_base, s.preco_base]});
+  }
+  await db.servicos.bulkAdd(CATALOGO.map((x, i) => ({id:uid(), nome:x[0], detalhe:x[1], tipo:x[2], precos:x[3].slice(), preco_base:x[3][0], ordem:i, duracao_min:null, ativo:true})));
+  await db.config.put({chave:'catalogo_v', valor:2});
+}
+
+// ---------- Contadores do ecrã inicial ----------
+async function refresh(){
+  let curso = 0, prontas = 0;
+  try {
+    curso = await db.atendimentos.where('estado').anyOf('em_curso','em_espera').count();
+    prontas = await db.atendimentos.where('estado').equals('pronta').count();
+  } catch(e) {}
+  document.getElementById('status').innerHTML = '<b>' + curso + '</b> em curso · <b>' + prontas + '</b> prontas';
+  const b = document.getElementById('badge'), n = curso + prontas;
+  b.textContent = n; b.style.display = n ? 'block' : 'none';
+  try { const al = await alertasInfo(), ab = document.querySelector('.adm'); if (ab) ab.textContent = 'ADMINISTRAÇÃO' + (al.total ? ' · ' + al.total : ''); } catch(e) {}
+}
+
+// ---------- Painel inferior ----------
+const scrim = document.getElementById('scrim'), sheet = document.getElementById('sheet');
+const TEXTOS = {
+  entrada:['Entrada','O registo de viaturas com matrícula, serviço e fotos chega na Etapa 2.'],
+  orcamento:['Orçamento','O catálogo de serviços e o cálculo do valor chegam na Etapa 5.'],
+  saida:['Saída','O pagamento, o ticket e a entrega chegam na Etapa 4.'],
+  admin:['Administração','Caixa, stock, histórico e relatórios chegam nas Etapas 6 e 7. Para testar o ecrã inicial, use as ferramentas abaixo.']
+};
+function abrirEcra(k){
+  if (k === 'entrada') return startEntrada();
+  if (k === 'saida') return startSaida();
+  if (k === 'orcamento') return startOrc();
+  if (k === 'admin') return startAdmin();
+  const [t,p] = TEXTOS[k];
+  sheet.innerHTML = '<h2>' + t + '</h2><p>' + p + '</p>' +
+    (k === 'admin'
+      ? '<div class="tag" id="stor" style="margin:0 0 12px">A calcular espaço…</div><button class="main" data-a="demo">Adicionar viatura de teste</button>' +
+        '<button data-a="pronta">Marcar todas como prontas</button>' +
+        '<button class="danger" data-a="limpar">Apagar dados de teste</button>'
+      : '') +
+    '<button data-a="fechar">Fechar</button>';
+  scrim.classList.add('on');
+  sheet.querySelector('button').focus();
+  if (k === 'admin') storageInfo();
+}
+const LETRAS = 'ABCDEFGHJKLMNPRSTUVXZ';
+const rl = () => LETRAS[Math.floor(Math.random()*LETRAS.length)];
+const rn = () => String(Math.floor(Math.random()*100)).padStart(2,'0');
+async function adicionarDemo(){
+  const marcas = [['Renault','Clio','Cinza'],['VW','Golf','Preto'],['Toyota','Yaris','Branco'],['Seat','Ibiza','Vermelho']];
+  const [marca,modelo,cor] = marcas[Math.floor(Math.random()*marcas.length)];
+  const v = {id:uid(), matricula: rl()+rl()+rn()+rl()+rl(), marca, modelo, cor, cliente_id:null, notas:'', criado_em:Date.now()};
+  await db.viaturas.add(v);
+  await db.atendimentos.add({id:uid(), viatura_id:v.id, cliente_id:null, estado:'em_curso', km:null, observacoes:'', entrada_em:Date.now(), previsao_em:null, saida_em:null, valor_orcado:null, valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:true});
+}
+document.addEventListener('click', async (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go) return abrirEcra(go.dataset.go);
+  const a = e.target.closest('[data-a]');
+  if (a) {
+    try {
+      if (a.dataset.a === 'demo') await adicionarDemo();
+      if (a.dataset.a === 'pronta') await db.atendimentos.where('estado').equals('em_curso').modify({estado:'pronta'});
+      if (a.dataset.a === 'limpar') await Promise.all([db.atendimentos.clear(), db.viaturas.clear(), db.atendimento_servicos.clear(), db.fotos.clear(), db.avarias.clear(), db.clientes.clear(), db.orcamentos.clear()]);
+    } catch(err) {}
+    await refresh();
+    if (a.dataset.a === 'fechar') scrim.classList.remove('on');
+    else if (a.dataset.a !== 'fechar') { const n = sheet.querySelector('.tag'); if (!n) sheet.insertAdjacentHTML('beforeend','<div class="tag">Feito. O ecrã inicial já foi atualizado.</div>'); }
+    return;
+  }
+  if (e.target === scrim) scrim.classList.remove('on');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') scrim.classList.remove('on'); });
+
+// ---------- Entrada (passos 1 a 3) ----------
+const flow = document.getElementById('flow'), toast = document.getElementById('toast');
+const MARCAS = ['Renault','Peugeot','Citroën','VW','BMW','Mercedes','Audi','Toyota','Opel','Seat','Ford','Fiat'];
+const CORES = [['Branco','#f2f2f2'],['Preto','#111'],['Cinza','#7b828c'],['Prata','#c3c8cf'],['Azul','#2f6fdc'],['Vermelho','#d62f32'],['Verde','#2e8b4a'],['Bege','#c9b48a'],['Amarelo','#e8c32a']];
+const PREV = [['Hoje',0],['+1h30',1.5],['+2 h',2],['+4 h',4],['Amanhã',24]];
+let E = null;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtMat = m => m.length > 4 ? m.slice(0,2)+'-'+m.slice(2,4)+'-'+m.slice(4) : m.length > 2 ? m.slice(0,2)+'-'+m.slice(2) : m;
+const eur = n => n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const total = () => E.servicos.filter(s => E.srv.has(s.id)).reduce((a,s) => a + precoG(s, E.grupo), 0) + (E.extra || []).reduce((a,x) => a + x.preco, 0);
+const temSrv = () => E.srv.size > 0 || (E.extra || []).some(x => x.preco > 0);
+function msg(t){ toast.textContent = t; toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 2600); }
+
+async function startEntrada(){
+  const sv = (await db.servicos.toArray()).filter(s => s.ativo).sort(ordSrv);
+  E = {step:1, grupo:0, mat:'', marca:'', modelo:'', cor:'', srv:new Set(), nome:'', tel:'', prev:0, known:null, servicos:sv, fotos:[]};
+  flow.classList.add('on'); render();
+}
+
+function render(){
+  const s = E.step; let b = '', btn = '';
+  if (s === 1){
+    b = '<h2>Matrícula</h2><input class="mat" id="mat" value="'+fmtMat(E.mat)+'" placeholder="AA-00-AA" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Matrícula"><div id="hint"></div><button class="chip" style="margin-top:14px;width:100%" data-f="ocr">📷 Ler matrícula pela câmara</button><div id="ocrst" class="lbl" style="margin-top:8px" role="status"></div>';
+    btn = '<button class="go" id="next" data-f="next" disabled>SEGUINTE</button>';
+  } else if (s === 2){
+    b = '<h2>Viatura</h2><div class="lbl">Marca</div><div class="chips">' + MARCAS.map(m => '<button class="chip'+(E.marca===m?' on':'')+'" data-f="marca" data-v="'+m+'">'+m+'</button>').join('') + '</div>' +
+      '<input class="t" id="marca" style="margin-top:10px" placeholder="Outra marca" value="'+esc(E.marca)+'" aria-label="Marca">' +
+      '<div class="lbl">Modelo</div><input class="t" id="modelo" placeholder="Ex.: Clio" value="'+esc(E.modelo)+'" aria-label="Modelo">' +
+      '<div class="lbl">Cor'+(E.cor?': '+E.cor:'')+'</div><div class="chips">' + CORES.map(c => '<button class="sw'+(E.cor===c[0]?' on':'')+'" data-f="cor" data-v="'+c[0]+'" style="background:'+c[1]+'" aria-label="'+c[0]+'"></button>').join('') + '</div>';
+    btn = '<button class="go" id="next" data-f="next"'+(E.marca.trim()?'':' disabled')+'>SEGUINTE</button>';
+  } else if (s === 4){
+    const grid = POS.map(p => { const ph = E.fotos.find(x => x.posicao === p[0]); return '<button class="slot'+(ph?' has':'')+'" data-f="slot" data-v="'+p[0]+'" aria-label="'+p[1]+(ph?' (tirada)':'')+'">'+(ph?'<img src="'+ph.url+'" alt="">':'<span class="ic">📷</span>')+'<em>'+p[1]+(ph&&ph.av.length?' · '+ph.av.length+' ⚠':'')+'</em></button>'; }).join('');
+    const ext = E.fotos.filter(x => x.posicao === 'extra').map((ph,i) => '<button class="slot has" data-f="verx" data-v="'+ph.id+'"><img src="'+ph.url+'" alt=""><em>Extra '+(i+1)+(ph.av.length?' · '+ph.av.length+' ⚠':'')+'</em></button>').join('');
+    b = '<h2>Fotos</h2><p class="lbl" style="margin-top:0">Opcional: tire só as que precisar. As fotos ficam guardadas apenas neste telemóvel.</p><div class="grid">'+grid+ext+'<button class="slot" data-f="extra" aria-label="Foto extra"><span class="ic">＋</span><em>Extra</em></button></div>';
+    btn = temSrv() ? '<button class="go" id="next" data-f="reg">REGISTAR ENTRADA'+(E.fotos.length?' · '+E.fotos.length+(E.fotos.length>1?' fotos':' foto'):'')+'</button>' : '<button class="go" id="next" data-f="back">ESCOLHER SERVIÇO</button>';
+  } else {
+    const t = total();
+    b = '<h2>Serviço</h2><div class="sum"><b>'+fmtMat(E.mat)+'</b> · '+esc(E.marca)+' '+esc(E.modelo)+(E.cor?' · '+E.cor:'')+' <button class="lnk" data-f="edit">Editar</button></div>' +
+      '<div class="lbl" style="margin-top:0">Grupo da viatura</div><div class="chips">' + GRUPOS.map((g,i) => '<button class="chip'+(E.grupo===i?' on':'')+'" data-f="grupo" data-v="'+i+'">'+g[0]+'</button>').join('') + '</div>' +
+      '<div class="lbl">Serviços</div><div class="chips">' + E.servicos.filter(x => x.tipo !== 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' +
+      (E.servicos.some(x => x.tipo === 'adicional') ? '<div class="lbl">Adicionais</div><div class="chips">' + E.servicos.filter(x => x.tipo === 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' : '') +
+      (E.extra && E.extra.length ? '<div class="sum" style="margin-top:12px">Do orçamento:' + E.extra.map(x => '<div class="line"><span>' + esc(x.descricao) + '</span><span>' + eur(x.preco) + '</span></div>').join('') + '</div>' : '') + '<div class="lbl">Entrega prevista</div><div class="chips">' + PREV.map(p => '<button class="chip'+(E.prev===p[1]?' on':'')+'" data-f="prev" data-v="'+p[1]+'">'+p[0]+'</button>').join('') + '</div>' +
+      '<div class="lbl">Observações (opcional)</div><input class="t" id="obs" placeholder="Ex.: risco no pára-choques, objeto no banco" value="'+esc(E.obs)+'" aria-label="Observações">' +
+      '<details'+(E.nome||E.tel?' open':'')+'><summary class="lbl">Cliente (opcional)</summary><input class="t" id="nome" placeholder="Nome" value="'+esc(E.nome)+'" aria-label="Nome do cliente"><input class="t" id="tel" type="tel" placeholder="Telemóvel" value="'+esc(E.tel)+'" aria-label="Telemóvel"></details>';
+    btn = '<button class="go" id="next" data-f="reg"'+(temSrv()?'':' disabled')+'>REGISTAR ENTRADA'+(t?' · '+eur(t):'')+'</button><button class="lnk" style="height:48px" data-f="fotos">📷 Adicionar fotos (opcional)</button>';
+  }
+  flow.innerHTML = '<div class="fh"><button class="back" data-f="back" aria-label="Voltar">←</button><div class="prog">'+[1,2,3,4].map(i => '<i class="'+(i<=s?'on':'')+'"></i>').join('')+'</div></div><div class="fb">'+b+'</div>'+btn;
+  if (s === 1){ const m = document.getElementById('mat'); m.focus(); upd1(); }
+}
+
+async function upd1(){
+  const m = E.mat, nx = document.getElementById('next'), h = document.getElementById('hint');
+  if (!nx || !h) return;
+  nx.disabled = m.length !== 6; nx.textContent = 'SEGUINTE'; h.innerHTML = '';
+  if (m.length !== 6) return;
+  const v = await db.viaturas.where('matricula').equals(m).first();
+  if (m !== E.mat || E.step !== 1) return;
+  E.known = v || null;
+  if (!v) return;
+  const vis = await db.atendimentos.where('viatura_id').equals(v.id).sortBy('entrada_em');
+  const last = vis[vis.length - 1];
+  E.marca = v.marca || ''; E.modelo = v.modelo || ''; E.cor = v.cor || ''; if (typeof v.grupo === 'number') E.grupo = v.grupo;
+  if (last && !E.srv.size){
+    const its = await db.atendimento_servicos.where('atendimento_id').equals(last.id).toArray();
+    E.srv = new Set(its.map(i => i.servico_id).filter(Boolean));
+  }
+  if (m !== E.mat || E.step !== 1) return;
+  h.innerHTML = '<div class="hint"><b>'+esc(v.marca)+' '+esc(v.modelo)+'</b>'+(v.cor?' · '+esc(v.cor):'')+'<br>Já cá esteve'+(last?' em '+new Date(last.entrada_em).toLocaleDateString('pt-PT'):'')+'. Dados e serviços preenchidos.</div>';
+  nx.textContent = 'CONFIRMAR VIATURA';
+}
+
+flow.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'mat'){
+    const m = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+    if (E.known){ E.known = null; E.marca = E.modelo = E.cor = ''; E.srv = new Set(); E.grupo = 0; }
+    E.mat = m; e.target.value = fmtMat(m); upd1();
+  } else if (id === 'marca' || id === 'modelo' || id === 'nome' || id === 'tel' || id === 'obs'){
+    E[id] = e.target.value;
+    if (id === 'marca'){ const nx = document.getElementById('next'); if (nx) nx.disabled = !E.marca.trim(); }
+  }
+});
+
+flow.addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b || b.disabled) return;
+  const f = b.dataset.f, v = b.dataset.v;
+  if (f === 'back'){ if (E.step === 1){ flow.classList.remove('on'); return; } E.step = (E.step === 3 && E.known) ? 1 : E.step - 1; }
+  else if (f === 'next') E.step = (E.step === 1 && E.known) ? 3 : E.step + 1;
+  else if (f === 'edit') E.step = 2;
+  else if (f === 'marca') E.marca = (E.marca === v ? '' : v);
+  else if (f === 'cor') E.cor = (E.cor === v ? '' : v);
+  else if (f === 'srv'){ if (E.srv.has(v)) E.srv.delete(v); else E.srv.add(v); }
+  else if (f === 'prev') E.prev = Number(v);
+  else if (f === 'fotos') E.step = 4;
+  else if (f === 'grupo'){ E.grupo = Number(v); render(); }
+  else if (f === 'ocr') return lerMatricula();
+  else if (f === 'ocrpick'){ E.mat = v; E.known = null; render(); }
+  else if (f === 'slot'){ const ph = E.fotos.find(x => x.posicao === v); if (ph) return verFoto(ph, false); return pedirFoto(v); }
+  else if (f === 'verx'){ const ph = E.fotos.find(x => x.id === v); if (ph) return verFoto(ph, false); }
+  else if (f === 'extra') return pedirFoto('extra');
+  else if (f === 'reg') return registar();
+  render();
+});
+
+async function registar(){
+  try {
+    const now = Date.now(); let v = E.known, cid = v ? v.cliente_id : null;
+    const dados = {marca:E.marca.trim(), modelo:E.modelo.trim(), cor:E.cor, grupo:E.grupo};
+    if (E.nome.trim() || E.tel.trim()){ cid = uid(); await db.clientes.add({id:cid, nome:E.nome.trim(), telemovel:E.tel.trim(), notas:'', criado_em:now}); }
+    if (v) await db.viaturas.update(v.id, Object.assign({cliente_id:cid}, dados));
+    else { v = Object.assign({id:uid(), matricula:E.mat, cliente_id:cid, notas:'', criado_em:now}, dados); await db.viaturas.add(v); }
+    const sel = E.servicos.filter(s => E.srv.has(s.id)), aid = uid();
+    await db.atendimentos.add({id:aid, viatura_id:v.id, cliente_id:cid, estado:'em_curso', km:null, observacoes:(E.obs || '').trim(), entrada_em:now, previsao_em:E.prev ? now + E.prev*3600000 : null, saida_em:null, valor_orcado:total(), valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:!E.fotos.length});
+    await db.atendimento_servicos.bulkAdd(sel.map(s => ({id:uid(), atendimento_id:aid, servico_id:s.id, descricao:s.nome, preco:precoG(s, E.grupo), quantidade:1})));
+    const ext = E.extra || [];
+    if (ext.length) await db.atendimento_servicos.bulkAdd(ext.map(x => ({id:uid(), atendimento_id:aid, servico_id:null, descricao:x.descricao, preco:x.preco, quantidade:1})));
+    if (E.fromOrc) await db.orcamentos.update(E.fromOrc, {estado:'convertido', atendimento_id:aid});
+    const fotos = E.fotos;
+    for (const f of fotos){
+      await db.fotos.add({id:f.id, atendimento_id:aid, momento:'entrada', posicao:f.posicao, ficheiro:f.blob, miniatura:null, criado_em:now});
+      if (f.av.length) await db.avarias.bulkAdd(f.av.map(a => ({id:uid(), foto_id:f.id, tipo:a.tipo, descricao:a.descricao, pos_x:a.x, pos_y:a.y})));
+    }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+    flow.classList.remove('on'); await refresh();
+    sucesso({mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, srv:sel.concat((E.extra || []).map(x => ({nome:x.descricao}))), tot:total(), tel:E.tel, nome:E.nome, quando:now, fotos:fotos});
+  } catch(err) { msg('Não foi possível guardar. Tente outra vez.'); }
+}
+
+// ---------- Lista de viaturas na oficina ----------
+async function showCurso(){
+  const at = (await db.atendimentos.where('estado').anyOf('em_curso','em_espera','pronta').toArray()).sort((a,b) => b.entrada_em - a.entrada_em);
+  const rows = await Promise.all(at.map(async a => ({a, v: await db.viaturas.get(a.viatura_id), s: await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray(), nf: await db.fotos.where('atendimento_id').equals(a.id).count()})));
+  sheet.innerHTML = '<h2>Na oficina</h2>' + (rows.length ? rows.map(r =>
+    '<div class="row"><div><span class="m">'+fmtMat(r.v.matricula)+'</span><small>'+esc(r.v.marca)+' '+esc(r.v.modelo)+(r.v.cor?' · '+esc(r.v.cor):'')+'</small><small>'+esc(r.s.map(x => x.descricao).join(', '))+' · '+new Date(r.a.entrada_em).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'</small>'+(r.nf?'<button style="margin-top:6px" data-g2="'+r.a.id+'">📷 '+r.nf+(r.nf>1?' fotos':' foto')+'</button>':'')+'</div>' +
+    (r.a.estado === 'pronta' ? '<span class="ok">Pronta</span>' : '<button data-p="'+r.a.id+'">Pronta</button>') + '</div>'
+  ).join('') : '<p>Ainda não há viaturas. Toque em Entrada para registar a primeira.</p>') + '<button data-a="fechar">Fechar</button>';
+  scrim.classList.add('on');
+}
+document.getElementById('status').addEventListener('click', showCurso);
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  await db.atendimentos.update(b.dataset.p, {estado:'pronta'}); await refresh(); showCurso();
+});
+
+// ---------- Fotos (100% locais, comprimidas) ----------
+const POS = [['frente','Frente'],['tras','Trás'],['lat_esq','Lat. esq.'],['lat_dta','Lat. dta.'],['int_frente','Int. frente'],['int_tras','Int. trás'],['painel','Painel'],['mala','Mala']];
+const TIPOS = ['Risco','Amolgadela','Sujidade','Pertence','Outro'];
+const nomePos = p => { const x = POS.find(y => y[0] === p); return x ? x[1] : 'Extra'; };
+const viewer = document.getElementById('viewer');
+let V = null, D = null, G = [], slotPend = null;
+const cam = document.createElement('input');
+cam.type = 'file'; cam.accept = 'image/*'; cam.setAttribute('capture','environment'); cam.hidden = true; document.body.appendChild(cam);
+
+async function comprimir(file){
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); }
+  catch(e) { bmp = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); }); }
+  const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, k = Math.min(1, 1280 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0*k); c.height = Math.round(h0*k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.7));
+}
+function pedirFoto(pos){ slotPend = pos; cam.value = ''; cam.click(); }
+cam.addEventListener('change', async () => {
+  const file = cam.files[0]; if (!file || !slotPend) return;
+  const pos = slotPend; slotPend = null;
+  try {
+    const blob = await comprimir(file);
+    if (pos !== 'extra'){ const i = E.fotos.findIndex(x => x.posicao === pos); if (i >= 0){ URL.revokeObjectURL(E.fotos[i].url); E.fotos.splice(i, 1); } }
+    E.fotos.push({id:uid(), posicao:pos, blob:blob, url:URL.createObjectURL(blob), av:[]});
+    render();
+  } catch(err) { msg('Não foi possível ler a foto.'); }
+});
+
+function verFoto(ph, ro){ V = {ph:ph, ro:ro, tipo:'Risco', desc:'', pend:null, nome: ph.nome || fmtMat(E.mat)}; viewer.classList.add('on'); rv(); }
+function rv(){
+  const ph = V.ph;
+  const pins = ph.av.map((a,i) => '<span class="pin" style="left:'+(a.x*100)+'%;top:'+(a.y*100)+'%">'+(i+1)+'</span>').join('') + (V.pend ? '<span class="pin tmp" style="left:'+(V.pend.x*100)+'%;top:'+(V.pend.y*100)+'%">+</span>' : '');
+  let h = '<div class="fh"><button class="back" data-v2="fechar" aria-label="Fechar">←</button><span class="vt">'+esc(nomePos(ph.posicao))+'</span></div><div class="pic" id="pic"><img id="vimg" src="'+ph.url+'" alt="Foto da viatura">'+pins+'</div>';
+  if (!V.ro) h += '<div class="lbl" style="margin:0">Toque na foto para marcar uma avaria</div>';
+  if (V.pend) h += '<div class="chips">'+TIPOS.map(t => '<button class="chip'+(V.tipo===t?' on':'')+'" data-v2="tipo" data-t="'+t+'">'+t+'</button>').join('')+'</div><input class="t" id="vdesc" placeholder="Descrição (ex.: risco de 10 cm)" value="'+esc(V.desc)+'" aria-label="Descrição da avaria"><button class="go" data-v2="addav">ADICIONAR MARCA</button>';
+  h += ph.av.map((a,i) => '<div class="row"><span>'+(i+1)+'. '+esc(a.tipo)+(a.descricao?' — '+esc(a.descricao):'')+'</span>'+(V.ro?'':'<button class="lnk" data-v2="delav" data-i="'+i+'">Remover</button>')+'</div>').join('');
+  h += '<div class="chips"><a class="chip" href="'+ph.url+'" download="'+esc(V.nome+'-'+ph.posicao+'-'+ph.id.slice(0,4))+'.jpg">Guardar na galeria</a>' + (V.ro ? '' : (ph.posicao !== 'extra' ? '<button class="chip" data-v2="refazer">Refazer foto</button>' : '') + '<button class="chip" data-v2="remover">Remover foto</button>') + '</div>';
+  viewer.innerHTML = h;
+}
+viewer.addEventListener('input', e => { if (e.target.id === 'vdesc') V.desc = e.target.value; });
+// Na pré-visualização do Claude o link direto não descarrega; usa a capacidade de downloads quando existir.
+// Na app instalada (PWA) o link normal funciona.
+let dlCap = null;
+(async () => { try { dlCap = (window.claude && claude.use) ? await claude.use('downloads') : null; } catch(e) { dlCap = null; } })();
+viewer.addEventListener('click', async e => {
+  const a = e.target.closest('a[download]');
+  if (!a || !dlCap) return;
+  e.preventDefault();
+  try {
+    const blob = await (await fetch(a.href)).blob();
+    await dlCap.save({filename: a.getAttribute('download'), data: blob});
+    msg('Foto guardada.');
+  } catch(err) { if (!err || err.code !== 'declined') msg('Não foi possível guardar a foto.'); }
+});
+viewer.addEventListener('click', e => {
+  const b = e.target.closest('[data-v2]');
+  if (!b){
+    if (!V.ro && e.target.closest('#pic')){
+      const r = document.getElementById('vimg').getBoundingClientRect(), cl = n => Math.max(0, Math.min(1, n));
+      V.pend = {x:cl((e.clientX - r.left) / r.width), y:cl((e.clientY - r.top) / r.height)}; rv();
+    }
+    return;
+  }
+  const a = b.dataset.v2, ph = V.ph;
+  if (a === 'tipo'){ V.tipo = b.dataset.t; rv(); }
+  else if (a === 'addav'){ ph.av.push({tipo:V.tipo, descricao:V.desc.trim(), x:V.pend.x, y:V.pend.y}); V.pend = null; V.desc = ''; rv(); }
+  else if (a === 'delav'){ ph.av.splice(Number(b.dataset.i), 1); rv(); }
+  else if (a === 'refazer'){ viewer.classList.remove('on'); pedirFoto(ph.posicao); }
+  else if (a === 'remover'){ E.fotos = E.fotos.filter(x => x !== ph); viewer.classList.remove('on'); render(); }
+  else if (a === 'fechar'){ viewer.classList.remove('on'); if (!V.ro) render(); }
+});
+
+// ---------- Comprovante, fotos guardadas e espaço ----------
+function textoComp(d){
+  const av = d.fotos.flatMap(f => f.av.map(a => '- ' + a.tipo + ' (' + nomePos(f.posicao) + ')' + (a.descricao ? ': ' + a.descricao : '')));
+  return ['Comprovante de entrada', 'Matrícula: ' + fmtMat(d.mat), 'Viatura: ' + [d.marca, d.modelo, d.cor].filter(Boolean).join(' '),
+    'Serviços: ' + d.srv.map(s => s.nome).join(', '), 'Total previsto: ' + eur(d.tot),
+    'Entrada: ' + new Date(d.quando).toLocaleString('pt-PT', {dateStyle:'short', timeStyle:'short'}),
+    d.fotos.length ? 'Fotos registadas: ' + d.fotos.length : 'Sem fotos registadas']
+    .concat(av.length ? ['Estado à entrada:'].concat(av) : []).join('\n');
+}
+function sucesso(d){
+  D = d;
+  sheet.innerHTML = '<h2>Entrada registada</h2><p>'+fmtMat(d.mat)+' · '+esc([d.marca, d.modelo].filter(Boolean).join(' '))+' · '+eur(d.tot)+(d.fotos.length ? ' · '+d.fotos.length+(d.fotos.length>1?' fotos':' foto') : ' · sem fotos')+'</p><button class="main" data-a2="share">Partilhar comprovante</button><button data-a="fechar">Fechar</button>';
+  scrim.classList.add('on');
+}
+async function partilhar(){
+  const t = textoComp(D);
+  try {
+    const files = D.fotos.slice(0, 6).map((f,i) => new File([f.blob], fmtMat(D.mat) + '-' + f.posicao + '-' + (i+1) + '.jpg', {type:'image/jpeg'}));
+    if (navigator.canShare && files.length && navigator.canShare({files:files})){ await navigator.share({title:'Comprovante de entrada', text:t, files:files}); return; }
+    if (navigator.share){ await navigator.share({title:'Comprovante de entrada', text:t}); return; }
+  } catch(err) { if (err && err.name === 'AbortError') return; }
+  const n = D.tel.replace(/\D/g, ''), num = n.length === 9 ? '351' + n : n;
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(t), '_blank');
+}
+async function showFotos(aid){
+  const a = await db.atendimentos.get(aid), v = await db.viaturas.get(a.viatura_id), fs = await db.fotos.where('atendimento_id').equals(aid).toArray();
+  G = [];
+  for (const f of fs){
+    const av = await db.avarias.where('foto_id').equals(f.id).toArray();
+    G.push({id:f.id, posicao:f.posicao, url:URL.createObjectURL(f.ficheiro), nome:fmtMat(v.matricula), av:av.map(x => ({tipo:x.tipo, descricao:x.descricao, x:x.pos_x, y:x.pos_y}))});
+  }
+  sheet.innerHTML = '<h2>Fotos · '+fmtMat(v.matricula)+'</h2><div class="grid">'+G.map((g,i) => '<button class="slot has" data-g="'+i+'" aria-label="'+nomePos(g.posicao)+'"><img src="'+g.url+'" alt=""><em>'+nomePos(g.posicao)+(g.av.length?' · '+g.av.length+' ⚠':'')+'</em></button>').join('')+'</div><button data-a="fechar">Fechar</button>';
+}
+sheet.addEventListener('click', e => {
+  if (e.target.closest('[data-a2]')) return partilhar();
+  const g2 = e.target.closest('[data-g2]'); if (g2) return showFotos(g2.dataset.g2);
+  const g = e.target.closest('[data-g]'); if (g) verFoto(G[Number(g.dataset.g)], true);
+});
+async function storageInfo(){
+  const el = document.getElementById('stor'); if (!el) return;
+  try {
+    const est = await navigator.storage.estimate(), per = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    const mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    el.innerHTML = 'Espaço ocupado: <b>' + mb(est.usage || 0) + '</b> de ' + mb(est.quota || 0) + '. Tudo fica só neste telemóvel.<br>Armazenamento protegido: <b>' + (per ? 'sim' : 'não') + '</b>' + (per ? '' : '. Instale a app no ecrã principal para o navegador não apagar as fotos.');
+  } catch(e) { el.textContent = 'Espaço ocupado: indisponível neste navegador.'; }
+}
+
+// ---------- Saída ----------
+const PAGAM = [['mbway','MB WAY'],['dinheiro','Dinheiro'],['cartao','Cartão'],['transferencia','Transferência']];
+const nomePag = k => { const x = PAGAM.find(p => p[0] === k); return x ? x[1] : ''; };
+const numEur = s => { const n = parseFloat(String(s).replace(/\s/g,'').replace(',','.')); return isFinite(n) && n > 0 ? n : 0; };
+const fmtDT = t => new Date(t).toLocaleString('pt-PT', {dateStyle:'short', timeStyle:'short'});
+const campo = n => String(Math.round(n*100)/100).replace('.', ',');
+const totalRow = r => { const s = r.s.reduce((a,x) => a + x.preco * (x.quantidade || 1), 0); return s || r.a.valor_orcado || 0; };
+const tel351 = t => { const n = String(t || '').replace(/\D/g, ''); return n.length === 9 ? '351' + n : n; };
+const desde = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + ' min' : Math.floor(m/60) + ' h ' + (m % 60 ? String(m % 60).padStart(2,'0') : ''); };
+let S = null, TK = null;
+
+async function carregarSaida(){
+  const at = await db.atendimentos.where('estado').anyOf('em_curso','em_espera','pronta').toArray();
+  const rows = [];
+  for (const a of at){
+    const v = await db.viaturas.get(a.viatura_id); if (!v) continue;
+    const c = a.cliente_id ? await db.clientes.get(a.cliente_id) : null;
+    const s = await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray();
+    rows.push({a:a, v:v, c:c, s:s});
+  }
+  rows.sort((x, y) => (x.a.estado === 'pronta' ? 0 : 1) - (y.a.estado === 'pronta' ? 0 : 1) || y.a.entrada_em - x.a.entrada_em);
+  return rows;
+}
+async function startSaida(){
+  S = {step:1, rows:await carregarSaida(), sel:null, pag:'', val:'', ent:'', tel:'', busy:false};
+  flow.classList.add('on'); renderS();
+}
+function renderS(){
+  let b = '', btn = '';
+  if (S.step === 1){
+    b = '<h2>Saída</h2>' + (S.rows.length ? '<p class="lbl" style="margin-top:0">Toque na viatura que vai sair.</p>' + S.rows.map(r => {
+      const pr = r.a.estado === 'pronta';
+      return '<div class="scard"><button class="main'+(pr?' rdy':'')+'" data-s="pick" data-v="'+r.a.id+'"><b>'+fmtMat(r.v.matricula)+'</b><span class="badge2'+(pr?' rdy':'')+'">'+(pr?'Pronta':'Há '+desde(r.a.entrada_em))+'</span><br>'+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<br>'+esc(r.s.map(x => x.descricao).join(', ') || 'Sem serviços')+' · <b style="font-size:20px">'+eur(totalRow(r))+'</b></button><button class="av" data-s="avisar" data-v="'+r.a.id+'" aria-label="Avisar cliente que a viatura está pronta">Avisar cliente</button></div>';
+    }).join('') : '<p class="lbl">Não há viaturas na oficina. Toque em Entrada para registar a primeira.</p>');
+  } else {
+    const r = S.sel, tot = totalRow(r), val = numEur(S.val), ent = numEur(S.ent);
+    b = '<h2>Receber</h2><div class="sum"><b>'+fmtMat(r.v.matricula)+'</b> · '+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<hr style="border:0;border-top:1px solid #2b313a;margin:8px 0">'+(r.s.length ? r.s.map(x => '<div class="line"><span>'+esc(x.descricao)+((x.quantidade||1)>1?' ×'+x.quantidade:'')+'</span><span>'+eur(x.preco*(x.quantidade||1))+'</span></div>').join('') : '<div class="line"><span>Serviço</span><span>'+eur(tot)+'</span></div>')+'<div class="line" style="font-weight:500;font-size:18px;margin-top:6px"><span>Total</span><span>'+eur(tot)+'</span></div></div>' +
+      '<div class="lbl" style="margin-top:4px">Valor recebido (€)</div><input class="t money" id="sval" inputmode="decimal" autocomplete="off" value="'+esc(S.val)+'" aria-label="Valor recebido em euros"><div id="shint" class="lbl" style="margin:0 0 4px"></div>' +
+      '<div class="lbl">Forma de pagamento</div><div class="pay">'+PAGAM.map(p => '<button class="chip'+(S.pag===p[0]?' on':'')+'" data-s="pag" data-v="'+p[0]+'">'+p[1]+'</button>').join('')+'</div>' +
+      '<div id="scash"></div>' +
+      (r.c && r.c.telemovel ? '' : '<details><summary class="lbl">Telemóvel do cliente (opcional)</summary><input class="t" id="stel" type="tel" placeholder="Para enviar o ticket e o aviso" value="'+esc(S.tel)+'" aria-label="Telemóvel do cliente"></details>');
+    btn = '<button class="go red" id="sbtn" data-s="fim" disabled>RECEBER E ENTREGAR</button>';
+  }
+  flow.innerHTML = '<div class="fh"><button class="back" data-s="back" aria-label="Voltar">←</button><div class="prog">'+[1,2].map(i => '<i class="'+(i<=S.step?'on':'')+'" style="'+(i<=S.step?'background:var(--r1)':'')+'"></i>').join('')+'</div></div><div class="fb">'+b+'</div>'+btn;
+  if (S.step === 2) updS();
+}
+function updS(){
+  const r = S.sel, tot = totalRow(r), val = numEur(S.val), btn = document.getElementById('sbtn'), h = document.getElementById('shint'), c = document.getElementById('scash');
+  if (!btn) return;
+  btn.disabled = !(val > 0 && S.pag) || S.busy;
+  btn.textContent = 'RECEBER' + (val ? ' ' + eur(val) : '') + ' E ENTREGAR';
+  h.textContent = val && Math.abs(val - tot) > 0.004 ? (val < tot ? 'Desconto ou falta de ' + eur(tot - val) + ' em relação ao total.' : 'Acima do total em ' + eur(val - tot) + '.') : '';
+  if (S.pag === 'dinheiro'){
+    if (!document.getElementById('sent')) c.innerHTML = '<div class="lbl">Dinheiro entregue pelo cliente (opcional)</div><input class="t" id="sent" inputmode="decimal" placeholder="Ex.: 50" value="'+esc(S.ent)+'" aria-label="Dinheiro entregue pelo cliente"><div id="stroco" class="ok" style="font-size:20px"></div>';
+    const ent = numEur(S.ent), t = document.getElementById('stroco');
+    t.textContent = ent && val ? (ent >= val ? 'Troco: ' + eur(ent - val) : 'Faltam ' + eur(val - ent)) : '';
+  } else c.innerHTML = '';
+}
+flow.addEventListener('input', e => {
+  if (!S || !flow.classList.contains('on')) return;
+  const id = e.target.id;
+  if (id === 'sval'){ S.val = e.target.value; updS(); }
+  else if (id === 'sent'){ S.ent = e.target.value; updS(); }
+  else if (id === 'stel') S.tel = e.target.value;
+});
+flow.addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b || b.disabled || !S) return;
+  const f = b.dataset.s, v = b.dataset.v;
+  if (f === 'back'){ if (S.step === 1){ flow.classList.remove('on'); return; } S.step = 1; S.sel = null; S.pag = ''; S.ent = ''; return renderS(); }
+  if (f === 'pick'){ S.sel = S.rows.find(x => x.a.id === v); if (!S.sel) return; S.step = 2; S.val = campo(totalRow(S.sel)); S.pag = ''; S.ent = ''; return renderS(); }
+  if (f === 'pag'){ S.pag = v; flow.querySelectorAll('.pay .chip').forEach(x => x.classList.toggle('on', x.dataset.v === v)); return updS(); }
+  if (f === 'avisar') return avisar(v);
+  if (f === 'fim') return concluirSaida();
+});
+function avisar(id){
+  const r = S.rows.find(x => x.a.id === id); if (!r) return;
+  const nome = r.c && r.c.nome ? ' ' + r.c.nome : '';
+  const t = 'Olá' + nome + '! A sua viatura ' + fmtMat(r.v.matricula) + ' já está pronta para levantar. Obrigado!';
+  const n = tel351(r.c && r.c.telemovel);
+  const marcar = r.a.estado !== 'pronta' ? db.atendimentos.update(id, {estado:'pronta'}).then(() => { r.a.estado = 'pronta'; }) : Promise.resolve();
+  let p = Promise.resolve();
+  if (n) { try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
+  else if (navigator.share) p = navigator.share({text:t}).catch(() => {});
+  else { try { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
+  Promise.all([marcar, p]).then(async () => { await refresh(); S.rows = await carregarSaida(); if (S.step === 1) renderS(); msg(n ? 'Aviso preparado no WhatsApp.' : 'Viatura marcada como pronta.'); }).catch(() => msg('Não foi possível marcar como pronta.'));
+}
+async function concluirSaida(){
+  if (S.busy) return; S.busy = true;
+  const r = S.sel, val = numEur(S.val), now = Date.now();
+  try {
+    await db.atendimentos.update(r.a.id, {estado:'entregue', saida_em:now, valor_final:val, valor_recebido:val, forma_pagamento:S.pag});
+    let tel = r.c ? r.c.telemovel : '';
+    if (S.tel.trim()){
+      tel = S.tel.trim();
+      if (r.c) await db.clientes.update(r.c.id, {telemovel:tel});
+      else { const cid = uid(); await db.clientes.add({id:cid, nome:'', telemovel:tel, notas:'', criado_em:now}); await db.atendimentos.update(r.a.id, {cliente_id:cid}); await db.viaturas.update(r.v.id, {cliente_id:cid}); }
+    }
+    const itens = r.s.length ? r.s.map(x => ({d:x.descricao, p:x.preco*(x.quantidade||1)})) : [{d:'Serviço', p:val}];
+    TK = {mat:r.v.matricula, viat:[r.v.marca, r.v.modelo, r.v.cor].filter(Boolean).join(' '), itens:itens, tot:val, pag:S.pag, entrada:r.a.entrada_em, saida:now, tel:tel, nome:r.c ? r.c.nome : ''};
+    try { await lembreteAuto(r.v.id, r.a.id); } catch(e) {}
+    flow.classList.remove('on'); await refresh(); ticket();
+  } catch(err) { S.busy = false; msg('Não foi possível guardar a saída. Tente outra vez.'); }
+}
+function textoTicket(t){
+  return ['TICKET DE SAÍDA', 'Matrícula: ' + fmtMat(t.mat), t.viat ? 'Viatura: ' + t.viat : ''].filter(Boolean)
+    .concat(t.itens.map(i => '- ' + i.d + ': ' + eur(i.p)))
+    .concat(['Total pago: ' + eur(t.tot) + ' (' + nomePag(t.pag) + ')', 'Entrada: ' + fmtDT(t.entrada), 'Saída: ' + fmtDT(t.saida), 'Obrigado pela preferência!']).join('\n');
+}
+function ticket(){
+  const t = TK;
+  sheet.innerHTML = '<h2>Saída registada</h2><div class="tk"><h3>TICKET DE SAÍDA</h3><div>Matrícula: <b>'+fmtMat(t.mat)+'</b></div>'+(t.viat?'<div>'+esc(t.viat)+'</div>':'')+'<hr>'+t.itens.map(i => '<div class="line"><span>'+esc(i.d)+'</span><span>'+eur(i.p)+'</span></div>').join('')+'<hr><div class="line tot"><span>Total pago</span><span>'+eur(t.tot)+'</span></div><div>'+nomePag(t.pag)+'</div><hr><div>Entrada: '+fmtDT(t.entrada)+'</div><div>Saída: '+fmtDT(t.saida)+'</div><div class="ctr">Obrigado pela preferência!</div></div><button class="main" data-t="share">Partilhar ticket</button><button data-a="fechar">Fechar</button>';
+  scrim.classList.add('on');
+}
+sheet.addEventListener('click', e => {
+  if (!e.target.closest('[data-t="share"]') || !TK) return;
+  const t = textoTicket(TK), n = tel351(TK.tel);
+  if (navigator.share){ navigator.share({title:'Ticket de saída', text:t}).catch(() => {}); return; }
+  try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank'); } catch(err) { msg('Não foi possível abrir a partilha.'); }
+});
+
+// ---------- Orçamento ----------
+let O = null;
+const ordK = s => typeof s.ordem === 'number' ? s.ordem : 1000 + s.preco_base;
+const ordSrv = (a, b) => (a.tipo === 'adicional') - (b.tipo === 'adicional') || ordK(a) - ordK(b) || a.nome.localeCompare(b.nome);
+const TIPOS_C = [['servico','Serviço'],['adicional','Adicional']];
+function novoO(){ return {mode:'edit', grupo:0, cv2:'', cv3:'', id:null, criado:null, srv:new Set(), extra:[], xd:'', xv:'', desc:'', mat:'', marca:'', modelo:'', nome:'', tel:'', cat:[], nAb:0, lista:[], conf:null, ctipo:'servico', cn:'', cv:''}; }
+async function nAbertos(){ try { return await db.orcamentos.where('estado').equals('aberto').count(); } catch(e) { return 0; } }
+async function startOrc(){
+  O = novoO();
+  O.cat = (await db.servicos.toArray()).filter(s => s.ativo).sort(ordSrv);
+  O.nAb = await nAbertos();
+  flow.classList.add('on'); renderO();
+}
+function totaisOrc(){
+  const itens = O.cat.filter(s => O.srv.has(s.id)).map(s => ({servico_id:s.id, descricao:s.nome, preco:precoG(s, O.grupo)}))
+    .concat(O.extra.map(x => ({servico_id:null, descricao:x.descricao, preco:x.preco})));
+  const sub = itens.reduce((a, i) => a + i.preco, 0);
+  const desc = Math.min(numEur(O.desc), sub);
+  return {itens:itens, sub:sub, desc:desc, total:Math.max(0, sub - desc)};
+}
+function htmlEdit(){
+  const chip = s => chipSrv(s, O.grupo, O.srv.has(s.id), 'data-o="srv" data-v="' + s.id + '"');
+  const sv = O.cat.filter(s => s.tipo !== 'adicional'), ad = O.cat.filter(s => s.tipo === 'adicional');
+  const preenchido = O.mat || O.marca || O.modelo || O.nome || O.tel;
+  return '<div class="fh"><button class="back" data-o="back" aria-label="Fechar">←</button><span class="vt" style="flex:1">Orçamento</span><button class="lnk" data-o="lista">Em aberto (' + O.nAb + ')</button></div>' +
+    '<div class="fb oq"><div class="lbl" style="margin-top:0">Grupo da viatura</div><div class="chips">' + GRUPOS.map((g, i) => '<button class="chip' + (O.grupo === i ? ' on' : '') + '" data-o="grupo" data-v="' + i + '">' + g[0] + '</button>').join('') + '</div><div class="lbl">Serviços</div><div class="chips">' + (sv.map(chip).join('') || '<span class="lbl">Sem serviços. Adicione no catálogo.</span>') + '</div>' +
+    (ad.length ? '<div class="lbl">Adicionais</div><div class="chips">' + ad.map(chip).join('') + '</div>' : '') +
+    '<div class="lbl">Outro valor</div><div class="xr"><input class="t" id="oxd" placeholder="Descrição" value="' + esc(O.xd) + '" aria-label="Descrição do valor extra"><input class="t" id="oxv" inputmode="decimal" placeholder="€" value="' + esc(O.xv) + '" aria-label="Valor extra em euros"><button class="chip" data-o="addx" aria-label="Adicionar valor">＋</button></div>' +
+    O.extra.map((x, i) => '<div class="row"><span>' + esc(x.descricao) + ' · ' + eur(x.preco) + '</span><button class="lnk" data-o="delx" data-v="' + i + '">Remover</button></div>').join('') +
+    '<div class="lbl">Desconto (€)</div><input class="t" id="odesc" inputmode="decimal" placeholder="0" value="' + esc(O.desc) + '" aria-label="Desconto em euros">' +
+    '<details' + (preenchido ? ' open' : '') + '><summary class="lbl">Viatura e cliente (opcional)</summary>' +
+    '<input class="t" id="omat" placeholder="Matrícula" value="' + fmtMat(O.mat) + '" maxlength="8" autocapitalize="characters" autocomplete="off" aria-label="Matrícula">' +
+    '<input class="t" id="omarca" placeholder="Marca" value="' + esc(O.marca) + '" aria-label="Marca">' +
+    '<input class="t" id="omodelo" placeholder="Modelo" value="' + esc(O.modelo) + '" aria-label="Modelo">' +
+    '<input class="t" id="onome" placeholder="Nome do cliente" value="' + esc(O.nome) + '" aria-label="Nome do cliente">' +
+    '<input class="t" id="otel" type="tel" placeholder="Telemóvel" value="' + esc(O.tel) + '" aria-label="Telemóvel do cliente"></details>' +
+    '<div style="text-align:center;margin-top:8px"><button class="lnk" data-o="cat">Editar catálogo de preços</button></div></div>' +
+    '<div class="otot"><span>Total</span><b id="otot"></b></div><div id="ohint" class="lbl" style="margin:0"></div>' +
+    '<div class="orow"><button class="go blue" data-o="share">PARTILHAR</button><button class="go" data-o="conv">ENTRADA</button></div>';
+}
+function htmlLista(){
+  return '<div class="fh"><button class="back" data-o="edit" aria-label="Voltar">←</button><span class="vt">Orçamentos em aberto</span></div><div class="fb">' +
+    (O.lista.length ? O.lista.map(q => '<div class="scard"><button class="main" data-o="abrir" data-v="' + q.id + '"><b>' + eur(q.total) + '</b><span class="badge2">' + fmtDT(q.criado_em) + '</span><br>' + esc([q.matricula ? fmtMat(q.matricula) : '', q.nome].filter(Boolean).join(' · ') || 'Sem viatura nem cliente') + '<br>' + esc(q.itens.map(i => i.descricao).join(', ')) + '</button><button class="av" data-o="apagar" data-v="' + q.id + '">' + (O.conf === q.id ? 'Confirmar' : 'Apagar') + '</button></div>').join('') : '<p class="lbl">Não há orçamentos em aberto.</p>') + '</div>';
+}
+function htmlCat(){
+  const inp = (s, i) => '<div><small class="cap">' + GRUPOS[i][1] + '</small><input class="t" id="ocp-' + s.id + '-' + i + '" inputmode="decimal" value="' + campo(precoG(s, i)) + '" aria-label="Preço de ' + esc(s.nome) + ' — ' + GRUPOS[i][0] + ' em euros"></div>';
+  return '<div class="fh"><button class="back" data-o="edit" aria-label="Voltar">←</button><span class="vt">Catálogo de preços</span></div><div class="fb oq">' +
+    '<p class="lbl" style="margin-top:0">Preço em euros por grupo de viatura: ' + GRUPOS.map(g => g[0]).join(' · ') + '.</p>' +
+    (O.cat.length ? O.cat.map(s => '<div class="vis"><div class="line"><b>' + esc(s.nome) + '</b><button class="lnk" data-o="rmc" data-v="' + s.id + '">Remover</button></div>' +
+      '<small style="display:block;color:var(--mut)">' + (s.tipo === 'adicional' ? 'Adicional' : 'Serviço') + (s.detalhe ? ' · ' + esc(s.detalhe) : '') + '</small><div class="p3">' + [0, 1, 2].map(i => inp(s, i)).join('') + '</div></div>').join('') : '<p class="lbl">O catálogo está vazio.</p>') +
+    '<div class="lbl">Novo item</div><input class="t" id="ocn" placeholder="Nome" value="' + esc(O.cn) + '" aria-label="Nome do novo item">' +
+    '<div class="p3"><div><small class="cap">G1</small><input class="t" id="ocv" inputmode="decimal" placeholder="€" value="' + esc(O.cv) + '" aria-label="Preço Grupo 1"></div><div><small class="cap">G2</small><input class="t" id="ocv2" inputmode="decimal" placeholder="€" value="' + esc(O.cv2) + '" aria-label="Preço Grupo 2"></div><div><small class="cap">7L</small><input class="t" id="ocv3" inputmode="decimal" placeholder="€" value="' + esc(O.cv3) + '" aria-label="Preço 7 Lugares"></div></div>' +
+    '<p class="lbl" style="margin:4px 0 0">Se deixar o Grupo 2 ou os 7 Lugares vazios, usa o preço do Grupo 1.</p>' +
+    '<div class="chips" style="margin-top:8px">' + TIPOS_C.map(t => '<button class="chip' + (O.ctipo === t[0] ? ' on' : '') + '" data-o="ctipo" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    '<button class="go blue sm" style="margin-top:14px;width:100%" data-o="addc">ADICIONAR AO CATÁLOGO</button></div>';
+}
+function renderO(keep){
+  const sc = flow.querySelector('.fb'), top = keep && sc ? sc.scrollTop : 0;
+  flow.innerHTML = O.mode === 'edit' ? htmlEdit() : O.mode === 'lista' ? htmlLista() : htmlCat();
+  const n = flow.querySelector('.fb'); if (n) n.scrollTop = top;
+  if (O.mode === 'edit') updO();
+}
+function updO(){
+  const t = totaisOrc(), el = document.getElementById('otot'), h = document.getElementById('ohint');
+  if (!el) return;
+  el.textContent = eur(t.total);
+  h.textContent = t.desc ? 'Subtotal ' + eur(t.sub) + ' · desconto ' + eur(t.desc) : '';
+  document.querySelectorAll('.orow .go').forEach(b => { b.disabled = !t.itens.length; });
+}
+function regOrc(t){
+  return {grupo:O.grupo, id:O.id || uid(), estado:'aberto', criado_em:O.criado || Date.now(), matricula:O.mat, marca:O.marca.trim(), modelo:O.modelo.trim(), nome:O.nome.trim(), telemovel:O.tel.trim(), itens:t.itens, desconto:t.desc, total:t.total};
+}
+function textoOrc(r){
+  const via = [r.marca, r.modelo].filter(Boolean).join(' ');
+  const linhaVia = (via || r.matricula) ? ['Viatura: ' + [via, r.matricula ? fmtMat(r.matricula) : ''].filter(Boolean).join(' · ')] : [];
+  return ['ORÇAMENTO'].concat(r.nome ? ['Cliente: ' + r.nome] : [], linhaVia)
+    .concat(r.itens.map(i => '- ' + i.descricao + ': ' + eur(i.preco)))
+    .concat(r.desconto ? ['Desconto: -' + eur(r.desconto)] : [], ['Total: ' + eur(r.total), 'Data: ' + fmtDT(r.criado_em)]).join('\n');
+}
+function shareOrc(){
+  const t = totaisOrc(); if (!t.itens.length) return msg('Escolha pelo menos um serviço.');
+  const reg = regOrc(t); O.id = reg.id; O.criado = reg.criado_em;
+  const txt = textoOrc(reg), n = tel351(reg.telemovel), p = db.orcamentos.put(reg);
+  let s = Promise.resolve();
+  if (navigator.share) s = navigator.share({title:'Orçamento', text:txt}).catch(() => {});
+  else { try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(txt), '_blank'); } catch(e) {} }
+  Promise.all([p, s]).then(async () => {
+    O.nAb = await nAbertos();
+    const b = flow.querySelector('[data-o="lista"]'); if (b) b.textContent = 'Em aberto (' + O.nAb + ')';
+    msg('Orçamento guardado em aberto.');
+  }).catch(() => msg('Não foi possível guardar o orçamento.'));
+}
+async function converterOrc(){
+  const t = totaisOrc(); if (!t.itens.length) return msg('Escolha pelo menos um serviço.');
+  const reg = regOrc(t);
+  try { await db.orcamentos.put(reg); } catch(e) { return msg('Não foi possível guardar o orçamento.'); }
+  const o = O;
+  await startEntrada();
+  E.fromOrc = reg.id;
+  E.srv = new Set(o.srv);
+  E.extra = o.extra.map(x => ({descricao:x.descricao, preco:x.preco})).concat(t.desc ? [{descricao:'Desconto', preco:-t.desc}] : []);
+  E.mat = o.mat; E.marca = o.marca; E.modelo = o.modelo; E.nome = o.nome; E.tel = o.tel; E.grupo = o.grupo;
+  if (E.mat.length === 6){
+    const v = await db.viaturas.where('matricula').equals(E.mat).first();
+    if (v){ E.known = v; E.marca = E.marca || v.marca || ''; E.modelo = E.modelo || v.modelo || ''; E.cor = v.cor || ''; }
+  }
+  E.step = (E.mat.length === 6 && E.marca.trim()) ? 3 : 1;
+  render();
+}
+async function abrirLista(){
+  O.lista = (await db.orcamentos.where('estado').equals('aberto').toArray()).sort((a, b) => b.criado_em - a.criado_em);
+  O.nAb = O.lista.length; O.mode = 'lista'; O.conf = null; renderO();
+}
+function carregarOrc(q){
+  const o = novoO(); o.cat = O.cat; o.nAb = O.nAb; o.id = q.id; o.criado = q.criado_em; o.grupo = typeof q.grupo === 'number' ? q.grupo : 0;
+  q.itens.forEach(i => {
+    const s = i.servico_id ? o.cat.find(c => c.id === i.servico_id) : null;
+    if (s && Math.abs(precoG(s, o.grupo) - i.preco) < 0.005) o.srv.add(s.id); else o.extra.push({descricao:i.descricao, preco:i.preco});
+  });
+  o.desc = q.desconto ? campo(q.desconto) : ''; o.mat = q.matricula || ''; o.marca = q.marca || ''; o.modelo = q.modelo || ''; o.nome = q.nome || ''; o.tel = q.telemovel || '';
+  O = o; renderO();
+}
+flow.addEventListener('click', e => {
+  const b = e.target.closest('[data-o]'); if (!b || !O || b.disabled) return;
+  const f = b.dataset.o, v = b.dataset.v;
+  if (f === 'back'){ flow.classList.remove('on'); }
+  else if (f === 'edit'){ O.mode = 'edit'; O.conf = null; renderO(); }
+  else if (f === 'lista') abrirLista();
+  else if (f === 'cat'){ O.mode = 'cat'; renderO(); }
+  else if (f === 'srv'){ if (O.srv.has(v)) O.srv.delete(v); else O.srv.add(v); renderO(true); }
+  else if (f === 'grupo'){ O.grupo = Number(v); renderO(true); }
+  else if (f === 'addx'){
+    const p = numEur(O.xv);
+    if (!O.xd.trim() || !p) return msg('Indique a descrição e o valor.');
+    O.extra.push({descricao:O.xd.trim(), preco:p}); O.xd = ''; O.xv = ''; renderO(true);
+  }
+  else if (f === 'delx'){ O.extra.splice(Number(v), 1); renderO(true); }
+  else if (f === 'share') shareOrc();
+  else if (f === 'conv') converterOrc();
+  else if (f === 'abrir'){ const q = O.lista.find(x => x.id === v); if (q) carregarOrc(q); }
+  else if (f === 'apagar'){
+    if (O.conf !== v){ O.conf = v; return renderO(true); }
+    db.orcamentos.delete(v).then(() => { O.lista = O.lista.filter(x => x.id !== v); O.nAb = O.lista.length; O.conf = null; renderO(true); msg('Orçamento apagado.'); }).catch(() => msg('Não foi possível apagar.'));
+  }
+  else if (f === 'ctipo'){ O.ctipo = v; renderO(true); }
+  else if (f === 'addc'){
+    const nome = O.cn.trim(), p = numEur(O.cv);
+    if (!nome || !p) return msg('Indique o nome e o preço do Grupo 1.');
+    const p2 = numEur(O.cv2) || p, p3 = numEur(O.cv3) || p;
+    const s = {id:uid(), nome:nome, detalhe:'', precos:[p, p2, p3], preco_base:p, ordem:1000 + O.cat.length, tipo:O.ctipo, duracao_min:null, ativo:true};
+    db.servicos.add(s).then(() => { O.cat.push(s); O.cat.sort(ordSrv); O.cn = ''; O.cv = ''; O.cv2 = ''; O.cv3 = ''; renderO(true); msg('Adicionado ao catálogo.'); }).catch(() => msg('Não foi possível adicionar.'));
+  }
+  else if (f === 'rmc'){
+    db.servicos.update(v, {ativo:false}).then(() => { O.cat = O.cat.filter(x => x.id !== v); O.srv.delete(v); renderO(true); msg('Removido do catálogo.'); }).catch(() => msg('Não foi possível remover.'));
+  }
+});
+flow.addEventListener('input', e => {
+  if (!O || !flow.classList.contains('on')) return;
+  const id = e.target.id, v = e.target.value;
+  if (id === 'omat'){ const m = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); O.mat = m; e.target.value = fmtMat(m); if (m.length === 6) puxarVeiculoOrc(m); }
+  else if (id === 'omarca') O.marca = v;
+  else if (id === 'omodelo') O.modelo = v;
+  else if (id === 'onome') O.nome = v;
+  else if (id === 'otel') O.tel = v;
+  else if (id === 'oxd') O.xd = v;
+  else if (id === 'oxv') O.xv = v;
+  else if (id === 'odesc'){ O.desc = v; updO(); }
+  else if (id === 'ocn') O.cn = v;
+  else if (id === 'ocv') O.cv = v;
+  else if (id === 'ocv2') O.cv2 = v;
+  else if (id === 'ocv3') O.cv3 = v;
+});
+flow.addEventListener('change', async e => {
+  if (!O || !e.target.id || e.target.id.indexOf('ocp-') !== 0) return;
+  const parts = e.target.id.slice(4).split('-'), gi = Number(parts.pop()), id = parts.join('-'), p = numEur(e.target.value), s = O.cat.find(x => x.id === id);
+  if (!s) return;
+  if (!p){ e.target.value = campo(precoG(s, gi)); return msg('Indique um preço válido.'); }
+  const novos = [0, 1, 2].map(i => i === gi ? p : precoG(s, i));
+  try { await db.servicos.update(id, {precos:novos, preco_base:novos[0]}); s.precos = novos; s.preco_base = novos[0]; e.target.value = campo(p); updO(); msg('Preço guardado.'); }
+  catch(err) { msg('Não foi possível guardar o preço.'); }
+});
+
+// ---------- Administração (parte I) ----------
+const CATS = ['Produtos','Material','Outros'];
+const EST = {em_curso:'Em curso', em_espera:'Em espera', pronta:'Pronta', entregue:'Entregue', cancelada:'Cancelada'};
+let A = null;
+const pad2 = n => String(n).padStart(2, '0');
+const diaKey = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const mesKey = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const hoje0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const fmtD = t => new Date(t).toLocaleDateString('pt-PT');
+const keyData = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const valEur = s => { if (String(s).trim() === '') return null; const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const hdrA = (t, back, extra) => '<div class="fh"><button class="back" data-ad="' + back + '" aria-label="Voltar">←</button><span class="vt" style="flex:1">' + t + '</span>' + (extra || '') + '</div>';
+
+async function startAdmin(){
+  A = {view:'menu', tk:0, q:'', vs:[], det:null, modo:'dia', ref:hoje0(), rm:new Date(new Date().getFullYear(), new Date().getMonth(), 1), cat:'Produtos', forma:'dinheiro', dd:'', dv:'', dd2:'', conf:null, cont:'', rec:0, dsp:0, esp:0};
+  flow.classList.add('on'); await renderA();
+}
+async function renderA(keep){
+  const tk = ++A.tk, sc = flow.querySelector('.fb'), top = keep && sc ? sc.scrollTop : 0;
+  let h = '';
+  try {
+    if (A.view === 'menu') h = await htmlMenuA();
+    else if (A.view === 'hist') h = htmlHist();
+    else if (A.view === 'det') h = htmlDet();
+    else if (A.view === 'caixa') h = await htmlCaixa();
+    else if (A.view === 'calc') h = await htmlCalc();
+    else if (A.view === 'desp') h = await htmlDesp();
+    else if (A.view === 'stock') h = await htmlStock();
+    else if (A.view === 'pnovo') h = htmlPNovo();
+    else if (A.view === 'prod') h = htmlProd();
+    else if (A.view === 'lemb') h = await htmlLemb();
+    else if (A.view === 'rel') h = await htmlRel();
+    else h = htmlTools();
+  } catch(err) { h = hdrA('Administração', 'menu') + '<div class="fb"><p class="lbl">Não foi possível carregar os dados.</p></div>'; }
+  if (tk !== A.tk) return;
+  flow.innerHTML = h;
+  const n = flow.querySelector('.fb'); if (n) n.scrollTop = top;
+  if (A.view === 'hist') listaHist();
+  if (A.view === 'tools'){ storageInfo(); infoBackup(); }
+  if (A.view === 'caixa') updFecho();
+}
+async function htmlMenuA(){
+  const k = diaKey(new Date());
+  const ats = (await db.atendimentos.where('estado').equals('entregue').toArray()).filter(a => a.saida_em && diaKey(new Date(a.saida_em)) === k);
+  const rec = ats.reduce((s, a) => s + (a.valor_recebido || 0), 0), nv = await db.viaturas.count();
+  const al = await alertasInfo();
+  const bot = (f, t, sub) => '<button class="admb" data-ad="' + f + '"><b>' + t + '</b><span>' + sub + '</span></button>';
+  return hdrA('Administração', 'close') + '<div class="fb">' +
+    bot('calc', 'Cálculo', 'Percentagem sobre o total recebido (só consulta)') +
+    bot('hist', 'Histórico', nv + (nv === 1 ? ' viatura registada' : ' viaturas registadas')) +
+    bot('caixa', 'Caixa', 'Hoje: ' + eur(rec) + ' · ' + ats.length + (ats.length === 1 ? ' serviço' : ' serviços')) +
+    bot('desp', 'Despesas', 'Produtos, material e outras despesas') +
+    bot('stock', 'Stock', al.baixo ? al.baixo + (al.baixo === 1 ? ' produto a acabar' : ' produtos a acabar') : 'Produtos e avisos de nível baixo') +
+    bot('lemb', 'Lembretes', al.due ? al.due + (al.due === 1 ? ' cliente para contactar' : ' clientes para contactar') : 'Retorno de clientes') +
+    bot('rel', 'Relatórios', 'Ticket médio e serviços mais feitos') +
+    bot('tools', 'Dados e espaço', al.bk ? 'Faça um backup: já passou mais de uma semana' : 'Backup, restaurar e instalar no telemóvel') + '</div>';
+}
+
+// ----- Histórico -----
+async function carregarHist(){
+  const r = await Promise.all([db.viaturas.toArray(), db.atendimentos.toArray(), db.clientes.toArray()]);
+  const cmap = new Map(r[2].map(c => [c.id, c])), por = new Map();
+  r[1].forEach(a => { if (!por.has(a.viatura_id)) por.set(a.viatura_id, []); por.get(a.viatura_id).push(a); });
+  A.vs = r[0].map(v => {
+    const at = (por.get(v.id) || []).sort((x, y) => y.entrada_em - x.entrada_em);
+    const total = at.filter(a => a.estado === 'entregue').reduce((s, a) => s + (a.valor_recebido || 0), 0);
+    const c = v.cliente_id ? cmap.get(v.cliente_id) || null : null;
+    return {v:v, c:c, at:at, total:total, ultima:at.length ? at[0].entrada_em : v.criado_em, chave:norm([v.matricula, v.marca, v.modelo, v.cor, c && c.nome, c && c.telemovel].join(' '))};
+  }).sort((x, y) => y.ultima - x.ultima);
+}
+async function irHist(){ await carregarHist(); A.view = 'hist'; A.conf = null; await renderA(); }
+function htmlHist(){
+  return hdrA('Histórico', 'menu') + '<div class="fb"><input class="t" id="adq" type="search" placeholder="Matrícula, marca, nome ou telemóvel" value="' + esc(A.q) + '" aria-label="Pesquisar viaturas e clientes" autocomplete="off"><div id="adlist"></div></div>';
+}
+function listaHist(){
+  const el = document.getElementById('adlist'); if (!el) return;
+  const q = norm(A.q), r = q ? A.vs.filter(x => x.chave.indexOf(q) >= 0) : A.vs, mostra = r.slice(0, 50);
+  el.innerHTML = mostra.length ? mostra.map(x => {
+    const n = x.at.length;
+    return '<div class="scard"><button class="main" data-ad="det" data-v="' + x.v.id + '"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span><br>' +
+      esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (x.v.cor ? ' · ' + esc(x.v.cor) : '') + (x.c && x.c.nome ? '<br>' + esc(x.c.nome) : '') +
+      '<br><small style="color:var(--mut)">Última: ' + fmtD(x.ultima) + ' · Total: ' + eur(x.total) + '</small></button></div>';
+  }).join('') + (r.length > 50 ? '<p class="lbl">A mostrar 50 de ' + r.length + '. Refine a pesquisa.</p>' : '')
+  : '<p class="lbl">' + (A.vs.length ? 'Nenhuma viatura encontrada.' : 'Ainda não há viaturas. Registe a primeira em Entrada.') + '</p>';
+}
+async function abrirDet(id){
+  const x = A.vs.find(y => y.v.id === id); if (!x) return;
+  const vis = [];
+  for (const a of x.at){
+    const s = await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray();
+    const fs = await db.fotos.where('atendimento_id').equals(a.id).toArray(), av = [];
+    for (const f of fs){ const l = await db.avarias.where('foto_id').equals(f.id).toArray(); l.forEach(q => av.push({tipo:q.tipo, descricao:q.descricao, pos:f.posicao})); }
+    vis.push({a:a, s:s, nf:fs.length, av:av});
+  }
+  A.det = {x:x, vis:vis}; A.view = 'det'; await renderA();
+}
+function htmlDet(){
+  const x = A.det.x, v = x.v, c = x.c, vis = A.det.vis;
+  const ent = x.at.filter(a => a.estado === 'entregue'), ds = x.at.map(a => a.entrada_em).sort((a, b) => a - b);
+  const freq = ds.length >= 2 ? Math.max(1, Math.round((ds[ds.length - 1] - ds[0]) / (ds.length - 1) / 86400000)) : null;
+  return hdrA(fmtMat(v.matricula), 'hist') + '<div class="fb">' +
+    '<div class="sum">' + esc([v.marca, v.modelo].filter(Boolean).join(' ') || 'Viatura') + (v.cor ? ' · ' + esc(v.cor) : '') + '</div>' +
+    '<div class="kpis"><div class="kpi"><small>Visitas</small><b>' + x.at.length + '</b></div><div class="kpi"><small>Total gasto</small><b>' + eur(x.total) + '</b></div><div class="kpi"><small>Ticket médio</small><b>' + eur(ent.length ? x.total / ent.length : 0) + '</b></div></div>' +
+    (freq ? '<p class="lbl">Costuma voltar a cada ~' + freq + (freq === 1 ? ' dia' : ' dias') + '.</p>' : '') +
+    '<button class="chip" data-ad="lembrar">🔔 Lembrar retorno</button><div class="lbl">Cliente</div><input class="t" id="adn" placeholder="Nome" value="' + esc(c ? c.nome : '') + '" aria-label="Nome do cliente"><input class="t" id="adt" type="tel" placeholder="Telemóvel" value="' + esc(c ? c.telemovel : '') + '" aria-label="Telemóvel do cliente">' +
+    '<div class="lbl">Grupo de preços</div><div class="chips">' + GRUPOS.map((g, i) => '<button class="chip' + (v.grupo === i ? ' on' : '') + '" data-ad="vgrupo" data-v="' + i + '">' + g[0] + '</button>').join('') + '</div>' +
+    '<div class="lbl">Notas da viatura</div><textarea class="t" id="adnotas" placeholder="Ex.: pintura delicada, cliente exigente com o interior" aria-label="Notas da viatura">' + esc(v.notas || '') + '</textarea>' +
+    '<div class="lbl">Visitas</div>' + (vis.length ? vis.map(o => {
+      const a = o.a, pago = a.estado === 'entregue';
+      return '<div class="vis"><div class="line"><b>' + fmtDT(a.entrada_em) + '</b><span class="badge2' + (a.estado === 'pronta' ? ' rdy' : '') + '">' + (EST[a.estado] || a.estado) + '</span></div>' +
+        '<div>' + esc(o.s.map(i => i.descricao).join(', ') || 'Sem serviços') + '</div>' +
+        '<div class="line"><span>' + (pago ? 'Pago com ' + nomePag(a.forma_pagamento) : 'Valor previsto') + '</span><b>' + eur(pago ? (a.valor_recebido || 0) : (a.valor_orcado || 0)) + '</b></div>' +
+        (a.observacoes ? '<div class="obs">Obs.: ' + esc(a.observacoes) + '</div>' : '') +
+        o.av.map(q => '<div class="obs">⚠ ' + esc(q.tipo) + ' (' + esc(nomePos(q.pos)) + ')' + (q.descricao ? ': ' + esc(q.descricao) : '') + '</div>').join('') +
+        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '</div>';
+    }).join('') : '<p class="lbl">Sem visitas registadas.</p>') + '</div>';
+}
+async function guardarCli(){
+  const x = A.det.x, nome = document.getElementById('adn').value.trim(), tel = document.getElementById('adt').value.trim();
+  if (x.c){ await db.clientes.update(x.c.id, {nome:nome, telemovel:tel}); x.c.nome = nome; x.c.telemovel = tel; }
+  else if (nome || tel){
+    const c = {id:uid(), nome:nome, telemovel:tel, notas:'', criado_em:Date.now()};
+    await db.clientes.add(c); await db.viaturas.update(x.v.id, {cliente_id:c.id}); x.v.cliente_id = c.id; x.c = c;
+  }
+}
+
+// ----- Caixa -----
+function intervaloA(){
+  const r = A.ref, dia = A.modo === 'dia';
+  const ini = dia ? new Date(r.getFullYear(), r.getMonth(), r.getDate()) : new Date(r.getFullYear(), r.getMonth(), 1);
+  const fim = dia ? new Date(r.getFullYear(), r.getMonth(), r.getDate() + 1) : new Date(r.getFullYear(), r.getMonth() + 1, 1);
+  return [ini.getTime(), fim.getTime()];
+}
+function rotuloPeriodo(){
+  if (A.modo === 'dia') return (diaKey(A.ref) === diaKey(new Date()) ? 'Hoje · ' : '') + A.ref.toLocaleDateString('pt-PT', {day:'numeric', month:'long', year:'numeric'});
+  return cap(A.ref.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}));
+}
+async function htmlCaixa(){
+  const iv = intervaloA(), ini = iv[0], fim = iv[1];
+  const ats = (await db.atendimentos.where('estado').equals('entregue').filter(a => a.saida_em >= ini && a.saida_em < fim).toArray()).sort((a, b) => a.saida_em - b.saida_em);
+  const desp = A.modo === 'dia' ? await db.despesas.where('data').equals(diaKey(A.ref)).toArray() : await db.despesas.where('data').startsWith(mesKey(A.ref)).toArray();
+  const rec = ats.reduce((s, a) => s + (a.valor_recebido || 0), 0), dsp = desp.reduce((s, d) => s + d.valor, 0), lucro = rec - dsp;
+  const forma = {}; PAGAM.forEach(p => { forma[p[0]] = 0; });
+  ats.forEach(a => { const k = a.forma_pagamento || 'outro'; forma[k] = (forma[k] || 0) + (a.valor_recebido || 0); });
+  const dinDesp = desp.filter(d => d.forma === 'dinheiro').reduce((s, d) => s + d.valor, 0);
+  A.rec = rec; A.dsp = dsp; A.esp = Math.round(((forma.dinheiro || 0) - dinDesp) * 100) / 100;
+  let h = hdrA('Caixa', 'menu') + '<div class="fb oq"><div class="chips"><button class="chip' + (A.modo === 'dia' ? ' on' : '') + '" data-ad="modo" data-v="dia">Dia</button><button class="chip' + (A.modo === 'mes' ? ' on' : '') + '" data-ad="modo" data-v="mes">Mês</button></div>' +
+    '<div class="nav"><button class="back" data-ad="prev" aria-label="Período anterior">‹</button><span>' + esc(rotuloPeriodo()) + '</span><button class="back" data-ad="next" aria-label="Período seguinte"' + (fim > Date.now() ? ' disabled' : '') + '>›</button></div>' +
+    '<div class="kpis"><div class="kpi"><small>Recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Despesas</small><b>' + eur(dsp) + '</b></div><div class="kpi"><small>Lucro</small><b class="' + (lucro < 0 ? 'neg' : 'pos') + '">' + eur(lucro) + '</b></div></div>' +
+    '<p class="lbl" style="margin:10px 0 0">' + ats.length + (ats.length === 1 ? ' serviço' : ' serviços') + ' · ticket médio ' + eur(ats.length ? rec / ats.length : 0) + '</p>' +
+    '<div class="lbl">Recebido por forma de pagamento</div><div class="sum">' + Object.keys(forma).map(k => '<div class="line"><span>' + (nomePag(k) || 'Outro') + '</span><span>' + eur(forma[k]) + '</span></div>').join('') + '</div>';
+  if (A.modo === 'dia'){
+    const f = await db.fechos.get(diaKey(A.ref));
+    if (f && A.cont === '') A.cont = campo(f.contado);
+    h += '<div class="lbl">Fecho de caixa</div><div class="sum"><div class="line"><span>Dinheiro esperado em caixa</span><b>' + eur(A.esp) + '</b></div><small style="display:block;color:var(--mut);margin:2px 0 10px">Dinheiro recebido menos despesas pagas em dinheiro.</small>' +
+      '<input class="t money" id="adcont" inputmode="decimal" placeholder="Dinheiro contado (€)" value="' + esc(A.cont) + '" aria-label="Dinheiro contado em euros"><div id="addif" style="min-height:26px;font-size:18px;margin-bottom:8px"></div>' +
+      '<button class="go blue sm" style="width:100%" data-ad="fecho">GUARDAR FECHO DO DIA</button>' +
+      (f ? '<p class="lbl" style="margin:10px 0 0">Fecho guardado às ' + new Date(f.criado_em).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'}) + ': contado ' + eur(f.contado) + ', diferença ' + eur(f.diferenca) + '.</p>' : '') + '</div>';
+    const vs = await db.viaturas.bulkGet(ats.map(a => a.viatura_id));
+    h += '<div class="lbl">Serviços entregues</div>' + (ats.length ? ats.map((a, i) => '<div class="row"><div><span class="m">' + (vs[i] ? fmtMat(vs[i].matricula) : '—') + '</span><small>' + new Date(a.saida_em).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'}) + ' · ' + nomePag(a.forma_pagamento) + '</small></div><b>' + eur(a.valor_recebido || 0) + '</b></div>').join('') : '<p class="lbl">Ainda não há serviços entregues neste dia.</p>');
+    h += '<div class="lbl">Despesas do dia</div>' + (desp.length ? desp.map(d => '<div class="row"><div>' + esc(d.descricao) + '<small>' + esc(d.categoria) + ' · ' + nomePag(d.forma) + '</small></div><b>' + eur(d.valor) + '</b></div>').join('') : '<p class="lbl">Sem despesas neste dia.</p>');
+  } else {
+    const dias = {}; ats.forEach(a => { const k = diaKey(new Date(a.saida_em)); if (!dias[k]) dias[k] = {n:0, v:0}; dias[k].n++; dias[k].v += a.valor_recebido || 0; });
+    const ks = Object.keys(dias).sort();
+    h += '<div class="lbl">Por dia</div>' + (ks.length ? ks.map(k => '<div class="row"><span>' + keyData(k).toLocaleDateString('pt-PT', {weekday:'short', day:'numeric', month:'short'}) + ' · ' + dias[k].n + (dias[k].n === 1 ? ' serviço' : ' serviços') + '</span><b>' + eur(dias[k].v) + '</b></div>').join('') : '<p class="lbl">Ainda não há serviços entregues neste mês.</p>');
+  }
+  return h + '<div style="text-align:center;margin-top:10px"><button class="lnk" data-ad="desp">Registar despesa</button></div></div>';
+}
+// ----- Cálculo (consulta à parte; só lê, nunca altera Caixa, Despesas, Fecho ou Relatórios) -----
+function intervaloC(){
+  const r = A.cr || hoje0(), dia = (A.cm || 'dia') === 'dia';
+  const ini = dia ? new Date(r.getFullYear(), r.getMonth(), r.getDate()) : new Date(r.getFullYear(), r.getMonth(), 1);
+  const fim = dia ? new Date(r.getFullYear(), r.getMonth(), r.getDate() + 1) : new Date(r.getFullYear(), r.getMonth() + 1, 1);
+  return [ini.getTime(), fim.getTime()];
+}
+async function htmlCalc(){
+  if (!A.cr) A.cr = hoje0(); if (!A.cm) A.cm = 'dia';
+  const iv = intervaloC(), dia = A.cm === 'dia', r = A.cr;
+  const ats = await db.atendimentos.where('estado').equals('entregue').filter(a => a.saida_em >= iv[0] && a.saida_em < iv[1]).toArray();
+  const rec = ats.reduce((s, a) => s + (a.valor_recebido || 0), 0), pct = await getCfg('pct_calculo', 35);
+  const rot = dia ? (diaKey(r) === diaKey(new Date()) ? 'Hoje · ' : '') + r.toLocaleDateString('pt-PT', {day:'numeric', month:'long', year:'numeric'}) : cap(r.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}));
+  return hdrA('Cálculo', 'menu') + '<div class="fb oq"><div class="chips"><button class="chip' + (dia ? ' on' : '') + '" data-ad="cmodo" data-v="dia">Dia</button><button class="chip' + (!dia ? ' on' : '') + '" data-ad="cmodo" data-v="mes">Mês</button></div>' +
+    '<div class="nav"><button class="back" data-ad="cprev" aria-label="Período anterior">‹</button><span>' + esc(rot) + '</span><button class="back" data-ad="cnext" aria-label="Período seguinte"' + (iv[1] > Date.now() ? ' disabled' : '') + '>›</button></div>' +
+    '<div class="kpis"><div class="kpi"><small>Total recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Serviços</small><b>' + ats.length + '</b></div></div>' +
+    '<div class="lbl">Percentagem</div><div class="sum" id="adpctbox" data-base="' + rec + '"><div class="line" style="align-items:center"><span><input class="t" id="adpct" inputmode="decimal" value="' + campo(pct) + '" style="width:84px;margin:0;display:inline-block;text-align:right" aria-label="Percentagem"> %</span><b id="adpctv" style="font-size:26px">' + eur(rec * pct / 100) + '</b></div></div>' +
+    '<p class="lbl">Apenas informativo: não altera a Caixa, as Despesas, o Fecho de caixa nem os Relatórios.</p></div>';
+}
+function updFecho(){
+  const el = document.getElementById('addif'); if (!el) return;
+  const c = valEur(A.cont);
+  if (c === null){ el.textContent = ''; el.className = ''; return; }
+  const d = Math.round((c - A.esp) * 100) / 100;
+  el.textContent = Math.abs(d) < 0.005 ? 'Caixa certa.' : (d > 0 ? 'Sobram ' : 'Faltam ') + eur(Math.abs(d));
+  el.className = Math.abs(d) < 0.005 ? 'pos' : 'neg';
+}
+async function guardarFecho(){
+  const c = valEur(A.cont); if (c === null) return msg('Indique o dinheiro contado.');
+  try {
+    await db.fechos.put({data:diaKey(A.ref), esperado:A.esp, contado:c, diferenca:Math.round((c - A.esp) * 100) / 100, recebido:A.rec, despesas:A.dsp, criado_em:Date.now()});
+    msg('Fecho do dia guardado.'); renderA(true);
+  } catch(err) { msg('Não foi possível guardar o fecho.'); }
+}
+
+// ----- Despesas -----
+async function htmlDesp(){
+  const lista = (await db.despesas.where('data').startsWith(mesKey(A.rm)).toArray()).sort((a, b) => b.data.localeCompare(a.data) || b.criado_em - a.criado_em);
+  const tot = lista.reduce((s, d) => s + d.valor, 0), futuro = new Date(A.rm.getFullYear(), A.rm.getMonth() + 1, 1).getTime() > Date.now();
+  return hdrA('Despesas', 'menu') + '<div class="fb oq">' +
+    '<input class="t" id="addesc" placeholder="O que comprou? (ex.: cera, panos)" value="' + esc(A.dd) + '" aria-label="Descrição da despesa"><input class="t" id="adval" inputmode="decimal" placeholder="Valor (€)" value="' + esc(A.dv) + '" aria-label="Valor da despesa em euros">' +
+    '<div class="lbl" style="margin-top:6px">Categoria</div><div class="chips">' + CATS.map(c => '<button class="chip' + (A.cat === c ? ' on' : '') + '" data-ad="dcat" data-v="' + c + '">' + c + '</button>').join('') + '</div>' +
+    '<div class="lbl">Pago com</div><div class="chips">' + PAGAM.map(p => '<button class="chip' + (A.forma === p[0] ? ' on' : '') + '" data-ad="dforma" data-v="' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
+    '<div class="lbl">Data</div><input class="t" id="addata" type="date" value="' + esc(A.dd2 || diaKey(new Date())) + '" aria-label="Data da despesa">' +
+    '<button class="go blue sm" style="width:100%;margin-top:6px" data-ad="addd">REGISTAR DESPESA</button>' +
+    '<div class="nav" style="margin-top:18px"><button class="back" data-ad="prevm" aria-label="Mês anterior">‹</button><span>' + esc(cap(A.rm.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}))) + '</span><button class="back" data-ad="nextm" aria-label="Mês seguinte"' + (futuro ? ' disabled' : '') + '>›</button></div>' +
+    '<div class="line" style="font-size:18px;margin-bottom:6px"><span>Total do mês</span><b>' + eur(tot) + '</b></div>' +
+    (lista.length ? lista.map(d => '<div class="row"><div>' + esc(d.descricao) + '<small>' + fmtD(keyData(d.data)) + ' · ' + esc(d.categoria) + ' · ' + nomePag(d.forma) + '</small></div><div style="display:flex;align-items:center;gap:6px"><b>' + eur(d.valor) + '</b><button class="lnk" data-ad="deldesp" data-v="' + d.id + '">' + (A.conf === d.id ? 'Confirmar' : 'Apagar') + '</button></div></div>').join('') : '<p class="lbl">Sem despesas neste mês.</p>') + '</div>';
+}
+async function addDespesa(){
+  const v = numEur(A.dv); if (!v) return msg('Indique o valor da despesa.');
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(A.dd2) ? A.dd2 : diaKey(new Date());
+  try {
+    await db.despesas.add({id:uid(), data:data, descricao:A.dd.trim() || A.cat, categoria:A.cat, valor:v, forma:A.forma, criado_em:Date.now()});
+    const d = keyData(data); A.rm = new Date(d.getFullYear(), d.getMonth(), 1);
+    A.dd = ''; A.dv = ''; msg('Despesa registada.'); renderA(true);
+  } catch(err) { msg('Não foi possível registar a despesa.'); }
+}
+
+// ----- Dados e espaço -----
+function htmlTools(){
+  const bk = A.bk;
+  return hdrA('Dados e espaço', 'menu') + '<div class="fb"><p class="lbl" id="stor" style="margin-top:0">A calcular espaço…</p>' +
+    '<div class="lbl">Backup</div><p class="lbl" id="bkinfo" style="margin:0 0 6px"></p>' +
+    '<button class="wide" data-ad="bkfull">Backup completo (com fotos)</button>' +
+    '<button class="wide" data-ad="bkdados">Backup só dos dados (sem fotos)</button>' +
+    '<button class="wide" data-ad="bkpick">Restaurar backup…</button>' +
+    (bk ? '<div class="sum" style="margin-top:10px"><b>' + esc(bk.nome) + '</b><br>Backup de ' + fmtDT(bk.dados.exportado_em) + '<br>' + bk.r.viaturas + ' viaturas · ' + bk.r.atendimentos + ' atendimentos · ' + bk.r.fotos + ' fotos<br><span class="neg">Todos os dados atuais serão substituídos.</span><button class="wide danger" data-ad="bkok">RESTAURAR E SUBSTITUIR TUDO</button><button class="wide" data-ad="bkcancel">Cancelar</button></div>' : '') +
+    '<p class="lbl">Guarde o ficheiro fora do telemóvel (Drive, email ou computador). Restaurar substitui todos os dados atuais.</p>' +
+    '<div class="lbl">Instalar no telemóvel</div><div class="sum">' + (deferredInstall ? '<button class="wide" data-ad="instalar">Instalar a app</button>' : '') +
+    '<p class="lbl" style="margin:8px 0 0">Samsung (Chrome): abra o endereço da app, toque em ⋮ e escolha "Adicionar ao ecrã principal" ou "Instalar aplicação". Samsung Internet: toque em ☰, "Adicionar página a" e "Ecrã inicial".' + (window.APP_LOCAL ? '' : ' Esta pré-visualização não se pode instalar: use a versão alojada.') + '</p></div>' +
+    '<div class="lbl">Ferramentas de teste</div>' +
+    '<button class="wide" data-ad="demo">Adicionar viatura de teste</button>' +
+    '<button class="wide" data-ad="pronta">Marcar todas como prontas</button>' +
+    '<button class="wide danger" data-ad="limpar">' + (A.conf === 'limpar' ? 'Confirmar: apagar todos os dados' : 'Apagar todos os dados') + '</button>' +
+    '<p class="lbl">O catálogo de preços não é apagado.</p></div>';
+}
+
+flow.addEventListener('click', e => {
+  const b = e.target.closest('[data-ad]'); if (!b || !A || b.disabled) return;
+  const f = b.dataset.ad, v = b.dataset.v;
+  if (f === 'close'){ flow.classList.remove('on'); refresh(); }
+  else if (f === 'menu'){ A.view = 'menu'; A.conf = null; renderA(); }
+  else if (f === 'hist') irHist();
+  else if (f === 'det') abrirDet(v);
+  else if (f === 'fotos') showFotos(v).then(() => scrim.classList.add('on')).catch(() => msg('Não foi possível abrir as fotos.'));
+  else if (f === 'caixa'){ A.view = 'caixa'; A.cont = ''; renderA(); }
+  else if (f === 'modo'){ A.modo = v; A.cont = ''; renderA(); }
+  else if (f === 'calc'){ A.view = 'calc'; renderA(); }
+  else if (f === 'cmodo'){ A.cm = v; renderA(); }
+  else if (f === 'cprev' || f === 'cnext'){
+    const k = f === 'cprev' ? -1 : 1, r = A.cr || hoje0();
+    A.cr = (A.cm || 'dia') === 'dia' ? new Date(r.getFullYear(), r.getMonth(), r.getDate() + k) : new Date(r.getFullYear(), r.getMonth() + k, 1);
+    renderA();
+  }
+  else if (f === 'prev' || f === 'next'){
+    const k = f === 'prev' ? -1 : 1, r = A.ref;
+    A.ref = A.modo === 'dia' ? new Date(r.getFullYear(), r.getMonth(), r.getDate() + k) : new Date(r.getFullYear(), r.getMonth() + k, 1);
+    A.cont = ''; renderA();
+  }
+  else if (f === 'fecho') guardarFecho();
+  else if (f === 'desp'){ A.view = 'desp'; renderA(); }
+  else if (f === 'dcat'){ A.cat = v; renderA(true); }
+  else if (f === 'dforma'){ A.forma = v; renderA(true); }
+  else if (f === 'addd') addDespesa();
+  else if (f === 'prevm' || f === 'nextm'){ A.rm = new Date(A.rm.getFullYear(), A.rm.getMonth() + (f === 'prevm' ? -1 : 1), 1); renderA(); }
+  else if (f === 'deldesp'){
+    if (A.conf !== v){ A.conf = v; return renderA(true); }
+    db.despesas.delete(v).then(() => { A.conf = null; msg('Despesa apagada.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+  }
+  else if (f === 'tools'){ A.view = 'tools'; A.conf = null; renderA(); }
+  else if (f === 'demo') adicionarDemo().then(() => refresh()).then(() => msg('Viatura de teste adicionada.')).catch(() => msg('Não foi possível adicionar.'));
+  else if (f === 'pronta') db.atendimentos.where('estado').equals('em_curso').modify({estado:'pronta'}).then(() => refresh()).then(() => msg('Viaturas marcadas como prontas.')).catch(() => msg('Não foi possível atualizar.'));
+  else if (f === 'limpar'){
+    if (A.conf !== 'limpar'){ A.conf = 'limpar'; return renderA(true); }
+    Promise.all(['atendimentos','viaturas','atendimento_servicos','fotos','avarias','clientes','orcamentos','despesas','fechos','produtos','movimentos_stock','lembretes'].map(t => db[t].clear()))
+      .then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+  }
+});
+flow.addEventListener('input', e => {
+  if (!A || !flow.classList.contains('on')) return;
+  const id = e.target.id, v = e.target.value;
+  if (id === 'adq'){ A.q = v; listaHist(); }
+  else if (id === 'adcont'){ A.cont = v; updFecho(); }
+  else if (id === 'adpct'){
+    const p = valEur(v), box = document.getElementById('adpctbox'), out = document.getElementById('adpctv');
+    if (p === null || !box || !out) return;
+    out.textContent = eur(Number(box.dataset.base) * p / 100); setCfg('pct_calculo', p).catch(() => {});
+  }
+  else if (id === 'addesc') A.dd = v;
+  else if (id === 'adval') A.dv = v;
+  else if (id === 'addata') A.dd2 = v;
+});
+flow.addEventListener('change', async e => {
+  if (!A || !flow.classList.contains('on') || A.view !== 'det') return;
+  const id = e.target.id;
+  try {
+    if (id === 'adn' || id === 'adt'){ await guardarCli(); msg('Cliente guardado.'); }
+    else if (id === 'adnotas'){ const n = e.target.value.trim(); await db.viaturas.update(A.det.x.v.id, {notas:n}); A.det.x.v.notas = n; msg('Notas guardadas.'); }
+  } catch(err) { msg('Não foi possível guardar.'); }
+});
+
+// ---------- Administração (parte II): stock, lembretes, relatórios ----------
+const UNID = ['un','L','kg'];
+const DIAS_RET = [15, 30, 45, 60, 90];
+const getCfg = async (k, d) => { const r = await db.config.get(k); return r ? r.valor : d; };
+const setCfg = (k, v) => db.config.put({chave:k, valor:v});
+
+async function alertasInfo(){
+  const ps = (await db.produtos.toArray()).filter(p => p.ativo !== false);
+  const baixo = ps.filter(p => p.qtd <= p.minimo).length, k = diaKey(new Date());
+  const ub = await getCfg('ultimo_backup', 0), temDados = (await db.atendimentos.count()) > 0, bk = temDados && (!ub || Date.now() - ub > 7 * 86400000) ? 1 : 0;
+  const due = (await db.lembretes.where('estado').equals('pendente').toArray()).filter(l => l.data <= k).length;
+  return {baixo:baixo, due:due, bk:bk, total:baixo + due + bk};
+}
+async function criarLembrete(vid, aid, dias, motivo){
+  const d = hoje0(); d.setDate(d.getDate() + dias);
+  const velhos = (await db.lembretes.where('viatura_id').equals(vid).toArray()).filter(l => l.estado === 'pendente').map(l => l.id);
+  if (velhos.length) await db.lembretes.bulkDelete(velhos);
+  const l = {id:uid(), viatura_id:vid, atendimento_id:aid || null, data:diaKey(d), motivo:motivo || 'Retorno para nova lavagem', estado:'pendente', criado_em:Date.now()};
+  await db.lembretes.add(l); return l;
+}
+async function lembreteAuto(vid, aid){
+  if ((await getCfg('lembrete_auto', true)) === false) return;
+  await criarLembrete(vid, aid, await getCfg('dias_retorno', 30));
+}
+
+// ----- Stock -----
+async function htmlStock(){
+  const ps = (await db.produtos.toArray()).filter(p => p.ativo !== false), baixo = p => p.qtd <= p.minimo;
+  ps.sort((a, b) => (baixo(b) - baixo(a)) || a.nome.localeCompare(b.nome));
+  return hdrA('Stock', 'menu', '<button class="lnk" data-ad="pnovo">+ Novo produto</button>') + '<div class="fb">' +
+    (ps.length ? ps.map(p => '<div class="scard"><button class="main' + (baixo(p) ? ' rdy' : '') + '" data-ad="prod" data-v="' + p.id + '"><b>' + campo(p.qtd) + ' ' + esc(p.unidade) + '</b><span class="badge2' + (baixo(p) ? ' rdy' : '') + '">' + (p.qtd <= 0 ? 'Sem stock' : baixo(p) ? 'A acabar' : 'Em stock') + '</span><br>' + esc(p.nome) + '<br><small style="color:var(--mut)">Aviso a partir de ' + campo(p.minimo) + ' ' + esc(p.unidade) + '</small></button></div>').join('')
+      : '<p class="lbl">Ainda não há produtos. Toque em "+ Novo produto" para começar.</p>') + '</div>';
+}
+function htmlPNovo(){
+  return hdrA('Novo produto', 'stock') + '<div class="fb oq"><input class="t" id="adpn" placeholder="Nome (ex.: Champô auto)" value="' + esc(A.pn) + '" aria-label="Nome do produto">' +
+    '<div class="lbl">Unidade</div><div class="chips">' + UNID.map(u => '<button class="chip' + (A.pu === u ? ' on' : '') + '" data-ad="punid" data-v="' + u + '">' + u + '</button>').join('') + '</div>' +
+    '<div class="lbl">Quantidade atual</div><input class="t" id="adpi" inputmode="decimal" placeholder="0" value="' + esc(A.pi) + '" aria-label="Quantidade atual">' +
+    '<div class="lbl">Avisar quando restar até</div><input class="t" id="adpmin" inputmode="decimal" placeholder="1" value="' + esc(A.pmin) + '" aria-label="Quantidade mínima para o aviso">' +
+    '<button class="go blue sm" style="width:100%;margin-top:10px" data-ad="padd">ADICIONAR PRODUTO</button></div>';
+}
+async function addProduto(){
+  const nome = (A.pn || '').trim(); if (!nome) return msg('Indique o nome do produto.');
+  const q = valEur(A.pi) || 0, min = valEur(A.pmin), now = Date.now();
+  try {
+    const p = {id:uid(), nome:nome, unidade:A.pu || 'un', qtd:q, minimo:min === null ? 1 : min, ativo:true, criado_em:now};
+    await db.produtos.add(p);
+    if (q > 0) await db.movimentos_stock.add({id:uid(), produto_id:p.id, delta:q, tipo:'inicial', nota:'', saldo:q, criado_em:now});
+    A.pn = ''; A.pi = ''; A.pmin = ''; A.view = 'stock'; msg('Produto adicionado.'); await renderA(); refresh();
+  } catch(err) { msg('Não foi possível adicionar o produto.'); }
+}
+async function abrirProd(id){
+  const p = await db.produtos.get(id); if (!p) return;
+  A.prod = p; A.pq = '1'; A.pc = ''; A.conf = null;
+  A.movs = (await db.movimentos_stock.where('produto_id').equals(id).toArray()).sort((a, b) => b.criado_em - a.criado_em).slice(0, 10);
+  A.view = 'prod'; await renderA();
+}
+const TIPO_MOV = {uso:'Usou', compra:'Comprou', ajuste:'Correção', inicial:'Stock inicial'};
+function htmlProd(){
+  const p = A.prod, baixo = p.qtd <= p.minimo;
+  return hdrA(esc(p.nome), 'stock') + '<div class="fb oq"><div class="sum" style="text-align:center"><div class="bigq">' + campo(p.qtd) + ' ' + esc(p.unidade) + '</div><span class="badge2' + (baixo ? ' rdy' : '') + '">' + (p.qtd <= 0 ? 'Sem stock' : baixo ? 'A acabar' : 'Em stock') + '</span></div>' +
+    '<div class="lbl">Quantidade</div><input class="t money" id="adpq" inputmode="decimal" value="' + esc(A.pq) + '" aria-label="Quantidade">' +
+    '<div class="orow"><button class="go red sm" data-ad="pusei">USEI</button><button class="go sm" data-ad="pcomprei">COMPREI</button></div>' +
+    '<div class="lbl">Custo da compra (opcional)</div><input class="t" id="adpc" inputmode="decimal" placeholder="€ — lança em Despesas" value="' + esc(A.pc) + '" aria-label="Custo da compra em euros">' +
+    '<div class="chips">' + PAGAM.map(q => '<button class="chip' + (A.forma === q[0] ? ' on' : '') + '" data-ad="dforma" data-v="' + q[0] + '">' + q[1] + '</button>').join('') + '</div>' +
+    '<div class="lbl">Avisar quando restar até</div><input class="t" id="adpm" inputmode="decimal" value="' + campo(p.minimo) + '" aria-label="Quantidade mínima para o aviso">' +
+    '<div class="lbl">Corrigir stock para</div><div class="xr"><input class="t" id="adpaj" inputmode="decimal" placeholder="Contagem real" aria-label="Contagem real"><button class="chip" style="width:auto;padding:0 16px" data-ad="pajustar">Corrigir</button></div>' +
+    '<div class="lbl">Últimos movimentos</div>' + (A.movs.length ? A.movs.map(m => '<div class="row"><span>' + fmtDT(m.criado_em) + ' · ' + (TIPO_MOV[m.tipo] || m.tipo) + (m.tipo === 'inicial' || m.tipo === 'ajuste' ? '' : ' ' + campo(Math.abs(m.delta))) + '</span><b>' + campo(m.saldo) + ' ' + esc(p.unidade) + '</b></div>').join('') : '<p class="lbl">Sem movimentos.</p>') +
+    '<div style="text-align:center;margin-top:10px"><button class="lnk" data-ad="prem">' + (A.conf === 'prem' ? 'Confirmar: remover produto' : 'Remover produto') + '</button></div></div>';
+}
+async function mover(tipo){
+  const p = A.prod, q = numEur(A.pq); if (!q) return msg('Indique a quantidade.');
+  if (tipo === 'uso' && q > p.qtd + 1e-9) return msg('Só há ' + campo(p.qtd) + ' ' + p.unidade + ' em stock.');
+  const delta = tipo === 'uso' ? -q : q, saldo = Math.round((p.qtd + delta) * 1000) / 1000, custo = tipo === 'compra' ? numEur(A.pc) : 0, now = Date.now();
+  try {
+    await db.produtos.update(p.id, {qtd:saldo});
+    await db.movimentos_stock.add({id:uid(), produto_id:p.id, delta:delta, tipo:tipo, nota:'', saldo:saldo, criado_em:now});
+    if (custo) await db.despesas.add({id:uid(), data:diaKey(new Date()), descricao:p.nome + ' ×' + campo(q), categoria:'Produtos', valor:custo, forma:A.forma, criado_em:now});
+    msg(tipo === 'uso' ? 'Uso registado.' : custo ? 'Compra registada e despesa lançada.' : 'Compra registada.');
+    await abrirProd(p.id); refresh();
+  } catch(err) { msg('Não foi possível guardar.'); }
+}
+async function ajustarProd(){
+  const p = A.prod, v = valEur(document.getElementById('adpaj').value);
+  if (v === null) return msg('Indique a contagem real.');
+  try {
+    await db.produtos.update(p.id, {qtd:v});
+    await db.movimentos_stock.add({id:uid(), produto_id:p.id, delta:Math.round((v - p.qtd) * 1000) / 1000, tipo:'ajuste', nota:'', saldo:v, criado_em:Date.now()});
+    msg('Stock corrigido.'); await abrirProd(p.id); refresh();
+  } catch(err) { msg('Não foi possível corrigir.'); }
+}
+
+// ----- Lembretes de retorno -----
+async function carregarLb(){
+  const ls = await db.lembretes.where('estado').equals('pendente').toArray(), out = [];
+  for (const l of ls){
+    const v = await db.viaturas.get(l.viatura_id); if (!v) continue;
+    out.push({l:l, v:v, c:v.cliente_id ? await db.clientes.get(v.cliente_id) : null});
+  }
+  out.sort((a, b) => a.l.data.localeCompare(b.l.data));
+  A.lb = out;
+}
+async function htmlLemb(){
+  await carregarLb();
+  const k = diaKey(new Date()), dias = await getCfg('dias_retorno', 30), auto = (await getCfg('lembrete_auto', true)) !== false;
+  const due = A.lb.filter(x => x.l.data <= k), prox = A.lb.filter(x => x.l.data > k);
+  const card = x => {
+    const dd = Math.round((keyData(x.l.data) - hoje0()) / 86400000), atrasado = dd <= 0;
+    const quando = dd === 0 ? 'Hoje' : dd < 0 ? 'Há ' + (-dd) + (dd === -1 ? ' dia' : ' dias') : 'Em ' + dd + (dd === 1 ? ' dia' : ' dias');
+    const cli = [x.c && x.c.nome, x.c && x.c.telemovel].filter(Boolean).join(' · ');
+    return '<div class="vis"><div class="line"><span class="mt">' + fmtMat(x.v.matricula) + '</span><span class="badge2' + (atrasado ? ' rdy' : '') + '">' + quando + '</span></div>' +
+      '<div>' + esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (cli ? '<br>' + esc(cli) : '<br><span style="color:var(--mut)">Sem cliente associado</span>') + '</div><div class="obs">' + esc(x.l.motivo) + '</div>' +
+      '<div class="chips" style="margin-top:8px"><button class="chip" data-ad="lwa" data-v="' + x.l.id + '">WhatsApp</button><button class="chip" data-ad="lfeito" data-v="' + x.l.id + '">Feito</button><button class="chip" data-ad="ladiar" data-v="' + x.l.id + '">Adiar 7 dias</button><button class="chip" data-ad="ldel" data-v="' + x.l.id + '">' + (A.conf === x.l.id ? 'Confirmar' : 'Apagar') + '</button></div></div>';
+  };
+  return hdrA('Lembretes', 'menu') + '<div class="fb oq"><div class="lbl" style="margin-top:0">Para contactar (' + due.length + ')</div>' + (due.length ? due.map(card).join('') : '<p class="lbl">Nenhum cliente para contactar hoje.</p>') +
+    '<div class="lbl">Próximos (' + prox.length + ')</div>' + (prox.length ? prox.map(card).join('') : '<p class="lbl">Sem lembretes futuros.</p>') +
+    '<div class="lbl">Definições</div><div class="sum"><div class="lbl" style="margin:0 0 8px">Criar lembrete ao entregar a viatura</div><div class="chips"><button class="chip' + (auto ? ' on' : '') + '" data-ad="lauto" data-v="1">Sim</button><button class="chip' + (!auto ? ' on' : '') + '" data-ad="lauto" data-v="0">Não</button></div>' +
+    '<div class="lbl">Lembrar após</div><div class="chips">' + DIAS_RET.map(d => '<button class="chip' + (dias === d ? ' on' : '') + '" data-ad="ldias" data-v="' + d + '">' + d + ' dias</button>').join('') + '</div></div></div>';
+}
+function textoRetorno(x){
+  const nome = x.c && x.c.nome ? ' ' + x.c.nome.split(' ')[0] : '', via = [x.v.marca, x.v.modelo].filter(Boolean).join(' ') || 'carro';
+  return 'Olá' + nome + '! Já passou algum tempo desde a última lavagem do seu ' + via + ' (' + fmtMat(x.v.matricula) + '). Quer marcar uma nova? Obrigado!';
+}
+function contactarLb(id){
+  const x = A.lb.find(y => y.l.id === id); if (!x) return;
+  const t = textoRetorno(x), n = tel351(x.c && x.c.telemovel);
+  if (n){ try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
+  else if (navigator.share) navigator.share({text:t}).catch(() => {});
+  else { try { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
+}
+
+// ----- Relatórios -----
+async function htmlRel(){
+  const rr = A.rr || (A.rr = new Date(new Date().getFullYear(), new Date().getMonth(), 1)), tudo = A.rmodo === 'tudo';
+  const ini = tudo ? 0 : rr.getTime(), fim = tudo ? Infinity : new Date(rr.getFullYear(), rr.getMonth() + 1, 1).getTime();
+  const ats = await db.atendimentos.where('estado').equals('entregue').filter(a => a.saida_em >= ini && a.saida_em < fim).toArray();
+  const desp = tudo ? await db.despesas.toArray() : await db.despesas.where('data').startsWith(mesKey(rr)).toArray();
+  const ids = ats.map(a => a.id), its = ids.length ? await db.atendimento_servicos.where('atendimento_id').anyOf(ids).toArray() : [];
+  const rec = ats.reduce((s, a) => s + (a.valor_recebido || 0), 0), dsp = desp.reduce((s, d) => s + d.valor, 0);
+  const sv = {}; its.forEach(i => { if (!(i.preco > 0)) return; const q = i.quantidade || 1, o = sv[i.descricao] || (sv[i.descricao] = {n:0, v:0}); o.n += q; o.v += i.preco * q; });
+  const top = Object.keys(sv).map(k => ({k:k, n:sv[k].n, v:sv[k].v})).sort((a, b) => b.n - a.n || b.v - a.v).slice(0, 8);
+  const sem = [0, 0, 0, 0, 0, 0, 0]; ats.forEach(a => { sem[new Date(a.saida_em).getDay()]++; });
+  const ordem = [[1, 'Seg'], [2, 'Ter'], [3, 'Qua'], [4, 'Qui'], [5, 'Sex'], [6, 'Sáb'], [0, 'Dom']].map(d => ({k:d[1], n:sem[d[0]]}));
+  const forma = {}; ats.forEach(a => { const k = a.forma_pagamento || 'outro'; forma[k] = (forma[k] || 0) + (a.valor_recebido || 0); });
+  const porV = {}; ats.forEach(a => { const o = porV[a.viatura_id] || (porV[a.viatura_id] = {n:0, v:0}); o.n++; o.v += a.valor_recebido || 0; });
+  const vids = Object.keys(porV).sort((a, b) => porV[b].n - porV[a].n || porV[b].v - porV[a].v).slice(0, 5), vs = vids.length ? await db.viaturas.bulkGet(vids) : [];
+  const barras = (rows, fmt) => { const mx = Math.max.apply(null, rows.map(r => r.n).concat([1])); return rows.map(r => '<div class="bar"><span class="bl">' + esc(r.k) + '</span><span class="bt"><i style="width:' + Math.round(r.n / mx * 100) + '%"></i></span><b>' + fmt(r) + '</b></div>').join(''); };
+  let h = hdrA('Relatórios', 'menu') + '<div class="fb oq"><div class="chips"><button class="chip' + (!tudo ? ' on' : '') + '" data-ad="rmodo" data-v="mes">Mês</button><button class="chip' + (tudo ? ' on' : '') + '" data-ad="rmodo" data-v="tudo">Tudo</button></div>';
+  if (!tudo) h += '<div class="nav"><button class="back" data-ad="rprev" aria-label="Mês anterior">‹</button><span>' + esc(cap(rr.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}))) + '</span><button class="back" data-ad="rnext" aria-label="Mês seguinte"' + (fim > Date.now() ? ' disabled' : '') + '>›</button></div>';
+  h += '<div class="kpis"><div class="kpi"><small>Recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Ticket médio</small><b>' + eur(ats.length ? rec / ats.length : 0) + '</b></div><div class="kpi"><small>Lucro</small><b class="' + (rec - dsp < 0 ? 'neg' : 'pos') + '">' + eur(rec - dsp) + '</b></div></div>' +
+    '<p class="lbl" style="margin:10px 0 0">' + ats.length + (ats.length === 1 ? ' serviço entregue' : ' serviços entregues') + ' · despesas ' + eur(dsp) + '</p>';
+  if (!ats.length) return h + '<p class="lbl">Ainda não há serviços entregues neste período.</p></div>';
+  h += '<div class="lbl">Serviços mais feitos</div>' + (top.length ? barras(top, r => r.n + '×') : '<p class="lbl">Sem serviços com preço.</p>') +
+    '<div class="lbl">Dias da semana com mais serviços</div>' + barras(ordem, r => String(r.n)) +
+    '<div class="lbl">Forma de pagamento</div><div class="sum">' + Object.keys(forma).sort((a, b) => forma[b] - forma[a]).map(k => '<div class="line"><span>' + (nomePag(k) || 'Outro') + '</span><span>' + eur(forma[k]) + ' · ' + (rec ? Math.round(forma[k] / rec * 100) : 0) + '%</span></div>').join('') + '</div>' +
+    '<div class="lbl">Viaturas mais frequentes</div>' + vids.map((id, i) => '<div class="row"><div><span class="mt">' + (vs[i] ? fmtMat(vs[i].matricula) : '—') + '</span><small>' + esc(vs[i] ? [vs[i].marca, vs[i].modelo].filter(Boolean).join(' ') : '') + '</small></div><div style="text-align:right"><b>' + porV[id].n + (porV[id].n === 1 ? ' visita' : ' visitas') + '</b><small>' + eur(porV[id].v) + '</small></div></div>').join('');
+  return h + '</div>';
+}
+
+flow.addEventListener('click', e => {
+  const b = e.target.closest('[data-ad]'); if (!b || !A || b.disabled) return;
+  const f = b.dataset.ad, v = b.dataset.v;
+  if (f === 'stock'){ A.view = 'stock'; A.conf = null; renderA(); }
+  else if (f === 'pnovo'){ A.pu = A.pu || 'un'; A.view = 'pnovo'; renderA(); }
+  else if (f === 'punid'){ A.pu = v; renderA(true); }
+  else if (f === 'padd') addProduto();
+  else if (f === 'prod') abrirProd(v);
+  else if (f === 'pusei') mover('uso');
+  else if (f === 'pcomprei') mover('compra');
+  else if (f === 'pajustar') ajustarProd();
+  else if (f === 'prem'){
+    if (A.conf !== 'prem'){ A.conf = 'prem'; return renderA(true); }
+    db.produtos.update(A.prod.id, {ativo:false}).then(() => { A.conf = null; A.view = 'stock'; msg('Produto removido.'); renderA(); refresh(); }).catch(() => msg('Não foi possível remover.'));
+  }
+  else if (f === 'lemb'){ A.view = 'lemb'; A.conf = null; renderA(); }
+  else if (f === 'lwa') contactarLb(v);
+  else if (f === 'lfeito') db.lembretes.update(v, {estado:'feito'}).then(() => { renderA(true); refresh(); }).catch(() => msg('Não foi possível atualizar.'));
+  else if (f === 'ladiar'){ const d = hoje0(); d.setDate(d.getDate() + 7); db.lembretes.update(v, {data:diaKey(d)}).then(() => { msg('Adiado 7 dias.'); renderA(true); refresh(); }).catch(() => msg('Não foi possível adiar.')); }
+  else if (f === 'ldel'){
+    if (A.conf !== v){ A.conf = v; return renderA(true); }
+    db.lembretes.delete(v).then(() => { A.conf = null; renderA(true); refresh(); }).catch(() => msg('Não foi possível apagar.'));
+  }
+  else if (f === 'lauto') setCfg('lembrete_auto', v === '1').then(() => renderA(true));
+  else if (f === 'ldias') setCfg('dias_retorno', Number(v)).then(() => renderA(true));
+  else if (f === 'lembrar'){
+    getCfg('dias_retorno', 30).then(d => criarLembrete(A.det.x.v.id, null, d).then(l => { msg('Lembrete criado para ' + fmtD(keyData(l.data)) + '.'); refresh(); })).catch(() => msg('Não foi possível criar o lembrete.'));
+  }
+  else if (f === 'rel'){ A.view = 'rel'; renderA(); }
+  else if (f === 'rmodo'){ A.rmodo = v; renderA(); }
+  else if (f === 'rprev' || f === 'rnext'){ const r = A.rr || new Date(); A.rr = new Date(r.getFullYear(), r.getMonth() + (f === 'rprev' ? -1 : 1), 1); renderA(); }
+});
+flow.addEventListener('input', e => {
+  if (!A || !flow.classList.contains('on')) return;
+  const id = e.target.id, v = e.target.value;
+  if (id === 'adpq') A.pq = v; else if (id === 'adpc') A.pc = v; else if (id === 'adpn') A.pn = v; else if (id === 'adpi') A.pi = v; else if (id === 'adpmin') A.pmin = v;
+});
+flow.addEventListener('change', async e => {
+  if (!A || !flow.classList.contains('on') || A.view !== 'prod' || e.target.id !== 'adpm') return;
+  const m = valEur(e.target.value);
+  if (m === null){ e.target.value = campo(A.prod.minimo); return msg('Indique um valor válido.'); }
+  try { await db.produtos.update(A.prod.id, {minimo:m}); A.prod.minimo = m; msg('Aviso guardado.'); renderA(true); refresh(); } catch(err) { msg('Não foi possível guardar.'); }
+});
+
+// ---------- Etapa 8: leitura de matrícula (OCR local), backup e instalação ----------
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+function carregarScript(u){
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => ko(new Error('script')); document.head.appendChild(s); });
+}
+
+// ----- OCR -----
+const PADROES = ['DDDDLL', 'DDLLDD', 'LLDDLL', 'LLDDDD'];
+const L2D = {O:'0', Q:'0', D:'0', I:'1', L:'1', B:'8', S:'5', Z:'2', G:'6', T:'7'};
+const D2L = {'0':'O', '1':'I', '8':'B', '5':'S', '2':'Z', '6':'G', '4':'A', '7':'T'};
+function ajustarMat(w, p){
+  let r = '', erros = 0;
+  for (let i = 0; i < 6; i++){
+    const c = w[i], querD = p[i] === 'D', eD = c >= '0' && c <= '9';
+    if (querD === eD) r += c;
+    else { const m = querD ? L2D[c] : D2L[c]; if (!m) return null; r += m; erros++; }
+  }
+  return erros <= 2 ? {mat:r, erros:erros} : null;
+}
+function extrairMatriculas(txt){
+  const out = [], vistos = {};
+  String(txt || '').toUpperCase().split(/\n+/).forEach(linha => {
+    const s = linha.replace(/[^A-Z0-9]/g, '');
+    for (let i = 0; i + 6 <= s.length; i++){
+      PADROES.forEach(p => { const r = ajustarMat(s.slice(i, i + 6), p); if (r && !vistos[r.mat]){ vistos[r.mat] = 1; out.push(r); } });
+    }
+  });
+  return out.sort((a, b) => a.erros - b.erros).map(x => x.mat);
+}
+async function prepararOCR(file, modo){
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); }
+  catch(e) { bmp = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); }); }
+  const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, k = Math.min(1, 1600 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  const cx = c.getContext('2d'); cx.drawImage(bmp, 0, 0, c.width, c.height);
+  const im = cx.getImageData(0, 0, c.width, c.height), d = im.data, n = c.width * c.height, g = new Uint8ClampedArray(n);
+  let lo = 255, hi = 0;
+  for (let i = 0; i < n; i++){ const v = (d[i*4] * 0.299 + d[i*4+1] * 0.587 + d[i*4+2] * 0.114) | 0; g[i] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const span = Math.max(1, hi - lo);
+  for (let i = 0; i < n; i++) g[i] = ((g[i] - lo) * 255 / span) | 0;
+  let thr = 128;
+  if (modo === 1){
+    const h = new Array(256).fill(0); for (let i = 0; i < n; i++) h[g[i]]++;
+    let soma = 0; for (let t = 0; t < 256; t++) soma += t * h[t];
+    let sb = 0, wb = 0, mx = -1;
+    for (let t = 0; t < 256; t++){ wb += h[t]; if (!wb) continue; const wf = n - wb; if (!wf) break; sb += t * h[t]; const mb = sb / wb, mf = (soma - sb) / wf, v = wb * wf * (mb - mf) * (mb - mf); if (v > mx){ mx = v; thr = t; } }
+  }
+  for (let i = 0; i < n; i++){ const v = modo === 1 ? (g[i] > thr ? 255 : 0) : g[i]; d[i*4] = d[i*4+1] = d[i*4+2] = v; d[i*4+3] = 255; }
+  cx.putImageData(im, 0, 0);
+  return c;
+}
+let ocrW = null;
+function ocrWorker(){
+  if (!ocrW) ocrW = (async () => {
+    const loc = !!window.APP_LOCAL, rel = u => new URL(u, location.href).href;
+    if (!window.Tesseract) await carregarScript(loc ? 'vendor/tesseract.min.js' : 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const o = loc ? {workerPath:rel('vendor/tesseract/worker.min.js'), corePath:rel('vendor/tesseract/'), langPath:rel('vendor/tesseract/lang/')} : {};
+    const w = await Tesseract.createWorker('eng', 1, o);
+    await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-', tessedit_pageseg_mode:'6'});
+    return w;
+  })().catch(e => { ocrW = null; throw e; });
+  return ocrW;
+}
+const ocrIn = document.createElement('input');
+ocrIn.type = 'file'; ocrIn.accept = 'image/*'; ocrIn.id = 'ocrin'; ocrIn.setAttribute('capture', 'environment'); ocrIn.hidden = true; document.body.appendChild(ocrIn);
+function lerMatricula(){ ocrIn.value = ''; ocrIn.click(); }
+ocrIn.addEventListener('change', async () => {
+  const file = ocrIn.files[0]; if (!file || !E || E.step !== 1) return;
+  const say = t => { const el = document.getElementById('ocrst'); if (el) el.textContent = t; };
+  say('A ler a matrícula… pode demorar alguns segundos.');
+  try {
+    const w = await ocrWorker();
+    let cands = [];
+    const imgs = [await prepararOCR(file, 0)];
+    for (const [modo, psm] of [[0, '6'], [0, '11'], [1, '6'], [1, '11'], [0, '3']]){
+      if (cands.length) break;
+      if (modo === 1 && imgs.length < 2) imgs.push(await prepararOCR(file, 1));
+      await w.setParameters({tessedit_pageseg_mode:psm});
+      const r = await w.recognize(imgs[modo]);
+      cands = extrairMatriculas(r.data.text);
+    }
+    if (!E || E.step !== 1) return;
+    if (!cands.length) return say('Não consegui ler a matrícula. Aproxime-se, evite reflexos ou escreva-a.');
+    E.mat = cands[0]; E.known = null; render();
+    const el = document.getElementById('ocrst');
+    if (el) el.innerHTML = 'Lida: <b>' + fmtMat(cands[0]) + '</b>. Confirme antes de seguir.' + (cands.length > 1 ? '<div class="chips" style="margin-top:8px">' + cands.slice(1, 3).map(m => '<button class="chip" data-f="ocrpick" data-v="' + m + '">' + fmtMat(m) + '</button>').join('') + '</div>' : '');
+  } catch(err) { say('Leitura automática indisponível aqui. Escreva a matrícula.'); }
+});
+
+// ----- Backup -----
+const TABELAS = ['clientes','viaturas','servicos','atendimentos','atendimento_servicos','fotos','avarias','orcamentos','despesas','fechos','produtos','movimentos_stock','lembretes','config'];
+async function carregarJSZip(){
+  if (!window.JSZip) await carregarScript(window.APP_LOCAL ? 'vendor/jszip.min.js' : 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  return window.JSZip;
+}
+async function salvarFicheiro(blob, nome){
+  if (dlCap){ await dlCap.save({filename:nome, data:blob}); return; }
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function exportarBackup(comFotos){
+  const t = {};
+  for (const n of TABELAS) t[n] = await db[n].toArray();
+  const dados = {app:'lavagem', versao:1, exportado_em:Date.now(), com_fotos:comFotos, tabelas:t}, dia = diaKey(new Date());
+  let blob, nome;
+  if (comFotos){
+    const JZ = await carregarJSZip(), zip = new JZ();
+    t.fotos = t.fotos.map(f => { const arq = 'fotos/' + f.id + '.jpg'; zip.file(arq, f.ficheiro); return Object.assign({}, f, {ficheiro:null, _arq:arq}); });
+    zip.file('dados.json', JSON.stringify(dados));
+    blob = await zip.generateAsync({type:'blob', compression:'STORE'}); nome = 'backup-lavagem-' + dia + '.zip';
+  } else {
+    t.fotos = []; t.avarias = [];
+    blob = new Blob([JSON.stringify(dados)], {type:'application/json'}); nome = 'backup-lavagem-dados-' + dia + '.json';
+  }
+  await salvarFicheiro(blob, nome);
+  await setCfg('ultimo_backup', Date.now());
+  return nome;
+}
+async function lerBackup(file){
+  let dados, zip = null;
+  if (/\.json$/i.test(file.name)) dados = JSON.parse(await file.text());
+  else {
+    const JZ = await carregarJSZip(); zip = await JZ.loadAsync(file);
+    const f = zip.file('dados.json'); if (!f) throw new Error('formato');
+    dados = JSON.parse(await f.async('string'));
+  }
+  if (!dados || dados.app !== 'lavagem' || !dados.tabelas) throw new Error('formato');
+  if (dados.versao > 1) throw new Error('versao');
+  const t = dados.tabelas;
+  return {dados:dados, zip:zip, nome:file.name, r:{viaturas:(t.viaturas || []).length, atendimentos:(t.atendimentos || []).length, fotos:zip ? (t.fotos || []).filter(f => f._arq).length : 0}};
+}
+async function restaurarBackup(bk){
+  const t = bk.dados.tabelas, fotos = [];
+  for (const f of (t.fotos || [])){
+    if (!bk.zip || !f._arq) continue;
+    const z = bk.zip.file(f._arq); if (!z) continue;
+    f.ficheiro = new Blob([await z.async('blob')], {type:'image/jpeg'}); delete f._arq; fotos.push(f);
+  }
+  const ids = new Set(fotos.map(f => f.id));
+  t.fotos = fotos; t.avarias = (t.avarias || []).filter(a => ids.has(a.foto_id));
+  await db.transaction('rw', TABELAS.map(n => db[n]), async () => {
+    for (const n of TABELAS){ await db[n].clear(); if ((t[n] || []).length) await db[n].bulkAdd(t[n]); }
+  });
+  await seedServicos();
+}
+async function infoBackup(){
+  const el = document.getElementById('bkinfo'); if (!el) return;
+  const u = await getCfg('ultimo_backup', 0);
+  el.textContent = u ? 'Último backup: ' + fmtDT(u) + '.' : 'Ainda não fez nenhum backup.';
+}
+const bkIn = document.createElement('input');
+bkIn.type = 'file'; bkIn.accept = '.zip,.json,application/zip,application/json'; bkIn.id = 'bkin'; bkIn.hidden = true; document.body.appendChild(bkIn);
+bkIn.addEventListener('change', async () => {
+  const file = bkIn.files[0]; if (!file || !A) return;
+  try { A.bk = await lerBackup(file); A.view = 'tools'; renderA(true); }
+  catch(err) { msg(err && err.message === 'versao' ? 'Este backup é de uma versão mais recente da app.' : 'Este ficheiro não é um backup válido.'); }
+});
+flow.addEventListener('click', e => {
+  const b = e.target.closest('[data-ad]'); if (!b || !A || b.disabled) return;
+  const f = b.dataset.ad, v = b.dataset.v;
+  if (f === 'bkfull' || f === 'bkdados'){
+    msg('A preparar o backup…');
+    exportarBackup(f === 'bkfull').then(n => { msg('Backup guardado: ' + n); infoBackup(); refresh(); })
+      .catch(err => { if (!err || err.code !== 'declined') msg('Não foi possível criar o backup.'); });
+  }
+  else if (f === 'bkpick'){ bkIn.value = ''; bkIn.click(); }
+  else if (f === 'bkcancel'){ A.bk = null; renderA(true); }
+  else if (f === 'bkok'){
+    const bk = A.bk; if (!bk) return;
+    restaurarBackup(bk).then(() => { A.bk = null; msg('Backup restaurado.'); refresh(); renderA(true); }).catch(() => msg('Não foi possível restaurar o backup. Os dados atuais mantêm-se.'));
+  }
+  else if (f === 'instalar'){ if (deferredInstall){ deferredInstall.prompt(); deferredInstall = null; renderA(true); } }
+  else if (f === 'vgrupo'){
+    const g = Number(v);
+    db.viaturas.update(A.det.x.v.id, {grupo:g}).then(() => { A.det.x.v.grupo = g; renderA(true); }).catch(() => msg('Não foi possível guardar o grupo.'));
+  }
+});
+async function puxarVeiculoOrc(m){
+  const v = await db.viaturas.where('matricula').equals(m).first();
+  if (!v || !O || O.mat !== m) return;
+  let mudou = false;
+  if (typeof v.grupo === 'number' && v.grupo !== O.grupo){ O.grupo = v.grupo; mudou = true; }
+  if (!O.marca && v.marca){ O.marca = v.marca; mudou = true; }
+  if (!O.modelo && v.modelo){ O.modelo = v.modelo; mudou = true; }
+  if (v.cliente_id && !O.nome && !O.tel){ const c = await db.clientes.get(v.cliente_id); if (c){ O.nome = c.nome || ''; O.tel = c.telemovel || ''; mudou = true; } }
+  if (!mudou || O.mat !== m) return;
+  renderO(true);
+  const el = document.getElementById('omat'); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  msg('Dados carregados do histórico' + (typeof v.grupo === 'number' ? ': ' + GRUPOS[v.grupo][0] + '.' : '.'));
+}
+
+
+(async () => {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+  try { await seedServicos(); } catch(e) {}
+  await refresh();
+  if (window.APP_LOCAL && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch(e) {} }
+})();
+</script>
+</body>
+</html>
