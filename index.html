@@ -182,7 +182,7 @@ textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;bo
   <button class="adm" data-go="admin">ADMINISTRAÇÃO</button>
 </div>
 
-<div id="lock" class="on" role="dialog" aria-modal="true" aria-label="Ecrã de bloqueio"><h2>Controlo de Lavagem</h2><div class="dots" id="ldots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lm" id="lmsg" role="status">Introduza o código</div><div class="pad" id="lpad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="x" aria-label="Apagar">⌫</button></div></div>
+<div id="lock" class="on" role="dialog" aria-modal="true" aria-label="Ecrã de bloqueio"><h2>Controlo de Lavagem</h2><div class="dots" id="ldots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lm" id="lmsg" role="status">Introduza o código</div><div class="pad" id="lpad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="ok" aria-label="Confirmar">✓</button><button data-k="0">0</button><button data-k="x" aria-label="Apagar">⌫</button></div></div>
 <div class="viewer" id="viewer"></div>
 <div class="flow" id="flow"></div>
 <div class="toast" id="toast"></div>
@@ -190,34 +190,48 @@ textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;bo
 
 <script>
 // ---------- Bloqueio de acesso ----------
-const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68d739b99c021d4be8651d';
+const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68d739b99c021d4be8651d', _g = 'd5e59f7c281031234dbdf549b8afe6dedd0d11da5d87a2edb203adb0619c072f';
 (function(){
   const lk = document.getElementById('lock'), dots = document.getElementById('ldots').children, lm = document.getElementById('lmsg'), wrap = document.getElementById('ldots');
   const area = () => [document.querySelector('.app'), document.getElementById('flow'), document.getElementById('viewer')].filter(Boolean);
-  let v = '', falhas = 0, ate = 0, oculto = 0, ocupado = false;
+  const CH = 'lv_tent'; let v = '', oculto = 0, ocupado = false, mem = {f:0, u:0}, tmr = null;
+  const ler = () => { try { const o = JSON.parse(localStorage.getItem(CH)); if (o && isFinite(o.f) && isFinite(o.u)) return {f:o.f|0, u:+o.u}; } catch(e) {} return {f:mem.f, u:mem.u}; };
+  const gravar = o => { mem = {f:o.f, u:o.u}; try { localStorage.setItem(CH, JSON.stringify(o)); } catch(e) {} };
+  const limpa = () => { mem = {f:0, u:0}; try { localStorage.removeItem(CH); } catch(e) {} };
+  const resta = () => Math.max(0, ler().u - Date.now());
+  const fmt = ms => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), q = t % 60; return m + ':' + String(q).padStart(2, '0'); };
+  const aviso = () => { lm.textContent = 'Bloqueado por tentativas erradas. Faltam ' + fmt(resta()) + '.'; };
   const pinta = () => { for (let i = 0; i < 6; i++) dots[i].className = i < v.length ? 'f' : ''; };
-  const trava = () => { v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; };
-  const abre = () => { lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); };
+  function relogio(){
+    clearInterval(tmr); tmr = null;
+    if (resta() <= 0) return;
+    aviso(); tmr = setInterval(() => { if (resta() <= 0){ clearInterval(tmr); tmr = null; limpa(); lm.textContent = 'Introduza o código'; } else if (lk.classList.contains('on') && !ocupado && !v.length) aviso(); }, 1000);
+  }
+  const trava = () => { v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; relogio(); };
+  const abre = () => { clearInterval(tmr); tmr = null; lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); };
   const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+  const volta = (txt, ms) => setTimeout(() => { wrap.classList.remove('er'); v = ''; pinta(); ocupado = false; if (resta() > 0) relogio(); else lm.textContent = txt; }, ms);
   async function confere(){
     ocupado = true;
-    let ok = false;
-    try { ok = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(_s + v))) === _h; }
+    let d = '';
+    try { d = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(_s + v))); }
     catch(e) { lm.textContent = 'Não foi possível validar neste ecrã.'; ocupado = false; v = ''; pinta(); return; }
-    if (ok){ falhas = 0; ocupado = false; abre(); return; }
-    falhas++; wrap.classList.add('er');
-    if (falhas >= 5){ ate = Date.now() + 30000; falhas = 0; }
-    setTimeout(() => { wrap.classList.remove('er'); v = ''; pinta(); ocupado = false; lm.textContent = ate > Date.now() ? 'Demasiadas tentativas. Aguarde 30 segundos.' : 'Código errado'; }, 450);
+    if (d === _h){ limpa(); ocupado = false; abre(); return; }
+    if (resta() > 0){ wrap.classList.add('er'); aviso(); volta('', 450); return; }
+    if (d === _g){ limpa(); ocupado = false; abre(); return; }
+    const o = ler(); o.f++; wrap.classList.add('er');
+    if (o.f >= 3){ gravar({f:0, u:Date.now() + 1800000}); volta('', 450); }
+    else { gravar({f:o.f, u:0}); volta('Código errado. Restam ' + (3 - o.f) + (3 - o.f === 1 ? ' tentativa.' : ' tentativas.'), 450); }
   }
   function tecla(k){
     if (!lk.classList.contains('on') || ocupado) return;
-    if (ate > Date.now()){ lm.textContent = 'Demasiadas tentativas. Aguarde ' + Math.ceil((ate - Date.now()) / 1000) + ' s.'; return; }
+    if (k === 'ok'){ if (v.length >= 4) confere(); else lm.textContent = 'Introduza pelo menos 4 dígitos.'; return; }
     if (k === 'x') v = v.slice(0, -1); else if (v.length < 6) v += k;
-    lm.textContent = ''; pinta();
+    if (resta() <= 0) lm.textContent = ''; pinta();
     if (v.length === 6) confere();
   }
   document.getElementById('lpad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) tecla(b.dataset.k); });
-  document.addEventListener('keydown', e => { if (!lk.classList.contains('on')) return; if (/^[0-9]$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('x'); });
+  document.addEventListener('keydown', e => { if (!lk.classList.contains('on')) return; if (/^[0-9]$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('x'); else if (e.key === 'Enter') tecla('ok'); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) oculto = Date.now();
     else if (oculto && Date.now() - oculto > 120000) trava();
