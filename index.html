@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Controlo de Lavagem</title>
-<meta name="claude:search" content="Aplicação móvel em modo escuro para controlo diário de lavagem de carros. O ecrã inicial tem três botões grandes, Entrada, Orçamento e Saída, e uma barra de Administração em baixo. Mostra quantas viaturas estão em curso e prontas. Parecido com uma app de oficina ou estética automóvel.">
+<meta name="claude:search" content="Aplicação móvel em modo escuro para controlo diário de lavagem de carros, 100% local. Barra com 5 abas: Início (Entrada, Orçamento, Saída), Histórico, Cálculo / Fecho (35%, Vales, resumo), Escala semanal e Mais (preços, stock, backup, novidades).">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,7 +13,7 @@
 <script>window.APP_LOCAL=true</script>
 <script src="vendor/dexie.min.js"></script>
 <style>
-:root{color-scheme:dark;box-sizing:border-box;--bg:#0b0d10;--tx:#f2f4f7;--mut:#8b94a1;--bar:#1a1e24;
+:root{color-scheme:dark;--u:clamp(.95px,calc(.7px + .083vw),1.2px);-webkit-text-size-adjust:100%;text-size-adjust:100%;box-sizing:border-box;--bg:#0b0d10;--tx:#f2f4f7;--mut:#8b94a1;--bar:#1a1e24;
 --g1:#37c443;--g2:#1c8f2a;--b1:#2f7de1;--b2:#1a4fa8;--r1:#e5383b;--r2:#a01d20;
 padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
@@ -22,59 +22,60 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:12px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px}
 header h1{flex:1}
-.xbtn{width:44px;height:44px;border-radius:50%;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 20px Barlow,sans-serif;cursor:pointer;flex:none}
+.xbtn{width:44px;height:44px;border-radius:50%;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 calc(20 * var(--u)) Barlow,sans-serif;cursor:pointer;flex:none}
 .xbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-h1{font:800 22px 'Barlow Condensed',sans-serif;letter-spacing:.02em;margin:0}
-.status{font-size:14px;color:var(--mut)}
+h1{font:800 calc(20 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.02em;margin:0}
+.status{font-size:calc(14 * var(--u));color:var(--mut)}
 .status b{color:var(--tx);font-weight:500}
 .btn{flex:1;position:relative;border:0;border-radius:18px;color:#fff;cursor:pointer;
-font:800 clamp(38px,11vw,56px)/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;
+font:800 clamp(calc(38 * var(--u)),11vw,calc(56 * var(--u)))/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;
 box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -6px 14px rgba(0,0,0,.28);transition:transform .1s,filter .1s}
 .btn:active{transform:scale(.975);filter:brightness(.9)}
 .btn:focus-visible,.adm:focus-visible,.sheet button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .in{background:linear-gradient(180deg,var(--g1),var(--g2))}
 .orc{background:linear-gradient(180deg,var(--b1),var(--b2))}
 .out{background:linear-gradient(180deg,var(--r1),var(--r2))}
-.btn small{display:block;font:500 15px Barlow,sans-serif;letter-spacing:0;opacity:.88;margin-top:6px}
+.btn small{display:block;font:500 calc(15 * var(--u)) Barlow,sans-serif;letter-spacing:0;opacity:.88;margin-top:6px}
 .badge{position:absolute;top:12px;right:14px;min-width:34px;height:34px;padding:0 10px;border-radius:17px;background:#fff;color:var(--r2);
 font:800 20px/34px 'Barlow Condensed',sans-serif;display:none}
-.adm{height:54px;border:0;border-radius:14px 14px 0 0;background:var(--bar);color:var(--tx);font:600 18px 'Barlow Condensed',sans-serif;letter-spacing:.08em;cursor:pointer;border-top:1px solid #2b313a}
+.adm{height:54px;border:0;border-radius:14px 14px 0 0;background:var(--bar);color:var(--tx);font:600 calc(18 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.08em;cursor:pointer;border-top:1px solid #2b313a}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:5}
 .scrim.on{display:flex}
 .sheet{width:100%;max-width:520px;background:#151a20;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid #2b313a}
-.sheet h2{margin:0 0 6px;font:800 28px 'Barlow Condensed',sans-serif}
+.sheet h2{margin:0 0 6px;font:800 calc(28 * var(--u)) 'Barlow Condensed',sans-serif}
 .sheet p{margin:0 0 16px;color:var(--mut);line-height:1.45}
-.sheet button{display:block;width:100%;height:52px;margin-top:10px;border-radius:12px;border:1px solid #2f3742;background:#202731;color:var(--tx);font:500 17px Barlow,sans-serif;cursor:pointer}
+.sheet button{display:block;width:100%;height:52px;margin-top:10px;border-radius:12px;border:1px solid #2f3742;background:#202731;color:var(--tx);font:500 calc(17 * var(--u)) Barlow,sans-serif;cursor:pointer}
 .sheet button.main{background:#2f7de1;border-color:#2f7de1;font-weight:500}
 .sheet button.danger{color:#ff8a8c}
-.sheet .tag{color:var(--mut);font-size:13px;margin-top:14px}
-button.status{background:none;border:0;font:inherit;font-size:14px;color:var(--mut);cursor:pointer;padding:8px 0}
+.sheet .tag{color:var(--mut);font-size:calc(13 * var(--u));margin-top:14px}
+button.status{flex:none;max-width:98px;text-align:center;line-height:1.25;background:none;border:0;font:inherit;font-size:calc(13 * var(--u));color:var(--mut);cursor:pointer;padding:8px 0}
 .status::after{content:' ›'}
 .sheet{max-height:85vh;overflow:auto}
 .flow{position:fixed;inset:0;background:var(--bg);z-index:8;display:none;flex-direction:column;gap:10px;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}
 .flow.on{display:flex}
 .fh{display:flex;align-items:center;gap:12px}
-.back{width:48px;height:48px;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:#fff;font-size:22px;cursor:pointer}
+.back{width:48px;height:48px;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:#fff;font-size:calc(22 * var(--u));cursor:pointer}
 .prog{flex:1;display:flex;gap:6px}.prog i{flex:1;height:6px;border-radius:3px;background:#2a3038}.prog i.on{background:var(--g1)}
 .fb{flex:1;overflow:auto;padding:14px 2px}
-.fb h2{font:800 30px 'Barlow Condensed',sans-serif;margin:0 0 14px}
-.lbl{color:var(--mut);font-size:14px;margin:18px 0 8px}
-.mat{width:100%;height:84px;border-radius:14px;border:2px solid #2f3742;background:#151a20;color:#fff;font:800 48px 'Barlow Condensed',sans-serif;text-align:center;letter-spacing:.12em;text-transform:uppercase}
-input.t{width:100%;height:54px;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 18px Barlow,sans-serif;padding:0 14px;margin-bottom:8px}
+.fb h2{font:800 calc(30 * var(--u)) 'Barlow Condensed',sans-serif;margin:0 0 14px}
+.lbl{color:var(--mut);font-size:calc(14 * var(--u));margin:18px 0 8px}
+.mat{width:100%;height:84px;border-radius:14px;border:2px solid #2f3742;background:#151a20;color:#fff;font:800 calc(48 * var(--u)) 'Barlow Condensed',sans-serif;text-align:center;letter-spacing:.12em;text-transform:uppercase}
+input.t{width:100%;height:54px;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 calc(18 * var(--u)) Barlow,sans-serif;padding:0 14px;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 17px Barlow,sans-serif;cursor:pointer}
+.chip{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 calc(17 * var(--u)) Barlow,sans-serif;cursor:pointer}
 .chip.on{background:var(--g2);border-color:var(--g1)}
 .sw{width:48px;height:48px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px #4a525d;cursor:pointer}
 .sw.on{border-color:#fff}
-.go{height:64px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.04em;cursor:pointer}
+.go{height:64px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;font:800 calc(28 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.04em;cursor:pointer}
 .go:disabled{opacity:.35}
 .hint{margin-top:14px;padding:12px 14px;border-radius:12px;background:#12261a;border:1px solid var(--g2);line-height:1.45}
 .sum{padding:10px 12px;border-radius:12px;background:#151a20;margin-bottom:16px;line-height:1.5}
-.lnk{background:none;border:0;color:#6fa8ff;font:500 16px Barlow,sans-serif;cursor:pointer;padding:6px}
+.lnk{background:none;border:0;color:#6fa8ff;font:500 calc(16 * var(--u)) Barlow,sans-serif;cursor:pointer;padding:6px 10px;min-height:40px}
+.lbl .lnk,.sum .lnk{margin:-8px 0;vertical-align:middle}
 .flow button:focus-visible,.flow input:focus-visible,.flow summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#fff;color:#0b0d10;padding:12px 18px;border-radius:12px;font-weight:500;z-index:20;display:none}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2b313a}
-.row .m{font:800 24px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.row .m{font:800 calc(24 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.06em}
 .row small{display:block;color:var(--mut);margin-top:2px}
 .sheet .row button{width:auto;height:44px;margin:0;padding:0 16px;flex:none}
 .ok{color:var(--g1);font-weight:500}
@@ -82,104 +83,183 @@ input.t{width:100%;height:54px;border-radius:12px;border:1px solid #2f3742;backg
 .slot{position:relative;aspect-ratio:1;border-radius:12px;border:1px dashed #3a4350;background:#151a20;color:var(--tx);cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .slot.has{border:2px solid var(--g1)}
 .slot img{width:100%;height:100%;object-fit:cover;display:block}
-.slot em{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);font:500 11px Barlow,sans-serif;font-style:normal;padding:3px 2px;text-align:center}
-.slot .ic{font-size:22px;margin-bottom:12px}
+.slot em{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);font:500 calc(11 * var(--u)) Barlow,sans-serif;font-style:normal;padding:3px 2px;text-align:center}
+.slot .ic{font-size:calc(22 * var(--u));margin-bottom:12px}
 .sheet .slot{display:flex;height:auto;margin:0;border:1px dashed #3a4350;background:#151a20;font-size:inherit}
 .sheet .slot.has{border:2px solid var(--g1)}
 .viewer{position:fixed;inset:0;z-index:12;background:var(--bg);display:none;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
 .viewer.on{display:flex}
 .viewer button:focus-visible,.viewer input:focus-visible,.viewer a:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.vt{font:800 24px 'Barlow Condensed',sans-serif}
+.vt{font:800 calc(24 * var(--u)) 'Barlow Condensed',sans-serif}
 .pic{position:relative;line-height:0;border-radius:12px;overflow:hidden;touch-action:manipulation;flex:none}
 .pic img{display:block;width:100%;height:auto;background:#000}
 .pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--r1);border:2px solid #fff;color:#fff;font:700 13px/22px sans-serif;text-align:center}
 .pin.tmp{background:#ffb703;color:#000}
 a.chip{display:inline-flex;align-items:center;text-decoration:none}
 .scard{display:flex;gap:8px;margin-bottom:10px}
-.scard .main{flex:1;text-align:left;border:1px solid #2f3742;border-radius:14px;background:#151a20;color:var(--tx);padding:14px;cursor:pointer;font:500 16px Barlow,sans-serif;line-height:1.4}
-.scard .main b{font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.scard .main{flex:1;text-align:left;border:1px solid #2f3742;border-radius:14px;background:#151a20;color:var(--tx);padding:14px;cursor:pointer;font:500 calc(16 * var(--u)) Barlow,sans-serif;line-height:1.4}
+.scard .main b{font:800 calc(28 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.06em}
 .scard .main.rdy{border-color:var(--r1)}
-.scard .av{width:84px;border:1px solid #2f3742;border-radius:14px;background:#202731;color:var(--tx);cursor:pointer;font:500 14px Barlow,sans-serif}
-.badge2{display:inline-block;padding:2px 10px;border-radius:12px;background:#2a3038;font-size:13px;margin-left:8px;vertical-align:middle}
+.scard .av{width:84px;border:1px solid #2f3742;border-radius:14px;background:#202731;color:var(--tx);cursor:pointer;font:500 calc(14 * var(--u)) Barlow,sans-serif}
+.badge2{display:inline-block;padding:2px 10px;border-radius:12px;background:#2a3038;font-size:calc(13 * var(--u));margin-left:8px;vertical-align:middle}
 .badge2.rdy{background:var(--r2)}
 .badge2.cnc{background:#5a2420;color:#ffd9d6}
+.esr{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:0 6px 0 14px;margin:0 0 6px;border:1px solid #232a33;background:#11161b;color:var(--tx);border-radius:12px;font:600 calc(19 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.02em;cursor:pointer;text-align:left}
+.esr:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.esr.hj{border-color:#8a96a8}
+.esr .hjt{font:500 calc(12 * var(--u)) Barlow,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}
+.esr .sel{min-width:128px;text-align:center;padding:7px 10px;border-radius:10px;border:2px solid transparent;background:#181e25;font:500 calc(15 * var(--u)) Barlow,sans-serif;color:var(--mut)}
+.esr .sel.s-ab{background:#1b6b3a;border-color:#2fbf6a;color:#fff;font-weight:700}
+.esr .sel.s-fe{background:#1d4f94;border-color:#5aa0ff;color:#fff;font-weight:700}
+.esr .sel.s-fo{background:#8a5a12;border-color:#f0b24a;color:#fff;font-weight:700}
+.esr .sel.s-fw{background:#6b2a86;border-color:#c77be6;color:#fff;font-weight:700}
+.eslimpa{min-height:40px;padding:0 12px;font-size:calc(14 * var(--u))}
+#upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 76px);z-index:20;white-space:nowrap;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:6px 6px 6px 14px;border-radius:24px;background:#1d2631;border:1px solid #5aa0ff;color:var(--tx);font:500 calc(15 * var(--u)) Barlow,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#upd button{min-height:40px;border-radius:20px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 calc(15 * var(--u)) Barlow,sans-serif;padding:0 14px;cursor:pointer}
+#upd #updok{background:#1d4f94;border-color:#5aa0ff;font-weight:700}
+.vnota{color:var(--mut);font-style:italic}
+.escn{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.escn span{font:500 calc(12.5 * var(--u)) Barlow,sans-serif;padding:3px 8px;border-radius:12px;border:1px solid #2f3742;color:var(--mut)}
+.escn span.s-ab{border-color:#2fbf6a;color:#fff;background:#1b6b3a}
+.escn span.s-fe{border-color:#5aa0ff;color:#fff;background:#1d4f94}
+.escn span.s-fo{border-color:#f0b24a;color:#fff;background:#8a5a12}
+.escn span.s-fw{border-color:#c77be6;color:#fff;background:#6b2a86}
+.udbar{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:492px;background:#fff;color:#0b0d10;padding:6px 8px 6px 16px;border-radius:12px;font-weight:500;z-index:30;display:none;align-items:center;justify-content:space-between;gap:10px}
+.udbar button{background:#0b0d10;color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 16px;font:600 calc(16 * var(--u)) Barlow,sans-serif;cursor:pointer}
+.warn{color:#e0a93b;font-size:calc(14 * var(--u));margin:8px 0 0}
+.hdv{font-size:calc(13 * var(--u));color:var(--mut);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #2b313a;padding:8px 0 4px;margin-top:6px}
+.eyeb{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--mut)}
+.eyeb[aria-pressed="true"]{color:var(--tx);border-color:#5b6572}
+.xrq .chip{min-height:44px;font-size:calc(16 * var(--u));padding:0 14px}
+.xer{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.xer input:first-child{flex:1;min-width:0}.xer input:nth-child(2){width:84px;flex:none}
+.rdyrow{border-left:3px solid var(--g1);padding-left:8px}
+.rdyc{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.nbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#1d4f94;border:1px solid #5aa0ff;color:#fff;font:600 calc(12 * var(--u)) Barlow,sans-serif;letter-spacing:0;vertical-align:middle}
+.nov{border:1px solid #2f3742;background:#11161b;border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.nov .nvh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.nov .nvh b{font:700 calc(20 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+.nov .nvh span{color:var(--mut);font-size:calc(14 * var(--u))}
+.nov .nvh .nbadge{color:#fff;margin-left:auto}
+.nov ul{margin:0;padding-left:20px}
+.nov li{margin:3px 0;line-height:1.35}
+#upd button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .vis.cnc{border-color:#5a2420}
 .vis.cnc .vmain{opacity:.65}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pay .chip{min-height:60px;font-size:19px;border-radius:14px}
+.pay .chip{min-height:60px;font-size:calc(19 * var(--u));border-radius:14px}
 .pay .chip.on{background:var(--r2);border-color:var(--r1)}
-input.money{font:800 40px 'Barlow Condensed',sans-serif;height:70px;text-align:center}
+input.money::placeholder{font-size:calc(22 * var(--u));font-weight:500}
+input.money{font:800 calc(40 * var(--u)) 'Barlow Condensed',sans-serif;height:70px;text-align:center}
 .go.red{background:linear-gradient(180deg,var(--r1),var(--r2))}
 .line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-.tk{background:#f7f5ee;color:#1a1a1a;border-radius:6px;padding:18px 16px;margin:6px 0 4px;font:500 15px/1.5 'Courier New',monospace}
-.tk h3{margin:0 0 6px;text-align:center;font:800 22px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tk{background:#f7f5ee;color:#1a1a1a;border-radius:6px;padding:18px 16px;margin:6px 0 4px;font:500 calc(15 * var(--u))/1.5 'Courier New',monospace}
+.tk h3{margin:0 0 6px;text-align:center;font:800 calc(22 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.04em}
 .tk hr{border:0;border-top:1px dashed #888;margin:8px 0}
-.tk .tot{font-weight:700;font-size:17px}
+.tk .tot{font-weight:700;font-size:calc(17 * var(--u))}
 .tk .ctr{text-align:center;margin-top:6px}
 .xr{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .xr .t{flex:1;width:auto;min-width:0;margin:0}
 .xr .t:first-child{flex:2}
 .xr .chip{flex:none;width:54px;padding:0;justify-content:center}
-.otot{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 0;font:800 34px 'Barlow Condensed',sans-serif}
+.otot{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 0;font:800 calc(34 * var(--u)) 'Barlow Condensed',sans-serif}
 .orow{display:flex;gap:10px}
-.orow .go{flex:1;font-size:24px}
+.orow .go{flex:1;font-size:calc(24 * var(--u))}
 .go.blue{background:linear-gradient(180deg,var(--b1),var(--b2))}
 .oq .chip.on{background:var(--b2);border-color:var(--b1)}
 .scrim{z-index:9}
 #lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
 #lock.on{display:flex}
-#lock h2{margin:0;font:800 30px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+#lock h2{margin:0;font:800 calc(30 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.02em}
 #lock .dots{display:flex;gap:14px;height:18px}
 #lock .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #4a5361}
 #lock .dots i.f{background:var(--tx);border-color:var(--tx)}
 #lock .dots.er i{border-color:#e0443e;background:#e0443e}
 #lock .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
-#lock .pad button{height:76px;border-radius:50%;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 28px Barlow,sans-serif;cursor:pointer}
+#lock .pad button{height:76px;border-radius:50%;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 calc(28 * var(--u)) Barlow,sans-serif;cursor:pointer}
 #lock .pad button:active{background:#202731}
 #lock .pad button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#lock .lm{min-height:22px;color:var(--mut);font-size:15px;text-align:center}
+#lock .lm{min-height:22px;color:var(--mut);font-size:calc(15 * var(--u));text-align:center}
 
 .admb{display:block;width:100%;text-align:left;border:1px solid #2f3742;border-radius:16px;background:#151a20;color:var(--tx);padding:18px 16px;margin-bottom:10px;cursor:pointer}
-.admb b{display:block;font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
-.admb span{color:var(--mut);font-size:15px}
+.admb b{display:block;font:800 calc(28 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--bar);border-top:1px solid #2b313a;border-radius:14px 14px 0 0;padding:4px 2px;flex:none}
+.tb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;border-radius:10px;background:none;color:var(--mut);font:600 calc(12.5 * var(--u)) Barlow,sans-serif;cursor:pointer;padding:4px 0}
+.tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb.on{color:#fff;background:#232a33}
+.tb .dot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#e0a93b}
+.flow .tabs{margin:0 -14px calc(-12px - env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+.subc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+.subc button{min-height:44px;padding:0 2px;border-radius:12px;border:1px solid #2a313a;background:#151a20;color:var(--mut);font:600 calc(13.5 * var(--u)) Barlow,sans-serif;cursor:pointer}
+.subc button.on{background:#232a33;color:#fff;border-color:#5b6572}
+.vl{display:flex;align-items:center;justify-content:space-between}
+.grp{font-size:calc(13 * var(--u));letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:14px 2px 8px}
+.grp:first-child{margin-top:2px}
+.admg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.admt{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:68px;text-align:left;border:1px solid #2a313a;border-radius:14px;background:#151a20;color:var(--tx);padding:10px 14px;cursor:pointer}
+.admt b{font:800 calc(22 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.admt span{color:var(--mut);font-size:calc(14 * var(--u))}
+.admg .admt:last-child:nth-child(odd){grid-column:1/-1}
+.admb{padding:13px 16px!important;margin-bottom:8px!important}
+.admt.al span{color:#e0a93b}
+.kpi b,.line b,.row b,.m,.mt,.go{font-variant-numeric:tabular-nums}
+@media (max-width:340px){.chip{padding:0 12px}.kpis .kpi b{font-size:calc(17 * var(--u))}.admg{gap:8px}}
+.admb span{color:var(--mut);font-size:calc(15 * var(--u))}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 .kpi{background:#151a20;border-radius:14px;padding:12px 6px;text-align:center}
-.kpi small{display:block;color:var(--mut);font-size:13px}
-.kpi b{font:800 22px 'Barlow Condensed',sans-serif}
+.kpi small{display:block;color:var(--mut);font-size:calc(13 * var(--u))}
+.kpi b{font:800 calc(22 * var(--u)) 'Barlow Condensed',sans-serif}
 .pos{color:var(--g1)}
 .neg{color:#ff8a8c}
 .nav{display:flex;align-items:center;gap:10px;margin:12px 0}
-.nav span{flex:1;text-align:center;font:500 18px Barlow,sans-serif}
-.go.sm{font-size:22px;height:56px}
+.nav span{flex:1;text-align:center;font:500 calc(18 * var(--u)) Barlow,sans-serif}
+.go.sm{font-size:calc(22 * var(--u));height:56px}
 .nav .back:disabled{opacity:.3}
 .vis{border:1px solid #2b313a;border-radius:14px;padding:12px;margin-bottom:10px;background:#151a20;line-height:1.5}
-.obs{color:#ffd27d;font-size:14px;margin-top:4px}
-textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 17px Barlow,sans-serif;margin-bottom:8px}
-.wide{display:block;width:100%;height:52px;margin-top:10px;border-radius:12px;border:1px solid #2f3742;background:#202731;color:var(--tx);font:500 17px Barlow,sans-serif;cursor:pointer}
+.obs{color:#ffd27d;font-size:calc(14 * var(--u));margin-top:4px}
+textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;border-radius:12px;border:1px solid #2f3742;background:#151a20;color:var(--tx);font:500 calc(17 * var(--u)) Barlow,sans-serif;margin-bottom:8px}
+.wide{display:block;width:100%;height:52px;margin-top:10px;border-radius:12px;border:1px solid #2f3742;background:#202731;color:var(--tx);font:500 calc(17 * var(--u)) Barlow,sans-serif;cursor:pointer}
 .wide.danger{color:#ff8a8c}
 .flow input[type=search]{-webkit-appearance:none;appearance:none}
-.bigq{font:800 52px 'Barlow Condensed',sans-serif;line-height:1.1}
-.mt{font:800 24px 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.bigq{font:800 calc(52 * var(--u)) 'Barlow Condensed',sans-serif;line-height:1.1}
+.mt{font:800 calc(24 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.06em}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0}
-.bar .bl{flex:0 0 44%;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bl{flex:0 0 44%;font-size:calc(15 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .bt{flex:1;height:14px;border-radius:7px;background:#232a33;overflow:hidden}
 .bar .bt i{display:block;height:100%;background:var(--b1);border-radius:7px}
-.bar b{flex:0 0 auto;min-width:44px;text-align:right;font-weight:500;font-size:15px}
+.bar b{flex:0 0 auto;min-width:44px;text-align:right;font-weight:500;font-size:calc(15 * var(--u))}
 .chip.sc{text-align:left;white-space:normal;line-height:1.25;padding-top:8px;padding-bottom:8px;border-radius:18px}
-.chip small.dt{display:block;font-size:12px;font-weight:400;opacity:.75;margin-top:2px}
+.chip small.dt{display:block;font-size:calc(12 * var(--u));font-weight:400;opacity:.75;margin-top:2px}
 .p3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .p3 .t{margin:0;text-align:center;padding:0 6px}
-.cap{display:block;color:var(--mut);font-size:12px;text-align:center;margin-bottom:2px}
+.cap{display:block;color:var(--mut);font-size:calc(12 * var(--u));text-align:center;margin-bottom:2px}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+/* barras finas e discretas */
+.app{gap:8px;padding:6px 12px 0}
+header{padding:0 2px;min-height:40px;gap:4px}
+header h1{font-size:calc(16 * var(--u));letter-spacing:.08em;text-transform:uppercase;color:#cfd5dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+button.status{max-width:none;white-space:nowrap;font-size:calc(12 * var(--u));padding:6px 4px;text-align:right}
+.xbtn{width:38px;height:38px;border-color:transparent;background:transparent;color:var(--mut);font-size:calc(18 * var(--u))}
+.eyeb,.eyeb[aria-pressed="true"]{width:38px;height:38px;border-color:transparent}
+.fh{gap:8px}
+.back{width:40px;height:40px;border-radius:10px;border-color:#262d36}
+.vt{font-size:calc(21 * var(--u))}
+.tabs{gap:0;background:#0f1317;border-top:1px solid #1e242c;border-radius:0;padding:2px}
+.app>.tabs{margin:0 -12px}
+.tb{min-height:44px;gap:1px;padding:3px 0;border-radius:8px;font-size:calc(11 * var(--u));font-weight:500}
+.tb svg{width:18px;height:18px}
+.tb.on{background:#171c22;box-shadow:inset 0 2px 0 var(--b1)}
+.tb .dot{top:4px;width:7px;height:7px}
+@media (max-width:340px){header h1{letter-spacing:.03em}button.status{font-size:calc(11 * var(--u))}.xbtn,.eyeb,.eyeb[aria-pressed="true"]{width:34px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header><h1>Controlo de Lavagem</h1><button class="status" id="status">a carregar…</button><button class="xbtn" id="xbtn" aria-label="Sair da aplicação">✕</button></header>
+  <header><h1>Lavagem</h1><button class="status" id="status">a carregar…</button><span id="eyeslot"></span><button class="xbtn" id="xbtn" aria-label="Sair da aplicação">✕</button></header>
   <button class="btn in" data-go="entrada">ENTRADA<small>Registar viatura que chegou</small></button>
   <button class="btn orc" data-go="orcamento">ORÇAMENTO<small>Montar valor para o cliente</small></button>
   <button class="btn out" data-go="saida">SAÍDA<small>Receber e entregar</small><span class="badge" id="badge">0</span></button>
-  <button class="adm" data-go="admin">ADMINISTRAÇÃO</button>
+  <nav class="tabs" id="tabsHome" aria-label="Navegação principal"></nav>
 </div>
 
 <div id="lock" class="on" role="dialog" aria-modal="true" aria-label="Ecrã de bloqueio"><h2>Controlo de Lavagem</h2><div class="dots" id="ldots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lm" id="lmsg" role="status">Introduza o código</div><div class="pad" id="lpad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="ok" aria-label="Confirmar">✓</button><button data-k="0">0</button><button data-k="x" aria-label="Apagar">⌫</button></div></div>
@@ -189,6 +269,63 @@ textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;bo
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
+// =====================================================================
+// NOVIDADES — para acrescentar uma versão nova, copie um bloco e coloque-o
+// NO INÍCIO da lista (o mais recente fica sempre em primeiro).
+// v = número da versão · d = data · itens = frases curtas para quem usa a app.
+// =====================================================================
+const NOVIDADES = [
+  {v:'v3.2', d:'17/12/2026', itens:['Barra superior e barra inferior mais finas e discretas','Mais espaço no ecrã para Entrada, Orçamento e Saída','As 5 abas, o contador e o olho mantêm-se']},
+  {v:'v3.1', d:'17/12/2026', itens:['Revisão final de navegação, segurança e dados, sem funções novas','Remover um serviço do catálogo passa a pedir confirmação','Restaurar um backup antigo já não apaga as definições guardadas']},
+  {v:'v3.0', d:'17/12/2026', itens:['Nova barra com 5 abas: Início, Histórico, Cálculo, Escala e Mais','Vales: registo simples, descontados depois dos 35%, com líquido final no resumo','Metas diária e semanal com barra de progresso discreta','Stock com Falta comprar / OK e procura manual de atualização em Novidades e Versões']},
+  {v:'v2.3', d:'17/12/2026', itens:['Administração organizada em blocos: Dia a dia, Consultas, Oficina e App','Alertas de stock, lembretes e backup visíveis logo no menu','Todas as funções mantêm-se, só mudaram de sítio']},
+  {v:'v2.2', d:'17/12/2026', itens:['Letras e números ajustam-se ao tamanho do ecrã','Leitura confortável em telemóveis pequenos, grandes e tablets']},
+  {v:'v2.1', d:'17/12/2026', itens:['Botões e atalhos maiores e mais espaçados, para tocar sem erros','Ecrãs mais limpos: menos texto e menos linhas pesadas','Extras rápidos passam a quebrar linha, sem deslizar para o lado']},
+  {v:'v2.0', d:'17/12/2026', itens:['Repetir última: um toque preenche o serviço e o valor da última viatura','Aviso discreto quando o valor parece fora do normal, sem bloquear o registo','Histórico com uma divisória entre Hoje e os dias anteriores','Desfazer durante alguns segundos depois de guardar uma entrada']},
+  {v:'v1.9', d:'17/12/2026', itens:['Extras rápidos ao registar a viatura: toca num atalho (ex.: +5 € jantes/cavas) e o valor soma ao serviço; podes editar os extras em Editar','Pronto a levantar: na lista da oficina, as viaturas ficam separadas entre Em execução e Pronto a levantar','Olho de privacidade no topo: toca para ocultar ou mostrar os valores em euros na Administração, sem alterar nada guardado']},
+  {v:'v1.8', d:'17/12/2026', itens:[
+    'Escala semanal: linha no topo com quantos dias tem de Abertura, Fecho, Folga e Fui trabalhar',
+    'Nota rápida opcional ao registar a viatura, que aparece discretamente no Histórico',
+    'A nota também se pode editar nas Notas da viatura, no Histórico']},
+  {v:'v1.7', d:'17/12/2026', itens:[
+    'Resumo rápido na aba Cálculo: viaturas concluídas e canceladas, valor faturado e valor dos 35%',
+    'Botão Copiar resumo, pronto a colar no WhatsApp ou nas notas',
+    'Mostra também a Escala do dia ou da semana, só para consulta']},
+  {v:'v1.6', d:'17/12/2026', itens:[
+    'Nova secção Novidades, com o histórico das atualizações',
+    'Aparece um selo "Novo" quando há novidades por ver']},
+  {v:'v1.5', d:'17/12/2026', itens:[
+    'Escala semanal numa lista compacta: um toque no dia muda o estado',
+    'Aviso "Nova versão disponível" com botão Atualizar (a app não recarrega sozinha)']},
+  {v:'v1.4', d:'17/12/2026', itens:[
+    'Escala semanal de Segunda a Domingo: Abertura, Fecho, Folga e Fui trabalhar',
+    'Botão para limpar a escala quando começa uma semana nova']},
+  {v:'v1.3', d:'15/12/2026', itens:[
+    'Ecrã de bloqueio com código ao abrir a app',
+    'Depois de 3 erros seguidos, novas tentativas ficam bloqueadas durante 30 minutos',
+    'Cancelamento de viaturas no Histórico, com o motivo e possibilidade de reativar',
+    'Serviços cancelados deixam de contar na Caixa e no Cálculo']},
+  {v:'v1.2', d:'15/12/2026', itens:[
+    'Nova aba Cálculo: percentagem sobre o total recebido do dia ou do mês (só consulta)',
+    'Botão X no topo para sair da app',
+    'A app passa a ocupar o ecrã inteiro',
+    'Horários previstos de entrega: +1h30, +2 h e +4 h']},
+  {v:'v1.1', d:'15/12/2026', itens:[
+    'Tabela de preços por grupo de viatura: Grupo 1, Grupo 2 e 7 Lugares',
+    'O grupo da viatura é preenchido sozinho quando a matrícula já existe',
+    'Leitura da matrícula pela câmara',
+    'Backup e restauro completo, com fotos',
+    'App instalável e a funcionar sem internet']},
+  {v:'v1.0', d:'15/12/2026', itens:[
+    'Entrada de viaturas com fotos e marcas de avaria',
+    'Orçamento com total automático e partilha',
+    'Saída com valor recebido, forma de pagamento e talão',
+    'Administração: Histórico, Caixa, Despesas, Stock, Lembretes e Relatórios']}
+];
+const APP_VERSAO = NOVIDADES[0].v;
+const CH_VISTO = 'lv_novidades_visto';
+function novidadeNova(){ try { return localStorage.getItem(CH_VISTO) !== APP_VERSAO; } catch(e) { return false; } }
+function marcarVisto(){ try { localStorage.setItem(CH_VISTO, APP_VERSAO); } catch(e) {} }
 // ---------- Bloqueio de acesso ----------
 const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68d739b99c021d4be8651d', _g = 'd5e59f7c281031234dbdf549b8afe6dedd0d11da5d87a2edb203adb0619c072f';
 (function(){
@@ -236,6 +373,7 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
     if (document.hidden) oculto = Date.now();
     else if (oculto && Date.now() - oculto > 120000) trava();
   });
+  document.addEventListener('lv-bloquear', trava);
   trava();
 })();
 
@@ -296,7 +434,8 @@ async function refresh(){
   document.getElementById('status').innerHTML = '<b>' + curso + '</b> em curso · <b>' + prontas + '</b> prontas';
   const b = document.getElementById('badge'), n = curso + prontas;
   b.textContent = n; b.style.display = n ? 'block' : 'none';
-  try { const al = await alertasInfo(), ab = document.querySelector('.adm'); if (ab) ab.textContent = 'ADMINISTRAÇÃO' + (al.total ? ' · ' + al.total : ''); } catch(e) {}
+  try { const al = await alertasInfo(); ALT = al.total || 0; } catch(e) {}
+  const th = document.getElementById('tabsHome'); if (th) th.innerHTML = tabsHtml('inicio').replace(/^<nav[^>]*>|<\/nav>$/g, '');
 }
 
 // ---------- Painel inferior ----------
@@ -316,8 +455,7 @@ function abrirEcra(k){
   sheet.innerHTML = '<h2>' + t + '</h2><p>' + p + '</p>' +
     (k === 'admin'
       ? '<div class="tag" id="stor" style="margin:0 0 12px">A calcular espaço…</div><button class="main" data-a="demo">Adicionar viatura de teste</button>' +
-        '<button data-a="pronta">Marcar todas como prontas</button>' +
-        '<button class="danger" data-a="limpar">Apagar dados de teste</button>'
+        '<button data-a="pronta">Marcar todas como prontas</button>'
       : '') +
     '<button data-a="fechar">Fechar</button>';
   scrim.classList.add('on');
@@ -342,7 +480,6 @@ document.addEventListener('click', async (e) => {
     try {
       if (a.dataset.a === 'demo') await adicionarDemo();
       if (a.dataset.a === 'pronta') await db.atendimentos.where('estado').equals('em_curso').modify({estado:'pronta'});
-      if (a.dataset.a === 'limpar') await Promise.all([db.atendimentos.clear(), db.viaturas.clear(), db.atendimento_servicos.clear(), db.fotos.clear(), db.avarias.clear(), db.clientes.clear(), db.orcamentos.clear()]);
     } catch(err) {}
     await refresh();
     if (a.dataset.a === 'fechar') scrim.classList.remove('on');
@@ -375,14 +512,54 @@ const PREV = [['Hoje',0],['+1h30',1.5],['+2 h',2],['+4 h',4],['Amanhã',24]];
 let E = null;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtMat = m => m.length > 4 ? m.slice(0,2)+'-'+m.slice(2,4)+'-'+m.slice(4) : m.length > 2 ? m.slice(0,2)+'-'+m.slice(2) : m;
-const eur = n => n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
-const total = () => E.servicos.filter(s => E.srv.has(s.id)).reduce((a,s) => a + precoG(s, E.grupo), 0) + (E.extra || []).reduce((a,x) => a + x.preco, 0);
+const eurR = n => n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+let PRIV = false, ADM = false;
+const eur = n => (PRIV && ADM) ? '•••• €' : eurR(n);
+const EYE_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+const eyeBtn = () => '<button class="xbtn eyeb" data-eye="1" aria-label="' + (PRIV ? 'Mostrar valores' : 'Ocultar valores') + '" aria-pressed="' + PRIV + '">' + (PRIV ? EYE_OFF : EYE_ON) + '</button>';
+document.getElementById('eyeslot').innerHTML = eyeBtn();
+const XR_DEF = [{id:'x1', nome:'Jantes/cavas', preco:5}, {id:'x2', nome:'Pelo de animal', preco:10}, {id:'x3', nome:'Higienização', preco:8}];
+const foraN = (v, ref, hi) => ref > 0 && v > 0 && (v > ref * (hi || 2.5) || v < ref * 0.4);
+let UD = null, udT = 0;
+function mostrarDesfazer(txt, fn){
+  clearTimeout(udT); UD = fn;
+  let u = document.getElementById('udbar');
+  if (!u){ u = document.createElement('div'); u.id = 'udbar'; u.className = 'udbar'; u.setAttribute('role', 'status'); document.body.appendChild(u); }
+  u.innerHTML = '<span></span><button data-ud="1">Desfazer</button>'; u.firstChild.textContent = txt;
+  u.style.bottom = scrim.classList.contains('on') ? (innerHeight - sheet.getBoundingClientRect().top + 10) + 'px' : 'calc(58px + env(safe-area-inset-bottom,0px))';
+  u.style.display = 'flex';
+  udT = setTimeout(escondeDesfazer, 7000);
+}
+function escondeDesfazer(){ clearTimeout(udT); UD = null; const u = document.getElementById('udbar'); if (u) u.style.display = 'none'; }
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-ud]')) return;
+  const f = UD; escondeDesfazer(); if (f) { try { await f(); } catch(err) { msg('Não foi possível desfazer.'); } }
+});
+const xrSel = () => (E.xrl || []).filter(x => E.xr && E.xr.has(x.id));
+const total = () => xrSel().reduce((a,x) => a + x.preco, 0) + E.servicos.filter(s => E.srv.has(s.id)).reduce((a,s) => a + precoG(s, E.grupo), 0) + (E.extra || []).reduce((a,x) => a + x.preco, 0);
 const temSrv = () => E.srv.size > 0 || (E.extra || []).some(x => x.preco > 0);
 function msg(t){ toast.textContent = t; toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 2600); }
 
 async function startEntrada(){
+  ADM = false;
   const sv = (await db.servicos.toArray()).filter(s => s.ativo).sort(ordSrv);
-  E = {step:1, grupo:0, mat:'', marca:'', modelo:'', cor:'', srv:new Set(), nome:'', tel:'', prev:0, known:null, servicos:sv, fotos:[]};
+  let xrl = XR_DEF;
+  try { const c = await getCfg('extras_rapidos', null); if (Array.isArray(c)) xrl = c.filter(x => x && x.id && x.nome && isFinite(x.preco)); } catch(e) {}
+  let ult = null, med = 0;
+  try {
+    const todas = await db.atendimentos.toArray();
+    const vals = todas.filter(a => a.estado === 'entregue' && a.valor_recebido > 0).sort((a,b) => (b.saida_em || 0) - (a.saida_em || 0)).slice(0, 30).map(a => a.valor_recebido).sort((a,b) => a - b);
+    if (vals.length >= 5) med = vals[Math.floor(vals.length / 2)];
+    const l = todas.filter(a => a.estado !== 'cancelada').sort((a,b) => b.entrada_em - a.entrada_em)[0];
+    if (l){
+      const rs = await db.atendimento_servicos.where('atendimento_id').equals(l.id).toArray(), lv = await db.viaturas.get(l.viatura_id);
+      const srv = rs.filter(r => r.servico_id && sv.some(x => x.id === r.servico_id)).map(r => r.servico_id);
+      const xr = rs.filter(r => !r.servico_id).map(r => (xrl.find(x => x.nome === r.descricao) || {}).id).filter(Boolean);
+      if (srv.length || xr.length) ult = {srv, xr, grupo: lv && typeof lv.grupo === 'number' ? lv.grupo : null};
+    }
+  } catch(e) {}
+  E = {ult, med, xrl, xr:new Set(), step:1, grupo:0, nota:'', mat:'', marca:'', modelo:'', cor:'', srv:new Set(), nome:'', tel:'', prev:0, known:null, servicos:sv, fotos:[]};
   flow.classList.add('on'); render();
 }
 
@@ -395,6 +572,7 @@ function render(){
     b = '<h2>Viatura</h2><div class="lbl">Marca</div><div class="chips">' + MARCAS.map(m => '<button class="chip'+(E.marca===m?' on':'')+'" data-f="marca" data-v="'+m+'">'+m+'</button>').join('') + '</div>' +
       '<input class="t" id="marca" style="margin-top:10px" placeholder="Outra marca" value="'+esc(E.marca)+'" aria-label="Marca">' +
       '<div class="lbl">Modelo</div><input class="t" id="modelo" placeholder="Ex.: Clio" value="'+esc(E.modelo)+'" aria-label="Modelo">' +
+      '<div class="lbl">Nota rápida (opcional)</div><input class="t" id="nota" maxlength="120" placeholder="Ex.: pintura delicada" value="'+esc(E.nota || '')+'" aria-label="Nota rápida da viatura">' +
       '<div class="lbl">Cor'+(E.cor?': '+E.cor:'')+'</div><div class="chips">' + CORES.map(c => '<button class="sw'+(E.cor===c[0]?' on':'')+'" data-f="cor" data-v="'+c[0]+'" style="background:'+c[1]+'" aria-label="'+c[0]+'"></button>').join('') + '</div>';
     btn = '<button class="go" id="next" data-f="next"'+(E.marca.trim()?'':' disabled')+'>SEGUINTE</button>';
   } else if (s === 4){
@@ -406,11 +584,12 @@ function render(){
     const t = total();
     b = '<h2>Serviço</h2><div class="sum"><b>'+fmtMat(E.mat)+'</b> · '+esc(E.marca)+' '+esc(E.modelo)+(E.cor?' · '+E.cor:'')+' <button class="lnk" data-f="edit">Editar</button></div>' +
       '<div class="lbl" style="margin-top:0">Grupo da viatura</div><div class="chips">' + GRUPOS.map((g,i) => '<button class="chip'+(E.grupo===i?' on':'')+'" data-f="grupo" data-v="'+i+'">'+g[0]+'</button>').join('') + '</div>' +
-      '<div class="lbl">Serviços</div><div class="chips">' + E.servicos.filter(x => x.tipo !== 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' +
+      '<div class="lbl">Serviços' + (E.ult ? ' <button class="lnk" data-f="rep">↻ Repetir última</button>' : '') + '</div><div class="chips">' + E.servicos.filter(x => x.tipo !== 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' +
       (E.servicos.some(x => x.tipo === 'adicional') ? '<div class="lbl">Adicionais</div><div class="chips">' + E.servicos.filter(x => x.tipo === 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' : '') +
+      '<div class="lbl">Extras rápidos <button class="lnk" data-f="xedit">Editar</button></div><div class="chips xrq" aria-label="Extras rápidos">' + ((E.xrl || []).length ? E.xrl.map(x => '<button class="chip' + (E.xr.has(x.id) ? ' on' : '') + '" data-f="xr" data-v="' + esc(x.id) + '">+' + (x.preco % 1 ? eur(x.preco) : x.preco + ' €') + ' ' + esc(x.nome) + '</button>').join('') : '<small class="lbl" style="margin:0">Sem extras. Toque em Editar.</small>') + '</div>' +
       (E.extra && E.extra.length ? '<div class="sum" style="margin-top:12px">Do orçamento:' + E.extra.map(x => '<div class="line"><span>' + esc(x.descricao) + '</span><span>' + eur(x.preco) + '</span></div>').join('') + '</div>' : '') + '<div class="lbl">Entrega prevista</div><div class="chips">' + PREV.map(p => '<button class="chip'+(E.prev===p[1]?' on':'')+'" data-f="prev" data-v="'+p[1]+'">'+p[0]+'</button>').join('') + '</div>' +
       '<div class="lbl">Observações (opcional)</div><input class="t" id="obs" placeholder="Ex.: risco no pára-choques, objeto no banco" value="'+esc(E.obs)+'" aria-label="Observações">' +
-      '<details'+(E.nome||E.tel?' open':'')+'><summary class="lbl">Cliente (opcional)</summary><input class="t" id="nome" placeholder="Nome" value="'+esc(E.nome)+'" aria-label="Nome do cliente"><input class="t" id="tel" type="tel" placeholder="Telemóvel" value="'+esc(E.tel)+'" aria-label="Telemóvel"></details>';
+      '<details'+(E.nome||E.tel?' open':'')+'><summary class="lbl">Cliente (opcional)</summary><input class="t" id="nome" placeholder="Nome" value="'+esc(E.nome)+'" aria-label="Nome do cliente"><input class="t" id="tel" type="tel" placeholder="Telemóvel" value="'+esc(E.tel)+'" aria-label="Telemóvel"></details>' + (foraN(t, E.med) ? '<p class="warn">⚠ Valor fora do normal.</p>' : '');
     btn = '<button class="go" id="next" data-f="reg"'+(temSrv()?'':' disabled')+'>REGISTAR ENTRADA'+(t?' · '+eur(t):'')+'</button><button class="lnk" style="height:48px" data-f="fotos">📷 Adicionar fotos (opcional)</button>';
   }
   flow.innerHTML = '<div class="fh"><button class="back" data-f="back" aria-label="Voltar">←</button><div class="prog">'+[1,2,3,4].map(i => '<i class="'+(i<=s?'on':'')+'"></i>').join('')+'</div></div><div class="fb">'+b+'</div>'+btn;
@@ -428,7 +607,7 @@ async function upd1(){
   if (!v) return;
   const vis = await db.atendimentos.where('viatura_id').equals(v.id).sortBy('entrada_em');
   const last = vis[vis.length - 1];
-  E.marca = v.marca || ''; E.modelo = v.modelo || ''; E.cor = v.cor || ''; if (typeof v.grupo === 'number') E.grupo = v.grupo;
+  E.marca = v.marca || ''; E.modelo = v.modelo || ''; E.cor = v.cor || ''; if (typeof v.grupo === 'number') E.grupo = v.grupo; E.nota = v.notas || '';
   if (last && !E.srv.size){
     const its = await db.atendimento_servicos.where('atendimento_id').equals(last.id).toArray();
     E.srv = new Set(its.map(i => i.servico_id).filter(Boolean));
@@ -442,9 +621,9 @@ flow.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'mat'){
     const m = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
-    if (E.known){ E.known = null; E.marca = E.modelo = E.cor = ''; E.srv = new Set(); E.grupo = 0; }
+    if (E.known){ E.known = null; E.marca = E.modelo = E.cor = ''; E.nota = ''; E.srv = new Set(); E.grupo = 0; }
     E.mat = m; e.target.value = fmtMat(m); upd1();
-  } else if (id === 'marca' || id === 'modelo' || id === 'nome' || id === 'tel' || id === 'obs'){
+  } else if (id === 'marca' || id === 'modelo' || id === 'nome' || id === 'tel' || id === 'obs' || id === 'nota'){
     E[id] = e.target.value;
     if (id === 'marca'){ const nx = document.getElementById('next'); if (nx) nx.disabled = !E.marca.trim(); }
   }
@@ -460,6 +639,9 @@ flow.addEventListener('click', e => {
   else if (f === 'cor') E.cor = (E.cor === v ? '' : v);
   else if (f === 'srv'){ if (E.srv.has(v)) E.srv.delete(v); else E.srv.add(v); }
   else if (f === 'prev') E.prev = Number(v);
+  else if (f === 'xr'){ if (E.xr.has(v)) E.xr.delete(v); else E.xr.add(v); }
+  else if (f === 'xedit') return editarExtras();
+  else if (f === 'rep'){ E.srv = new Set(E.ult.srv); E.xr = new Set(E.ult.xr); if (!E.known && E.ult.grupo !== null) E.grupo = E.ult.grupo; }
   else if (f === 'fotos') E.step = 4;
   else if (f === 'grupo'){ E.grupo = Number(v); render(); }
   else if (f === 'ocr') return lerMatricula();
@@ -474,8 +656,9 @@ flow.addEventListener('click', e => {
 async function registar(){
   try {
     const now = Date.now(); let v = E.known, cid = v ? v.cliente_id : null;
-    const dados = {marca:E.marca.trim(), modelo:E.modelo.trim(), cor:E.cor, grupo:E.grupo};
-    if (E.nome.trim() || E.tel.trim()){ cid = uid(); await db.clientes.add({id:cid, nome:E.nome.trim(), telemovel:E.tel.trim(), notas:'', criado_em:now}); }
+    const snap = {novaV:!v, prev:v ? {cliente_id:v.cliente_id, marca:v.marca, modelo:v.modelo, cor:v.cor, grupo:v.grupo, notas:v.notas} : null, cidNovo:null, orc:null};
+    const dados = {marca:E.marca.trim(), modelo:E.modelo.trim(), cor:E.cor, grupo:E.grupo, notas:(E.nota || '').trim()};
+    if (E.nome.trim() || E.tel.trim()){ cid = uid(); snap.cidNovo = cid; await db.clientes.add({id:cid, nome:E.nome.trim(), telemovel:E.tel.trim(), notas:'', criado_em:now}); }
     if (v) await db.viaturas.update(v.id, Object.assign({cliente_id:cid}, dados));
     else { v = Object.assign({id:uid(), matricula:E.mat, cliente_id:cid, notas:'', criado_em:now}, dados); await db.viaturas.add(v); }
     const sel = E.servicos.filter(s => E.srv.has(s.id)), aid = uid();
@@ -483,7 +666,9 @@ async function registar(){
     await db.atendimento_servicos.bulkAdd(sel.map(s => ({id:uid(), atendimento_id:aid, servico_id:s.id, descricao:s.nome, preco:precoG(s, E.grupo), quantidade:1})));
     const ext = E.extra || [];
     if (ext.length) await db.atendimento_servicos.bulkAdd(ext.map(x => ({id:uid(), atendimento_id:aid, servico_id:null, descricao:x.descricao, preco:x.preco, quantidade:1})));
-    if (E.fromOrc) await db.orcamentos.update(E.fromOrc, {estado:'convertido', atendimento_id:aid});
+    const xs = xrSel();
+    if (xs.length) await db.atendimento_servicos.bulkAdd(xs.map(x => ({id:uid(), atendimento_id:aid, servico_id:null, descricao:x.nome, preco:x.preco, quantidade:1})));
+    if (E.fromOrc){ const o0 = await db.orcamentos.get(E.fromOrc); snap.orc = {id:E.fromOrc, estado:o0 ? o0.estado : 'aberto', atendimento_id:o0 ? (o0.atendimento_id || null) : null}; await db.orcamentos.update(E.fromOrc, {estado:'convertido', atendimento_id:aid}); }
     const fotos = E.fotos;
     for (const f of fotos){
       await db.fotos.add({id:f.id, atendimento_id:aid, momento:'entrada', posicao:f.posicao, ficheiro:f.blob, miniatura:null, criado_em:now});
@@ -491,24 +676,125 @@ async function registar(){
     }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
     flow.classList.remove('on'); await refresh();
-    sucesso({mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, srv:sel.concat((E.extra || []).map(x => ({nome:x.descricao}))), tot:total(), tel:E.tel, nome:E.nome, quando:now, fotos:fotos});
+    const matU = E.mat;
+    setTimeout(() => mostrarDesfazer('Entrada guardada', async () => {
+      const at0 = await db.atendimentos.get(aid); if (!at0 || at0.estado === 'entregue') return msg('Já não dá para desfazer.');
+      const fs = await db.fotos.where('atendimento_id').equals(aid).toArray();
+      for (const f of fs) await db.avarias.where('foto_id').equals(f.id).delete();
+      await db.fotos.where('atendimento_id').equals(aid).delete();
+      await db.atendimento_servicos.where('atendimento_id').equals(aid).delete();
+      await db.atendimentos.delete(aid);
+      if (snap.novaV) await db.viaturas.delete(v.id); else await db.viaturas.update(v.id, snap.prev);
+      if (snap.cidNovo) await db.clientes.delete(snap.cidNovo);
+      if (snap.orc) await db.orcamentos.update(snap.orc.id, {estado:snap.orc.estado, atendimento_id:snap.orc.atendimento_id});
+      scrim.classList.remove('on'); await refresh(); msg('Entrada desfeita.');
+    }), 60);
+    sucesso({mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, srv:sel.concat((E.extra || []).map(x => ({nome:x.descricao})), xs.map(x => ({nome:x.nome}))), tot:total(), tel:E.tel, nome:E.nome, quando:now, fotos:fotos});
   } catch(err) { msg('Não foi possível guardar. Tente outra vez.'); }
 }
 
+// ---------- Extras rápidos (editáveis, locais) ----------
+let XE = null;
+let XEE = false;
+async function editarExtras(deMais){
+  XEE = !deMais && !!(E && E.xrl);
+  let l = XEE ? E.xrl : XR_DEF;
+  if (!XEE){ try { const c = await getCfg('extras_rapidos', null); if (Array.isArray(c)) l = c.filter(x => x && x.id && x.nome && isFinite(x.preco)); } catch(e) {} }
+  XE = l.map(x => ({id:x.id, nome:x.nome, preco:String(x.preco).replace('.', ',')}));
+  desenharExtras();
+}
+function desenharExtras(){
+  sheet.innerHTML = '<h2>Extras rápidos</h2><p class="lbl" style="margin-top:0">Nome e valor em €. Ficam guardados só neste telemóvel.</p>' +
+    XE.map((x, i) => '<div class="xer"><input class="t" data-xe="n" data-i="' + i + '" maxlength="24" value="' + esc(x.nome) + '" placeholder="Nome" aria-label="Nome do extra"><input class="t" data-xe="p" data-i="' + i + '" inputmode="decimal" value="' + esc(x.preco) + '" placeholder="€" aria-label="Valor do extra em euros"><button class="lnk" data-xa="del" data-i="' + i + '" aria-label="Remover extra">✕</button></div>').join('') +
+    (XE.length < 6 ? '<button class="lnk" data-xa="add">+ Adicionar extra</button>' : '') +
+    '<button class="go" data-xa="save" style="margin-top:12px">GUARDAR</button><button data-xa="cancel">Cancelar</button>';
+  scrim.classList.add('on');
+}
+sheet.addEventListener('input', e => { const t = e.target.closest('[data-xe]'); if (t && XE) XE[Number(t.dataset.i)][t.dataset.xe === 'n' ? 'nome' : 'preco'] = t.value; });
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('[data-xa]'); if (!b || !XE) return;
+  const a = b.dataset.xa, i = Number(b.dataset.i);
+  if (a === 'del'){ XE.splice(i, 1); desenharExtras(); }
+  else if (a === 'add'){ XE.push({id:'x' + Date.now().toString(36), nome:'', preco:''}); desenharExtras(); }
+  else if (a === 'cancel'){ XE = null; scrim.classList.remove('on'); }
+  else if (a === 'save'){
+    const l = XE.map(x => ({id:x.id, nome:x.nome.trim(), preco:valEur(x.preco)})).filter(x => x.nome || x.preco !== null);
+    if (l.some(x => !x.nome || x.preco === null)) return msg('Preencha o nome e o valor de cada extra.');
+    try { await setCfg('extras_rapidos', l); } catch(err) { return msg('Não foi possível guardar.'); }
+    if (XEE && E){ E.xrl = l; E.xr = new Set([...E.xr].filter(id => l.some(x => x.id === id))); }
+    XE = null; scrim.classList.remove('on'); if (XEE && E) render(); msg('Extras guardados.');
+  }
+});
+// ---------- Vales (isolados; descontados depois da percentagem) ----------
+function novoVale(){
+  sheet.innerHTML = '<h2>Novo vale</h2><div class="lbl" style="margin-top:0">Valor (€)</div><input class="t money" id="valv" inputmode="decimal" placeholder="0" aria-label="Valor do vale em euros"><div class="lbl">Nota (opcional)</div><input class="t" id="valn" maxlength="40" placeholder="Ex.: adiantamento" aria-label="Nota do vale"><button class="go blue sm" style="width:100%;margin-top:12px" data-vl="save">GUARDAR VALE</button><button data-vl="cancel">Cancelar</button>';
+  scrim.classList.add('on'); setTimeout(() => { const i = document.getElementById('valv'); if (i) i.focus(); }, 60);
+}
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('[data-vl]'); if (!b) return;
+  if (b.dataset.vl === 'cancel'){ scrim.classList.remove('on'); return; }
+  const val = valEur(document.getElementById('valv').value);
+  if (!val) return msg('Indique o valor do vale.');
+  const cm = (A && A.cm) || 'dia', r = (A && A.cr) || hoje0();
+  const d = cm === 'dia' ? r : (mesKey(r) === mesKey(new Date()) ? new Date() : new Date(r.getFullYear(), r.getMonth() + 1, 0));
+  const v = {id:uid(), data:diaKey(d), valor:val, nota:document.getElementById('valn').value.trim(), criado_em:Date.now()};
+  try { const a = await getCfg('vales', []); a.push(v); await setCfg('vales', a); } catch(err) { return msg('Não foi possível guardar.'); }
+  scrim.classList.remove('on'); if (A) await renderA(true);
+  mostrarDesfazer('Vale guardado', async () => { const a = await getCfg('vales', []); await setCfg('vales', a.filter(x => x.id !== v.id)); if (A) await renderA(true); msg('Vale desfeito.'); });
+});
+// ---------- Metas, tabela de preços, atualização ----------
+async function htmlMetas(){
+  const m = await getCfg('metas', {}), md = Number(m.dia) || 0, ms = Number(m.sem) || 0;
+  const d0 = hoje0(), s0 = new Date(d0); s0.setDate(s0.getDate() - ((s0.getDay() + 6) % 7));
+  const all = await db.atendimentos.where('estado').equals('entregue').toArray();
+  const soma = (a, b) => all.filter(x => x.saida_em >= a && x.saida_em < b).reduce((q, x) => q + (x.valor_recebido || 0), 0);
+  const hj = soma(d0.getTime(), d0.getTime() + 86400000), sm = soma(s0.getTime(), s0.getTime() + 7 * 86400000);
+  const bar = (id, cur, meta) => '<div class="bar" style="visibility:' + (meta > 0 ? 'visible' : 'hidden') + '"><div class="bt"><i id="bm' + id + '" data-cur="' + cur + '" style="width:' + Math.min(100, meta > 0 ? Math.round(cur / meta * 100) : 0) + '%"></i></div><b id="bp' + id + '">' + (meta > 0 ? Math.round(cur / meta * 100) + '%' : '') + '</b></div>';
+  return hdrA('Metas', 'menu') + '<div class="fb oq"><p class="lbl" style="margin-top:0">Só para acompanhar. Não altera a Caixa nem o Cálculo.</p>' +
+    '<div class="lbl">Meta diária (€)</div><input class="t" id="admd" inputmode="decimal" placeholder="Ex.: 150" value="' + (md ? campo(md) : '') + '" aria-label="Meta diária em euros">' +
+    '<div class="line"><span>Hoje</span><b>' + eur(hj) + '</b></div>' + bar('d', hj, md) +
+    '<div class="lbl">Meta semanal (€)</div><input class="t" id="adms" inputmode="decimal" placeholder="Ex.: 800" value="' + (ms ? campo(ms) : '') + '" aria-label="Meta semanal em euros">' +
+    '<div class="line"><span>Esta semana</span><b>' + eur(sm) + '</b></div>' + bar('s', sm, ms) + '</div>';
+}
+async function abrirPrecos(){
+  await startOrc(); O.mode = 'cat'; O.deMais = true; renderO();
+}
+async function procurarAtualizacao(){
+  const st = () => document.getElementById('updst'), reg = window.__swreg;
+  if (!st()) return;
+  if (!reg){ st().textContent = 'Ainda a preparar. Tente daqui a pouco.'; return; }
+  st().textContent = 'A procurar…';
+  try { await reg.update(); } catch(e) { if (st()) st().textContent = 'Sem ligação agora.'; return; }
+  setTimeout(() => { const t = st(); if (!t) return; if (reg.waiting){ t.textContent = 'Há uma nova versão. Toque em Atualizar no aviso.'; if (window.__mostraUpd) window.__mostraUpd(reg.waiting); } else if (reg.installing) t.textContent = 'A preparar a nova versão…'; else t.textContent = 'Já tem a versão mais recente.'; }, 1500);
+}
+// ---------- Modo de privacidade (olho) ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-eye]'); if (!b) return;
+  PRIV = !PRIV;
+  document.querySelectorAll('[data-eye]').forEach(x => { x.innerHTML = PRIV ? EYE_OFF : EYE_ON; x.setAttribute('aria-pressed', String(PRIV)); x.setAttribute('aria-label', PRIV ? 'Mostrar valores' : 'Ocultar valores'); });
+  if (ADM && A && flow.classList.contains('on')) renderA(true);
+  msg(PRIV ? 'Valores ocultos.' : 'Valores visíveis.');
+});
 // ---------- Lista de viaturas na oficina ----------
 async function showCurso(){
   const at = (await db.atendimentos.where('estado').anyOf('em_curso','em_espera','pronta').toArray()).sort((a,b) => b.entrada_em - a.entrada_em);
   const rows = await Promise.all(at.map(async a => ({a, v: await db.viaturas.get(a.viatura_id), s: await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray(), nf: await db.fotos.where('atendimento_id').equals(a.id).count()})));
-  sheet.innerHTML = '<h2>Na oficina</h2>' + (rows.length ? rows.map(r =>
-    '<div class="row"><div><span class="m">'+fmtMat(r.v.matricula)+'</span><small>'+esc(r.v.marca)+' '+esc(r.v.modelo)+(r.v.cor?' · '+esc(r.v.cor):'')+'</small><small>'+esc(r.s.map(x => x.descricao).join(', '))+' · '+new Date(r.a.entrada_em).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'</small>'+(r.nf?'<button style="margin-top:6px" data-g2="'+r.a.id+'">📷 '+r.nf+(r.nf>1?' fotos':' foto')+'</button>':'')+'</div>' +
-    (r.a.estado === 'pronta' ? '<span class="ok">Pronta</span>' : '<button data-p="'+r.a.id+'">Pronta</button>') + '</div>'
-  ).join('') : '<p>Ainda não há viaturas. Toque em Entrada para registar a primeira.</p>') + '<button data-a="fechar">Fechar</button>';
+  const hm = t => new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+  const linha = r => { const pr = r.a.estado === 'pronta'; return '<div class="row' + (pr ? ' rdyrow' : '') + '"><div><span class="m">'+fmtMat(r.v.matricula)+'</span><small>'+esc(r.v.marca)+' '+esc(r.v.modelo)+(r.v.cor?' · '+esc(r.v.cor):'')+'</small><small>'+esc(r.s.map(x => x.descricao).join(', '))+' · '+hm(r.a.entrada_em)+(pr && r.a.pronta_em ? ' · pronto às '+hm(r.a.pronta_em) : '')+'</small>'+(r.nf?'<button style="margin-top:6px" data-g2="'+r.a.id+'">📷 '+r.nf+(r.nf>1?' fotos':' foto')+'</button>':'')+'</div>' +
+    (pr ? '<div class="rdyc"><span class="ok">Pronto a levantar</span><button class="lnk" data-pu="'+r.a.id+'">Desfazer</button></div>' : '<button data-p="'+r.a.id+'">Pronto a levantar</button>') + '</div>'; };
+  const ex = rows.filter(r => r.a.estado !== 'pronta'), pt = rows.filter(r => r.a.estado === 'pronta').sort((x, y) => (y.a.pronta_em || y.a.entrada_em) - (x.a.pronta_em || x.a.entrada_em));
+  sheet.innerHTML = '<h2>Na oficina</h2>' + (rows.length
+    ? '<div class="lbl" style="margin-top:0">Em execução (' + ex.length + ')</div>' + (ex.length ? ex.map(linha).join('') : '<p class="lbl" style="margin:0 0 6px">Nenhuma em execução.</p>') +
+      '<div class="lbl">Pronto a levantar (' + pt.length + ')</div>' + (pt.length ? pt.map(linha).join('') : '<p class="lbl" style="margin:0 0 6px">Nenhuma pronta ainda.</p>')
+    : '<p>Ainda não há viaturas. Toque em Entrada para registar a primeira.</p>') + '<button data-a="fechar">Fechar</button>';
   scrim.classList.add('on');
 }
 document.getElementById('status').addEventListener('click', showCurso);
 sheet.addEventListener('click', async e => {
+  const u = e.target.closest('[data-pu]');
+  if (u){ await db.atendimentos.update(u.dataset.pu, {estado:'em_curso', pronta_em:null}); await refresh(); return showCurso(); }
   const b = e.target.closest('[data-p]'); if (!b) return;
-  await db.atendimentos.update(b.dataset.p, {estado:'pronta'}); await refresh(); showCurso();
+  await db.atendimentos.update(b.dataset.p, {estado:'pronta', pronta_em:Date.now()}); await refresh(); showCurso();
 });
 
 // ---------- Fotos (100% locais, comprimidas) ----------
@@ -656,6 +942,7 @@ async function carregarSaida(){
   return rows;
 }
 async function startSaida(){
+  ADM = false;
   S = {step:1, rows:await carregarSaida(), sel:null, pag:'', val:'', ent:'', tel:'', busy:false};
   flow.classList.add('on'); renderS();
 }
@@ -664,11 +951,11 @@ function renderS(){
   if (S.step === 1){
     b = '<h2>Saída</h2>' + (S.rows.length ? '<p class="lbl" style="margin-top:0">Toque na viatura que vai sair.</p>' + S.rows.map(r => {
       const pr = r.a.estado === 'pronta';
-      return '<div class="scard"><button class="main'+(pr?' rdy':'')+'" data-s="pick" data-v="'+r.a.id+'"><b>'+fmtMat(r.v.matricula)+'</b><span class="badge2'+(pr?' rdy':'')+'">'+(pr?'Pronta':'Há '+desde(r.a.entrada_em))+'</span><br>'+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<br>'+esc(r.s.map(x => x.descricao).join(', ') || 'Sem serviços')+' · <b style="font-size:20px">'+eur(totalRow(r))+'</b></button><button class="av" data-s="avisar" data-v="'+r.a.id+'" aria-label="Avisar cliente que a viatura está pronta">Avisar cliente</button></div>';
+      return '<div class="scard"><button class="main'+(pr?' rdy':'')+'" data-s="pick" data-v="'+r.a.id+'"><b>'+fmtMat(r.v.matricula)+'</b><span class="badge2'+(pr?' rdy':'')+'">'+(pr?'Pronta':'Há '+desde(r.a.entrada_em))+'</span><br>'+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<br>'+esc(r.s.map(x => x.descricao).join(', ') || 'Sem serviços')+' · <b style="font-size:calc(20 * var(--u))">'+eur(totalRow(r))+'</b></button><button class="av" data-s="avisar" data-v="'+r.a.id+'" aria-label="Avisar cliente que a viatura está pronta">Avisar cliente</button></div>';
     }).join('') : '<p class="lbl">Não há viaturas na oficina. Toque em Entrada para registar a primeira.</p>');
   } else {
     const r = S.sel, tot = totalRow(r), val = numEur(S.val), ent = numEur(S.ent);
-    b = '<h2>Receber</h2><div class="sum"><b>'+fmtMat(r.v.matricula)+'</b> · '+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<hr style="border:0;border-top:1px solid #2b313a;margin:8px 0">'+(r.s.length ? r.s.map(x => '<div class="line"><span>'+esc(x.descricao)+((x.quantidade||1)>1?' ×'+x.quantidade:'')+'</span><span>'+eur(x.preco*(x.quantidade||1))+'</span></div>').join('') : '<div class="line"><span>Serviço</span><span>'+eur(tot)+'</span></div>')+'<div class="line" style="font-weight:500;font-size:18px;margin-top:6px"><span>Total</span><span>'+eur(tot)+'</span></div></div>' +
+    b = '<h2>Receber</h2><div class="sum"><b>'+fmtMat(r.v.matricula)+'</b> · '+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<hr style="border:0;border-top:1px solid #2b313a;margin:8px 0">'+(r.s.length ? r.s.map(x => '<div class="line"><span>'+esc(x.descricao)+((x.quantidade||1)>1?' ×'+x.quantidade:'')+'</span><span>'+eur(x.preco*(x.quantidade||1))+'</span></div>').join('') : '<div class="line"><span>Serviço</span><span>'+eur(tot)+'</span></div>')+'<div class="line" style="font-weight:500;font-size:calc(18 * var(--u));margin-top:6px"><span>Total</span><span>'+eur(tot)+'</span></div></div>' +
       '<div class="lbl" style="margin-top:4px">Valor recebido (€)</div><input class="t money" id="sval" inputmode="decimal" autocomplete="off" value="'+esc(S.val)+'" aria-label="Valor recebido em euros"><div id="shint" class="lbl" style="margin:0 0 4px"></div>' +
       '<div class="lbl">Forma de pagamento</div><div class="pay">'+PAGAM.map(p => '<button class="chip'+(S.pag===p[0]?' on':'')+'" data-s="pag" data-v="'+p[0]+'">'+p[1]+'</button>').join('')+'</div>' +
       '<div id="scash"></div>' +
@@ -684,8 +971,9 @@ function updS(){
   btn.disabled = !(val > 0 && S.pag) || S.busy;
   btn.textContent = 'RECEBER' + (val ? ' ' + eur(val) : '') + ' E ENTREGAR';
   h.textContent = val && Math.abs(val - tot) > 0.004 ? (val < tot ? 'Desconto ou falta de ' + eur(tot - val) + ' em relação ao total.' : 'Acima do total em ' + eur(val - tot) + '.') : '';
+  if (foraN(val, tot, 2)) h.textContent += (h.textContent ? ' ' : '') + '⚠ Valor fora do normal.';
   if (S.pag === 'dinheiro'){
-    if (!document.getElementById('sent')) c.innerHTML = '<div class="lbl">Dinheiro entregue pelo cliente (opcional)</div><input class="t" id="sent" inputmode="decimal" placeholder="Ex.: 50" value="'+esc(S.ent)+'" aria-label="Dinheiro entregue pelo cliente"><div id="stroco" class="ok" style="font-size:20px"></div>';
+    if (!document.getElementById('sent')) c.innerHTML = '<div class="lbl">Dinheiro entregue pelo cliente (opcional)</div><input class="t" id="sent" inputmode="decimal" placeholder="Ex.: 50" value="'+esc(S.ent)+'" aria-label="Dinheiro entregue pelo cliente"><div id="stroco" class="ok" style="font-size:calc(20 * var(--u))"></div>';
     const ent = numEur(S.ent), t = document.getElementById('stroco');
     t.textContent = ent && val ? (ent >= val ? 'Troco: ' + eur(ent - val) : 'Faltam ' + eur(val - ent)) : '';
   } else c.innerHTML = '';
@@ -760,6 +1048,7 @@ const TIPOS_C = [['servico','Serviço'],['adicional','Adicional']];
 function novoO(){ return {mode:'edit', grupo:0, cv2:'', cv3:'', id:null, criado:null, srv:new Set(), extra:[], xd:'', xv:'', desc:'', mat:'', marca:'', modelo:'', nome:'', tel:'', cat:[], nAb:0, lista:[], conf:null, ctipo:'servico', cn:'', cv:''}; }
 async function nAbertos(){ try { return await db.orcamentos.where('estado').equals('aberto').count(); } catch(e) { return 0; } }
 async function startOrc(){
+  ADM = false;
   O = novoO();
   O.cat = (await db.servicos.toArray()).filter(s => s.ativo).sort(ordSrv);
   O.nAb = await nAbertos();
@@ -800,7 +1089,7 @@ function htmlCat(){
   const inp = (s, i) => '<div><small class="cap">' + GRUPOS[i][1] + '</small><input class="t" id="ocp-' + s.id + '-' + i + '" inputmode="decimal" value="' + campo(precoG(s, i)) + '" aria-label="Preço de ' + esc(s.nome) + ' — ' + GRUPOS[i][0] + ' em euros"></div>';
   return '<div class="fh"><button class="back" data-o="edit" aria-label="Voltar">←</button><span class="vt">Catálogo de preços</span></div><div class="fb oq">' +
     '<p class="lbl" style="margin-top:0">Preço em euros por grupo de viatura: ' + GRUPOS.map(g => g[0]).join(' · ') + '.</p>' +
-    (O.cat.length ? O.cat.map(s => '<div class="vis"><div class="line"><b>' + esc(s.nome) + '</b><button class="lnk" data-o="rmc" data-v="' + s.id + '">Remover</button></div>' +
+    (O.cat.length ? O.cat.map(s => '<div class="vis"><div class="line"><b>' + esc(s.nome) + '</b><button class="lnk" data-o="rmc" data-v="' + s.id + '">' + (O.conf === s.id ? 'Confirmar?' : 'Remover') + '</button></div>' +
       '<small style="display:block;color:var(--mut)">' + (s.tipo === 'adicional' ? 'Adicional' : 'Serviço') + (s.detalhe ? ' · ' + esc(s.detalhe) : '') + '</small><div class="p3">' + [0, 1, 2].map(i => inp(s, i)).join('') + '</div></div>').join('') : '<p class="lbl">O catálogo está vazio.</p>') +
     '<div class="lbl">Novo item</div><input class="t" id="ocn" placeholder="Nome" value="' + esc(O.cn) + '" aria-label="Nome do novo item">' +
     '<div class="p3"><div><small class="cap">G1</small><input class="t" id="ocv" inputmode="decimal" placeholder="€" value="' + esc(O.cv) + '" aria-label="Preço Grupo 1"></div><div><small class="cap">G2</small><input class="t" id="ocv2" inputmode="decimal" placeholder="€" value="' + esc(O.cv2) + '" aria-label="Preço Grupo 2"></div><div><small class="cap">7L</small><input class="t" id="ocv3" inputmode="decimal" placeholder="€" value="' + esc(O.cv3) + '" aria-label="Preço 7 Lugares"></div></div>' +
@@ -878,7 +1167,7 @@ flow.addEventListener('click', e => {
   const b = e.target.closest('[data-o]'); if (!b || !O || b.disabled) return;
   const f = b.dataset.o, v = b.dataset.v;
   if (f === 'back'){ flow.classList.remove('on'); }
-  else if (f === 'edit'){ O.mode = 'edit'; O.conf = null; renderO(); }
+  else if (f === 'edit'){ if (O.deMais){ O.deMais = false; flow.classList.remove('on'); irTab('mais'); return; } O.mode = 'edit'; O.conf = null; renderO(); }
   else if (f === 'lista') abrirLista();
   else if (f === 'cat'){ O.mode = 'cat'; renderO(); }
   else if (f === 'srv'){ if (O.srv.has(v)) O.srv.delete(v); else O.srv.add(v); renderO(true); }
@@ -905,7 +1194,8 @@ flow.addEventListener('click', e => {
     db.servicos.add(s).then(() => { O.cat.push(s); O.cat.sort(ordSrv); O.cn = ''; O.cv = ''; O.cv2 = ''; O.cv3 = ''; renderO(true); msg('Adicionado ao catálogo.'); }).catch(() => msg('Não foi possível adicionar.'));
   }
   else if (f === 'rmc'){
-    db.servicos.update(v, {ativo:false}).then(() => { O.cat = O.cat.filter(x => x.id !== v); O.srv.delete(v); renderO(true); msg('Removido do catálogo.'); }).catch(() => msg('Não foi possível remover.'));
+    if (O.conf !== v){ O.conf = v; return renderO(true); }
+    db.servicos.update(v, {ativo:false}).then(() => { O.cat = O.cat.filter(x => x.id !== v); O.srv.delete(v); O.conf = null; renderO(true); msg('Removido do catálogo.'); }).catch(() => msg('Não foi possível remover.'));
   }
 });
 flow.addEventListener('input', e => {
@@ -948,11 +1238,25 @@ const fmtD = t => new Date(t).toLocaleDateString('pt-PT');
 const keyData = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
 const valEur = s => { if (String(s).trim() === '') return null; const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
-const hdrA = (t, back, extra) => '<div class="fh"><button class="back" data-ad="' + back + '" aria-label="Voltar">←</button><span class="vt" style="flex:1">' + t + '</span>' + (extra || '') + '</div>';
+const hdrA = (t, back, extra) => '<div class="fh">' + (back ? '<button class="back" data-ad="' + back + '" aria-label="Voltar">←</button>' : '') + '<span class="vt" style="flex:1">' + t + '</span>' + (extra || '') + eyeBtn() + '</div>';
 
+let ALT = 0;
+const TABS = [['inicio','Início','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'], ['hist','Histórico','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'], ['calc','Cálculo','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'], ['escala','Escala','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['mais','Mais','<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>']];
+const tabsHtml = act => '<nav class="tabs" aria-label="Navegação principal">' + TABS.map(t => '<button class="tb' + (t[0] === act ? ' on' : '') + '" data-tab="' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + (t[0] === 'mais' && (ALT || novidadeNova()) ? '<i class="dot" aria-label="Há avisos"></i>' : '') + '</button>').join('') + '</nav>';
+const TAB_DE = {hist:'hist', det:'hist', calc:'calc', caixa:'calc', desp:'calc', rel:'calc', escala:'escala'};
+const subC = act => '<div class="subc">' + [['calc','Cálculo'], ['caixa','Caixa'], ['desp','Despesas'], ['rel','Relatórios']].map(x => '<button class="' + (x[0] === act ? 'on' : '') + '" data-ad="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+async function irTab(t){
+  if (t === 'inicio'){ if (flow.classList.contains('on') && A && ADM) flow.classList.remove('on'); await refresh(); return; }
+  if (!A || !ADM || !flow.classList.contains('on')){ A = novoA(); ADM = true; flow.classList.add('on'); }
+  A.conf = null;
+  if (t === 'hist'){ await carregarHist(); A.view = 'hist'; } else A.view = {calc:'calc', escala:'escala', mais:'menu'}[t];
+  await renderA();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) irTab(b.dataset.tab); });
+function novoA(){ return {view:'menu', tk:0, q:'', vs:[], det:null, modo:'dia', ref:hoje0(), rm:new Date(new Date().getFullYear(), new Date().getMonth(), 1), cat:'Produtos', forma:'dinheiro', dd:'', dv:'', dd2:'', conf:null, cont:'', rec:0, dsp:0, esp:0}; }
 async function startAdmin(){
-  A = {view:'menu', tk:0, q:'', vs:[], det:null, modo:'dia', ref:hoje0(), rm:new Date(new Date().getFullYear(), new Date().getMonth(), 1), cat:'Produtos', forma:'dinheiro', dd:'', dv:'', dd2:'', conf:null, cont:'', rec:0, dsp:0, esp:0};
-  flow.classList.add('on'); await renderA();
+  A = novoA();
+  ADM = true; flow.classList.add('on'); await renderA();
 }
 async function renderA(keep){
   const tk = ++A.tk, sc = flow.querySelector('.fb'), top = keep && sc ? sc.scrollTop : 0;
@@ -963,6 +1267,9 @@ async function renderA(keep){
     else if (A.view === 'det') h = htmlDet();
     else if (A.view === 'caixa') h = await htmlCaixa();
     else if (A.view === 'calc') h = await htmlCalc();
+    else if (A.view === 'escala') h = await htmlEscala();
+    else if (A.view === 'novidades') h = htmlNovidades();
+    else if (A.view === 'metas') h = await htmlMetas();
     else if (A.view === 'desp') h = await htmlDesp();
     else if (A.view === 'stock') h = await htmlStock();
     else if (A.view === 'pnovo') h = htmlPNovo();
@@ -972,27 +1279,20 @@ async function renderA(keep){
     else h = htmlTools();
   } catch(err) { h = hdrA('Administração', 'menu') + '<div class="fb"><p class="lbl">Não foi possível carregar os dados.</p></div>'; }
   if (tk !== A.tk) return;
-  flow.innerHTML = h;
+  flow.innerHTML = h + tabsHtml(TAB_DE[A.view] || 'mais');
   const n = flow.querySelector('.fb'); if (n) n.scrollTop = top;
   if (A.view === 'hist') listaHist();
   if (A.view === 'tools'){ storageInfo(); infoBackup(); }
   if (A.view === 'caixa') updFecho();
 }
 async function htmlMenuA(){
-  const k = diaKey(new Date());
-  const ats = (await db.atendimentos.where('estado').equals('entregue').toArray()).filter(a => a.saida_em && diaKey(new Date(a.saida_em)) === k);
-  const rec = ats.reduce((s, a) => s + (a.valor_recebido || 0), 0), nv = await db.viaturas.count();
   const al = await alertasInfo();
-  const bot = (f, t, sub) => '<button class="admb" data-ad="' + f + '"><b>' + t + '</b><span>' + sub + '</span></button>';
-  return hdrA('Administração', 'close') + '<div class="fb">' +
-    bot('calc', 'Cálculo', 'Percentagem sobre o total recebido (só consulta)') +
-    bot('hist', 'Histórico', nv + (nv === 1 ? ' viatura registada' : ' viaturas registadas')) +
-    bot('caixa', 'Caixa', 'Hoje: ' + eur(rec) + ' · ' + ats.length + (ats.length === 1 ? ' serviço' : ' serviços')) +
-    bot('desp', 'Despesas', 'Produtos, material e outras despesas') +
-    bot('stock', 'Stock', al.baixo ? al.baixo + (al.baixo === 1 ? ' produto a acabar' : ' produtos a acabar') : 'Produtos e avisos de nível baixo') +
-    bot('lemb', 'Lembretes', al.due ? al.due + (al.due === 1 ? ' cliente para contactar' : ' clientes para contactar') : 'Retorno de clientes') +
-    bot('rel', 'Relatórios', 'Ticket médio e serviços mais feitos') +
-    bot('tools', 'Dados e espaço', al.bk ? 'Faça um backup: já passou mais de uma semana' : 'Backup, restaurar e instalar no telemóvel') + '</div>';
+  const tile = (f, t, sub, novo, alerta) => '<button class="admt' + (alerta ? ' al' : '') + '" data-ad="' + f + '"><b>' + t + (novo ? ' <span class="nbadge">Novo</span>' : '') + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>';
+  return hdrA('Mais', '') + '<div class="fb">' +
+    '<div class="grp">Preços e Serviços</div><div class="admg">' + tile('precos', 'Tabela de preços', 'Ver e editar') + tile('extras', 'Extras rápidos', 'Atalhos de extras') + tile('metas', 'Metas', 'Dia e semana') + '</div>' +
+    '<div class="grp">Stock e Apoio</div><div class="admg">' + tile('stock', 'Stock', al.baixo ? al.baixo + ' a comprar' : 'Falta comprar / OK', false, al.baixo) + tile('lemb', 'Lembretes', al.due ? al.due + ' a contactar' : 'Retorno de clientes', false, al.due) + '</div>' +
+    '<div class="grp">Dados e Segurança</div><div class="admg">' + tile('tools', 'Backup e dados', al.bk ? 'Fazer backup' : 'Backup, espaço, reset', false, al.bk) + tile('bloquear', 'Bloquear', 'Pedir o código') + '</div>' +
+    '<div class="grp">App e Sistema</div><div class="admg">' + tile('novidades', 'Novidades e Versões', APP_VERSAO, novidadeNova()) + '</div></div>';
 }
 
 // ----- Histórico -----
@@ -1009,15 +1309,17 @@ async function carregarHist(){
 }
 async function irHist(){ await carregarHist(); A.view = 'hist'; A.conf = null; await renderA(); }
 function htmlHist(){
-  return hdrA('Histórico', 'menu') + '<div class="fb"><input class="t" id="adq" type="search" placeholder="Matrícula, marca, nome ou telemóvel" value="' + esc(A.q) + '" aria-label="Pesquisar viaturas e clientes" autocomplete="off"><div id="adlist"></div></div>';
+  return hdrA('Histórico', '') + '<div class="fb"><input class="t" id="adq" type="search" placeholder="Matrícula, marca, nome ou telemóvel" value="' + esc(A.q) + '" aria-label="Pesquisar viaturas e clientes" autocomplete="off"><div id="adlist"></div></div>';
 }
 function listaHist(){
   const el = document.getElementById('adlist'); if (!el) return;
   const q = norm(A.q), r = q ? A.vs.filter(x => x.chave.indexOf(q) >= 0) : A.vs, mostra = r.slice(0, 50);
-  el.innerHTML = mostra.length ? mostra.map(x => {
-    const n = x.at.length;
-    return '<div class="scard"><button class="main" data-ad="det" data-v="' + x.v.id + '"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span>' + (x.at.length && x.at[0].estado === 'cancelada' ? '<span class="badge2 cnc">Serviço cancelado</span>' : '') + '<br>' +
-      esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (x.v.cor ? ' · ' + esc(x.v.cor) : '') + (x.c && x.c.nome ? '<br>' + esc(x.c.nome) : '') +
+  const hj = diaKey(new Date()); let ant = false;
+  el.innerHTML = mostra.length ? mostra.map((x, k) => {
+    const n = x.at.length, eh = diaKey(new Date(x.ultima)) === hj;
+    const dv = k === 0 && eh ? '<div class="hdv">Hoje</div>' : (!eh && !ant ? (ant = true, k > 0 ? '<div class="hdv">Dias anteriores</div>' : '') : '');
+    return dv + '<div class="scard"><button class="main" data-ad="det" data-v="' + x.v.id + '"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span>' + (x.at.length && x.at[0].estado === 'cancelada' ? '<span class="badge2 cnc">Serviço cancelado</span>' : '') + '<br>' +
+      esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (x.v.cor ? ' · ' + esc(x.v.cor) : '') + (x.c && x.c.nome ? '<br>' + esc(x.c.nome) : '') + (x.v.notas ? '<br><small class="vnota">📝 ' + esc(x.v.notas.length > 70 ? x.v.notas.slice(0, 70) + '…' : x.v.notas) + '</small>' : '') +
       '<br><small style="color:var(--mut)">Última: ' + fmtD(x.ultima) + ' · Total: ' + eur(x.total) + '</small></button></div>';
   }).join('') + (r.length > 50 ? '<p class="lbl">A mostrar 50 de ' + r.length + '. Refine a pesquisa.</p>' : '')
   : '<p class="lbl">' + (A.vs.length ? 'Nenhuma viatura encontrada.' : 'Ainda não há viaturas. Registe a primeira em Entrada.') + '</p>';
@@ -1088,7 +1390,7 @@ async function htmlCaixa(){
   ats.forEach(a => { const k = a.forma_pagamento || 'outro'; forma[k] = (forma[k] || 0) + (a.valor_recebido || 0); });
   const dinDesp = desp.filter(d => d.forma === 'dinheiro').reduce((s, d) => s + d.valor, 0);
   A.rec = rec; A.dsp = dsp; A.esp = Math.round(((forma.dinheiro || 0) - dinDesp) * 100) / 100;
-  let h = hdrA('Caixa', 'menu') + '<div class="fb oq"><div class="chips"><button class="chip' + (A.modo === 'dia' ? ' on' : '') + '" data-ad="modo" data-v="dia">Dia</button><button class="chip' + (A.modo === 'mes' ? ' on' : '') + '" data-ad="modo" data-v="mes">Mês</button></div>' +
+  let h = hdrA('Caixa', '') + '<div class="fb oq">' + subC('caixa') + '<div class="chips"><button class="chip' + (A.modo === 'dia' ? ' on' : '') + '" data-ad="modo" data-v="dia">Dia</button><button class="chip' + (A.modo === 'mes' ? ' on' : '') + '" data-ad="modo" data-v="mes">Mês</button></div>' +
     '<div class="nav"><button class="back" data-ad="prev" aria-label="Período anterior">‹</button><span>' + esc(rotuloPeriodo()) + '</span><button class="back" data-ad="next" aria-label="Período seguinte"' + (fim > Date.now() ? ' disabled' : '') + '>›</button></div>' +
     '<div class="kpis"><div class="kpi"><small>Recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Despesas</small><b>' + eur(dsp) + '</b></div><div class="kpi"><small>Lucro</small><b class="' + (lucro < 0 ? 'neg' : 'pos') + '">' + eur(lucro) + '</b></div></div>' +
     '<p class="lbl" style="margin:10px 0 0">' + ats.length + (ats.length === 1 ? ' serviço' : ' serviços') + ' · ticket médio ' + eur(ats.length ? rec / ats.length : 0) + '</p>' +
@@ -1097,7 +1399,7 @@ async function htmlCaixa(){
     const f = await db.fechos.get(diaKey(A.ref));
     if (f && A.cont === '') A.cont = campo(f.contado);
     h += '<div class="lbl">Fecho de caixa</div><div class="sum"><div class="line"><span>Dinheiro esperado em caixa</span><b>' + eur(A.esp) + '</b></div><small style="display:block;color:var(--mut);margin:2px 0 10px">Dinheiro recebido menos despesas pagas em dinheiro.</small>' +
-      '<input class="t money" id="adcont" inputmode="decimal" placeholder="Dinheiro contado (€)" value="' + esc(A.cont) + '" aria-label="Dinheiro contado em euros"><div id="addif" style="min-height:26px;font-size:18px;margin-bottom:8px"></div>' +
+      '<input class="t money" id="adcont" inputmode="decimal" placeholder="Dinheiro contado (€)" value="' + esc(A.cont) + '" aria-label="Dinheiro contado em euros"><div id="addif" style="min-height:26px;font-size:calc(18 * var(--u));margin-bottom:8px"></div>' +
       '<button class="go blue sm" style="width:100%" data-ad="fecho">GUARDAR FECHO DO DIA</button>' +
       (f ? '<p class="lbl" style="margin:10px 0 0">Fecho guardado às ' + new Date(f.criado_em).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'}) + ': contado ' + eur(f.contado) + ', diferença ' + eur(f.diferenca) + '.</p>' : '') + '</div>';
     const vs = await db.viaturas.bulkGet(ats.map(a => a.viatura_id));
@@ -1122,12 +1424,60 @@ async function htmlCalc(){
   const iv = intervaloC(), dia = A.cm === 'dia', r = A.cr;
   const ats = await db.atendimentos.where('estado').equals('entregue').filter(a => a.saida_em >= iv[0] && a.saida_em < iv[1]).toArray();
   const rec = ats.reduce((s, a) => s + (a.valor_recebido || 0), 0), pct = await getCfg('pct_calculo', 35);
+  const canc = (await db.atendimentos.where('estado').equals('cancelada').toArray()).filter(a => { const t = a.cancelado_em || a.entrada_em; return t >= iv[0] && t < iv[1]; }).length;
+  const vl = (await getCfg('vales', [])).filter(x => dia ? x.data === diaKey(r) : String(x.data).slice(0, 7) === mesKey(r)).sort((a, b) => b.criado_em - a.criado_em), totV = vl.reduce((q, x) => q + (Number(x.valor) || 0), 0);
+  const esc7 = await getCfg('escala_semana', {}), seg = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return diaKey(x); };
+  const nomeE = id => { const e = EST_E.find(q => q[0] === id); return e ? e[1] : ''; }, naSemana = seg(r) === seg(new Date());
+  let escT = '';
+  if (naSemana && dia){ const di = (r.getDay() + 6) % 7; if (esc7[di]) escT = DIAS_E[di] + ': ' + nomeE(esc7[di]); }
+  else if (!dia){ const l = DIAS_E.map((n, i) => esc7[i] ? n.slice(0, 3) + ' ' + nomeE(esc7[i]) : '').filter(Boolean); if (l.length) escT = 'Semana atual: ' + l.join(', '); }
   const rot = dia ? (diaKey(r) === diaKey(new Date()) ? 'Hoje · ' : '') + r.toLocaleDateString('pt-PT', {day:'numeric', month:'long', year:'numeric'}) : cap(r.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}));
-  return hdrA('Cálculo', 'menu') + '<div class="fb oq"><div class="chips"><button class="chip' + (dia ? ' on' : '') + '" data-ad="cmodo" data-v="dia">Dia</button><button class="chip' + (!dia ? ' on' : '') + '" data-ad="cmodo" data-v="mes">Mês</button></div>' +
+  return hdrA('Cálculo / Fecho', '') + '<div class="fb oq">' + subC('calc') + '<div class="chips"><button class="chip' + (dia ? ' on' : '') + '" data-ad="cmodo" data-v="dia">Dia</button><button class="chip' + (!dia ? ' on' : '') + '" data-ad="cmodo" data-v="mes">Mês</button></div>' +
     '<div class="nav"><button class="back" data-ad="cprev" aria-label="Período anterior">‹</button><span>' + esc(rot) + '</span><button class="back" data-ad="cnext" aria-label="Período seguinte"' + (iv[1] > Date.now() ? ' disabled' : '') + '>›</button></div>' +
     '<div class="kpis"><div class="kpi"><small>Total recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Serviços</small><b>' + ats.length + '</b></div></div>' +
-    '<div class="lbl">Percentagem</div><div class="sum" id="adpctbox" data-base="' + rec + '"><div class="line" style="align-items:center"><span><input class="t" id="adpct" inputmode="decimal" value="' + campo(pct) + '" style="width:84px;margin:0;display:inline-block;text-align:right" aria-label="Percentagem"> %</span><b id="adpctv" style="font-size:26px">' + eur(rec * pct / 100) + '</b></div></div>' +
-    '<p class="lbl">Apenas informativo: não altera a Caixa, as Despesas, o Fecho de caixa nem os Relatórios.</p></div>';
+    '<div class="lbl">Percentagem</div><div class="sum" id="adpctbox" data-base="' + rec + '"><div class="line" style="align-items:center"><span><input class="t" id="adpct" inputmode="decimal" value="' + campo(pct) + '" style="width:84px;margin:0;display:inline-block;text-align:right" aria-label="Percentagem"> %</span><b id="adpctv" style="font-size:calc(26 * var(--u))">' + eur(rec * pct / 100) + '</b></div></div>' +
+    '<div class="lbl vl">Vales<button class="lnk" data-ad="vnovo">+ Vale</button></div><div class="sum" id="vbox">' + (vl.length
+      ? vl.map(x => '<div class="line"><span>' + (dia ? '' : fmtD(keyData(x.data)).slice(0, 5) + ' · ') + esc(x.nota || 'Vale') + '</span><span><b>−' + eur(x.valor) + '</b><button class="lnk" data-ad="vdel" data-v="' + x.id + '" aria-label="Apagar vale">' + (A.conf === 'v' + x.id ? 'Apagar?' : '✕') + '</button></span></div>').join('') + '<div class="line"><b>Total de vales</b><b>−' + eur(totV) + '</b></div>'
+      : '<span class="lbl" style="margin:0">Sem vales. Descontam depois dos ' + campo(pct) + '%.</span>') + '</div>' +
+    '<div class="lbl">Resumo rápido</div><div class="sum" id="rsbox" data-vales="' + totV + '" data-rot="' + esc(rot) + '" data-conc="' + ats.length + '" data-canc="' + canc + '" data-rec="' + rec + '" data-esc="' + esc(escT) + '">' +
+      '<div class="line"><span>Viaturas concluídas</span><b>' + ats.length + '</b></div>' +
+      '<div class="line"><span>Viaturas canceladas</span><b>' + canc + '</b></div>' +
+      '<div class="line"><span>Faturado na Caixa</span><b>' + eur(rec) + '</b></div>' +
+      '<div class="line"><span id="rspl">' + campo(pct) + '%</span><b id="rsv">' + eur(rec * pct / 100) + '</b></div>' +
+      '<div class="line"><span>Vales descontados</span><b>' + (totV > 0 ? '−' : '') + eur(totV) + '</b></div>' +
+      '<div class="line" style="font-size:calc(19 * var(--u))"><span>Líquido final</span><b id="rsn">' + eur(rec * pct / 100 - totV) + '</b></div>' +
+      (escT ? '<div class="line"><span>Escala</span><span style="text-align:right">' + esc(escT) + '</span></div>' : '') +
+      '<button class="wide" data-ad="rscopy" style="margin-top:10px">Copiar resumo</button></div>' +
+    '<p class="lbl">Apenas informativo.</p></div>';
+}
+function textoResumo(){
+  const b = document.getElementById('rsbox'); if (!b) return '';
+  const rec = Number(b.dataset.rec), p = valEur((document.getElementById('adpct') || {}).value);
+  const pc = p === null || p === undefined ? 35 : p;
+  const l = ['Resumo — ' + b.dataset.rot, 'Viaturas concluídas: ' + b.dataset.conc, 'Viaturas canceladas: ' + b.dataset.canc, 'Faturado na Caixa: ' + eurR(rec), campo(pc) + '%: ' + eurR(rec * pc / 100), 'Vales descontados: ' + (Number(b.dataset.vales || 0) > 0 ? '−' : '') + eurR(Number(b.dataset.vales || 0)), 'Líquido final: ' + eurR(rec * pc / 100 - Number(b.dataset.vales || 0))];
+  if (b.dataset.esc) l.push('Escala — ' + b.dataset.esc);
+  return l.join('\n');
+}
+async function copiarTexto(t){
+  try { if (navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; } } catch(e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch(e) { return false; }
+}
+// ----- Escala semanal (só informativa; não toca em Caixa, Despesas, Histórico nem Cálculo) -----
+const DIAS_E = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const EST_E = [['ab', 'Abertura'], ['fe', 'Fecho'], ['fo', 'Folga'], ['fw', 'Fui trabalhar']];
+async function htmlEscala(){
+  const esc7 = await getCfg('escala_semana', {}), hj = (new Date().getDay() + 6) % 7;
+  const tem = Object.keys(esc7 || {}).length > 0, conf = A.conf === 'escr';
+  const nome = id => { const e = EST_E.find(x => x[0] === id); return e ? e[1] : '—'; };
+  const limpa = '<button class="chip eslimpa' + (conf ? ' on' : '') + '" data-ad="ereset"' + (tem || conf ? '' : ' disabled') + '>' + (conf ? 'Confirmar?' : 'Limpar semana') + '</button>';
+  const cont = '<div class="escn" aria-label="Contagem da semana">' + EST_E.map(e => { const n = Object.keys(esc7 || {}).filter(k => esc7[k] === e[0]).length; return '<span' + (n ? ' class="s-' + e[0] + '"' : '') + '>' + e[1] + ' ' + n + '</span>'; }).join('') + '</div>';
+  return hdrA('Escala', '', limpa) + '<div class="fb">' + cont +
+    DIAS_E.map((n, i) => '<button class="esr' + (i === hj ? ' hj' : '') + '" data-ad="edia" data-v="' + i + '" aria-label="' + n + ': ' + nome(esc7[i]) + '. Toque para mudar"><span>' + n + (i === hj ? '<span class="hjt">Hoje</span>' : '') + '</span><span class="sel' + (esc7[i] ? ' s-' + esc7[i] : '') + '">' + nome(esc7[i]) + '</span></button>').join('') +
+    '<p class="lbl" style="margin-top:8px">Toque no dia para mudar o estado. Só informativo.</p></div>';
+}
+function htmlNovidades(){
+  return hdrA('Novidades e Versões', 'menu') + '<div class="fb"><div class="sum"><div class="line"><span>Versão instalada</span><b>' + esc(APP_VERSAO) + '</b></div>' + (window.APP_LOCAL && 'serviceWorker' in navigator ? '<button class="wide" data-ad="procurar" style="margin-top:8px">Procurar atualização</button><p class="lbl" id="updst" role="status" style="margin:8px 0 0"></p>' : '<p class="lbl" style="margin:8px 0 0">A atualização manual fica ativa na app instalada.</p>') + '</div>' + NOVIDADES.map((n, i) => '<div class="nov"><div class="nvh"><b>' + esc(n.v) + '</b><span>' + esc(n.d) + '</span>' + (i === 0 ? '<span class="nbadge">Atual</span>' : '') + '</div><ul>' + n.itens.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>').join('') +
+    '</div>';
 }
 function updFecho(){
   const el = document.getElementById('addif'); if (!el) return;
@@ -1149,14 +1499,14 @@ async function guardarFecho(){
 async function htmlDesp(){
   const lista = (await db.despesas.where('data').startsWith(mesKey(A.rm)).toArray()).sort((a, b) => b.data.localeCompare(a.data) || b.criado_em - a.criado_em);
   const tot = lista.reduce((s, d) => s + d.valor, 0), futuro = new Date(A.rm.getFullYear(), A.rm.getMonth() + 1, 1).getTime() > Date.now();
-  return hdrA('Despesas', 'menu') + '<div class="fb oq">' +
+  return hdrA('Despesas', '') + '<div class="fb oq">' + subC('desp') +
     '<input class="t" id="addesc" placeholder="O que comprou? (ex.: cera, panos)" value="' + esc(A.dd) + '" aria-label="Descrição da despesa"><input class="t" id="adval" inputmode="decimal" placeholder="Valor (€)" value="' + esc(A.dv) + '" aria-label="Valor da despesa em euros">' +
     '<div class="lbl" style="margin-top:6px">Categoria</div><div class="chips">' + CATS.map(c => '<button class="chip' + (A.cat === c ? ' on' : '') + '" data-ad="dcat" data-v="' + c + '">' + c + '</button>').join('') + '</div>' +
     '<div class="lbl">Pago com</div><div class="chips">' + PAGAM.map(p => '<button class="chip' + (A.forma === p[0] ? ' on' : '') + '" data-ad="dforma" data-v="' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
     '<div class="lbl">Data</div><input class="t" id="addata" type="date" value="' + esc(A.dd2 || diaKey(new Date())) + '" aria-label="Data da despesa">' +
     '<button class="go blue sm" style="width:100%;margin-top:6px" data-ad="addd">REGISTAR DESPESA</button>' +
     '<div class="nav" style="margin-top:18px"><button class="back" data-ad="prevm" aria-label="Mês anterior">‹</button><span>' + esc(cap(A.rm.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}))) + '</span><button class="back" data-ad="nextm" aria-label="Mês seguinte"' + (futuro ? ' disabled' : '') + '>›</button></div>' +
-    '<div class="line" style="font-size:18px;margin-bottom:6px"><span>Total do mês</span><b>' + eur(tot) + '</b></div>' +
+    '<div class="line" style="font-size:calc(18 * var(--u));margin-bottom:6px"><span>Total do mês</span><b>' + eur(tot) + '</b></div>' +
     (lista.length ? lista.map(d => '<div class="row"><div>' + esc(d.descricao) + '<small>' + fmtD(keyData(d.data)) + ' · ' + esc(d.categoria) + ' · ' + nomePag(d.forma) + '</small></div><div style="display:flex;align-items:center;gap:6px"><b>' + eur(d.valor) + '</b><button class="lnk" data-ad="deldesp" data-v="' + d.id + '">' + (A.conf === d.id ? 'Confirmar' : 'Apagar') + '</button></div></div>').join('') : '<p class="lbl">Sem despesas neste mês.</p>') + '</div>';
 }
 async function addDespesa(){
@@ -1193,6 +1543,16 @@ flow.addEventListener('click', e => {
   const f = b.dataset.ad, v = b.dataset.v;
   if (f === 'close'){ flow.classList.remove('on'); refresh(); }
   else if (f === 'menu'){ A.view = 'menu'; A.conf = null; renderA(); }
+  else if (f === 'precos') abrirPrecos();
+  else if (f === 'extras') editarExtras(true);
+  else if (f === 'metas'){ A.view = 'metas'; A.conf = null; renderA(); }
+  else if (f === 'bloquear') document.dispatchEvent(new Event('lv-bloquear'));
+  else if (f === 'vnovo') novoVale();
+  else if (f === 'vdel'){
+    if (A.conf !== 'v' + v){ A.conf = 'v' + v; return renderA(true); }
+    getCfg('vales', []).then(a => setCfg('vales', a.filter(x => x.id !== v))).then(() => { A.conf = null; msg('Vale apagado.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+  }
+  else if (f === 'procurar') procurarAtualizacao();
   else if (f === 'hist') irHist();
   else if (f === 'det') abrirDet(v);
   else if (f === 'motivo'){ A.mot = v; renderA(true); }
@@ -1208,6 +1568,18 @@ flow.addEventListener('click', e => {
   else if (f === 'caixa'){ A.view = 'caixa'; A.cont = ''; renderA(); }
   else if (f === 'modo'){ A.modo = v; A.cont = ''; renderA(); }
   else if (f === 'calc'){ A.view = 'calc'; renderA(); }
+  else if (f === 'escala'){ A.view = 'escala'; A.conf = null; renderA(); }
+  else if (f === 'rscopy'){ copiarTexto(textoResumo()).then(ok => msg(ok ? 'Resumo copiado.' : 'Não foi possível copiar. Selecione o texto à mão.')); }
+  else if (f === 'novidades'){ marcarVisto(); A.view = 'novidades'; renderA(); refresh(); }
+  else if (f === 'edia'){
+    const d = Number(v), ids = [''].concat(EST_E.map(x => x[0]));
+    getCfg('escala_semana', {}).then(o => { o = Object.assign({}, o); const n = ids[(ids.indexOf(o[d] || '') + 1) % ids.length]; if (n) o[d] = n; else delete o[d]; return setCfg('escala_semana', o); })
+      .then(() => { A.conf = null; renderA(true); }).catch(() => msg('Não foi possível guardar a escala.'));
+  }
+  else if (f === 'ereset'){
+    if (A.conf !== 'escr'){ A.conf = 'escr'; return renderA(true); }
+    setCfg('escala_semana', {}).then(() => { A.conf = null; renderA(true); msg('Escala limpa.'); }).catch(() => msg('Não foi possível limpar a escala.'));
+  }
   else if (f === 'cmodo'){ A.cm = v; renderA(); }
   else if (f === 'cprev' || f === 'cnext'){
     const k = f === 'cprev' ? -1 : 1, r = A.cr || hoje0();
@@ -1235,7 +1607,7 @@ flow.addEventListener('click', e => {
   else if (f === 'limpar'){
     if (A.conf !== 'limpar'){ A.conf = 'limpar'; return renderA(true); }
     Promise.all(['atendimentos','viaturas','atendimento_servicos','fotos','avarias','clientes','orcamentos','despesas','fechos','produtos','movimentos_stock','lembretes'].map(t => db[t].clear()))
-      .then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+      .then(() => setCfg('vales', [])).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
   }
 });
 flow.addEventListener('input', e => {
@@ -1247,7 +1619,14 @@ flow.addEventListener('input', e => {
   else if (id === 'adpct'){
     const p = valEur(v), box = document.getElementById('adpctbox'), out = document.getElementById('adpctv');
     if (p === null || !box || !out) return;
-    out.textContent = eur(Number(box.dataset.base) * p / 100); setCfg('pct_calculo', p).catch(() => {});
+    out.textContent = eur(Number(box.dataset.base) * p / 100); const rv = document.getElementById('rsv'), rl = document.getElementById('rspl'); if (rv) rv.textContent = eur(Number(box.dataset.base) * p / 100); if (rl) rl.textContent = campo(p) + '%'; const rb = document.getElementById('rsbox'), rn = document.getElementById('rsn'); if (rb && rn) rn.textContent = eur(Number(box.dataset.base) * p / 100 - Number(rb.dataset.vales || 0)); setCfg('pct_calculo', p).catch(() => {}); 
+  }
+  else if (id === 'admd' || id === 'adms'){
+    const n = v.trim() === '' ? 0 : valEur(v); if (n === null) return;
+    const k = id === 'admd' ? 'dia' : 'sem';
+    getCfg('metas', {}).then(m => { m = Object.assign({}, m); m[k] = n; return setCfg('metas', m); }).catch(() => {});
+    const bx = document.getElementById(id === 'admd' ? 'bmd' : 'bms'), bp = document.getElementById(id === 'admd' ? 'bpd' : 'bps');
+    if (bx && bp){ const cur = Number(bx.dataset.cur), pc = n > 0 ? Math.round(cur / n * 100) : 0; bx.style.width = Math.min(100, pc) + '%'; bp.textContent = n > 0 ? pc + '%' : ''; bx.parentNode.style.visibility = n > 0 ? 'visible' : 'hidden'; }
   }
   else if (id === 'addesc') A.dd = v;
   else if (id === 'adval') A.dv = v;
@@ -1292,7 +1671,7 @@ async function htmlStock(){
   const ps = (await db.produtos.toArray()).filter(p => p.ativo !== false), baixo = p => p.qtd <= p.minimo;
   ps.sort((a, b) => (baixo(b) - baixo(a)) || a.nome.localeCompare(b.nome));
   return hdrA('Stock', 'menu', '<button class="lnk" data-ad="pnovo">+ Novo produto</button>') + '<div class="fb">' +
-    (ps.length ? ps.map(p => '<div class="scard"><button class="main' + (baixo(p) ? ' rdy' : '') + '" data-ad="prod" data-v="' + p.id + '"><b>' + campo(p.qtd) + ' ' + esc(p.unidade) + '</b><span class="badge2' + (baixo(p) ? ' rdy' : '') + '">' + (p.qtd <= 0 ? 'Sem stock' : baixo(p) ? 'A acabar' : 'Em stock') + '</span><br>' + esc(p.nome) + '<br><small style="color:var(--mut)">Aviso a partir de ' + campo(p.minimo) + ' ' + esc(p.unidade) + '</small></button></div>').join('')
+    (ps.length ? ps.map(p => '<div class="scard"><button class="main' + (baixo(p) ? ' rdy' : '') + '" data-ad="prod" data-v="' + p.id + '"><b>' + campo(p.qtd) + ' ' + esc(p.unidade) + '</b><span class="badge2' + (baixo(p) ? ' rdy' : '') + '">' + (baixo(p) ? 'Falta comprar' : 'OK') + '</span><br>' + esc(p.nome) + '<br><small style="color:var(--mut)">Aviso a partir de ' + campo(p.minimo) + ' ' + esc(p.unidade) + '</small></button></div>').join('')
       : '<p class="lbl">Ainda não há produtos. Toque em "+ Novo produto" para começar.</p>') + '</div>';
 }
 function htmlPNovo(){
@@ -1408,7 +1787,7 @@ async function htmlRel(){
   const porV = {}; ats.forEach(a => { const o = porV[a.viatura_id] || (porV[a.viatura_id] = {n:0, v:0}); o.n++; o.v += a.valor_recebido || 0; });
   const vids = Object.keys(porV).sort((a, b) => porV[b].n - porV[a].n || porV[b].v - porV[a].v).slice(0, 5), vs = vids.length ? await db.viaturas.bulkGet(vids) : [];
   const barras = (rows, fmt) => { const mx = Math.max.apply(null, rows.map(r => r.n).concat([1])); return rows.map(r => '<div class="bar"><span class="bl">' + esc(r.k) + '</span><span class="bt"><i style="width:' + Math.round(r.n / mx * 100) + '%"></i></span><b>' + fmt(r) + '</b></div>').join(''); };
-  let h = hdrA('Relatórios', 'menu') + '<div class="fb oq"><div class="chips"><button class="chip' + (!tudo ? ' on' : '') + '" data-ad="rmodo" data-v="mes">Mês</button><button class="chip' + (tudo ? ' on' : '') + '" data-ad="rmodo" data-v="tudo">Tudo</button></div>';
+  let h = hdrA('Relatórios', '') + '<div class="fb oq">' + subC('rel') + '<div class="chips"><button class="chip' + (!tudo ? ' on' : '') + '" data-ad="rmodo" data-v="mes">Mês</button><button class="chip' + (tudo ? ' on' : '') + '" data-ad="rmodo" data-v="tudo">Tudo</button></div>';
   if (!tudo) h += '<div class="nav"><button class="back" data-ad="rprev" aria-label="Mês anterior">‹</button><span>' + esc(cap(rr.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}))) + '</span><button class="back" data-ad="rnext" aria-label="Mês seguinte"' + (fim > Date.now() ? ' disabled' : '') + '>›</button></div>';
   h += '<div class="kpis"><div class="kpi"><small>Recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Ticket médio</small><b>' + eur(ats.length ? rec / ats.length : 0) + '</b></div><div class="kpi"><small>Lucro</small><b class="' + (rec - dsp < 0 ? 'neg' : 'pos') + '">' + eur(rec - dsp) + '</b></div></div>' +
     '<p class="lbl" style="margin:10px 0 0">' + ats.length + (ats.length === 1 ? ' serviço entregue' : ' serviços entregues') + ' · despesas ' + eur(dsp) + '</p>';
@@ -1607,7 +1986,7 @@ async function restaurarBackup(bk){
   const ids = new Set(fotos.map(f => f.id));
   t.fotos = fotos; t.avarias = (t.avarias || []).filter(a => ids.has(a.foto_id));
   await db.transaction('rw', TABELAS.map(n => db[n]), async () => {
-    for (const n of TABELAS){ await db[n].clear(); if ((t[n] || []).length) await db[n].bulkAdd(t[n]); }
+    for (const n of TABELAS){ if (n === 'config' && !Array.isArray(t[n])) continue; await db[n].clear(); if ((t[n] || []).length) await db[n].bulkAdd(t[n]); }
   });
   await seedServicos();
 }
@@ -1662,7 +2041,32 @@ async function puxarVeiculoOrc(m){
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
   try { await seedServicos(); } catch(e) {}
   await refresh();
-  if (window.APP_LOCAL && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch(e) {} }
+  if (window.APP_LOCAL && 'serviceWorker' in navigator) {
+    // Atualizações: o novo Service Worker fica em espera; a app só muda de versão quando tocar em "Atualizar" (sem recarregar sozinha; os dados do Dexie nunca são tocados).
+    let pedido = false, aviso = null;
+    const mostra = w => {
+      if (aviso || !w) return;
+      window.__mostraUpd = mostra;
+      aviso = document.createElement('div'); aviso.id = 'upd'; aviso.setAttribute('role', 'status');
+      aviso.innerHTML = '<span>Nova versão disponível</span><button id="updok">Atualizar</button><button id="updx" aria-label="Fechar aviso">✕</button>';
+      document.body.appendChild(aviso);
+      document.getElementById('updok').addEventListener('click', () => { pedido = true; document.getElementById('updok').disabled = true; document.getElementById('updok').textContent = 'A atualizar…'; w.postMessage({tipo:'SKIP_WAITING'}); });
+      document.getElementById('updx').addEventListener('click', () => { aviso.remove(); aviso = null; });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (pedido) location.reload(); });
+    window.__mostraUpd = mostra;
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg => {
+      window.__swreg = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) mostra(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const n = reg.installing; if (!n) return;
+        n.addEventListener('statechange', () => { if (n.state === 'installed' && navigator.serviceWorker.controller) mostra(reg.waiting || n); });
+      });
+      const procura = () => { try { reg.update(); } catch(e) {} };
+      procura(); setInterval(procura, 600000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) procura(); });
+    }).catch(() => {});
+  }
 })();
 </script>
 </body>
