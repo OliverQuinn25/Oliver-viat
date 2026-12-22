@@ -234,6 +234,20 @@ textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;bo
 .p3 .t{margin:0;text-align:center;padding:0 6px}
 .cap{display:block;color:var(--mut);font-size:calc(12 * var(--u));text-align:center;margin-bottom:2px}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+.pl .chips{margin:6px 0}
+.pl .chip{min-height:44px;flex:1;justify-content:center;font-size:calc(15 * var(--u))}
+.plr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1f252d}
+.plr:last-child{border-bottom:0}
+.plr small{display:block;color:var(--mut);font-size:calc(13 * var(--u));line-height:1.25}
+.plr b{white-space:nowrap}
+.plr .pe{display:flex;gap:6px;align-items:center}
+.plr input.t{width:72px;height:44px;margin:0;padding:0 8px;text-align:right;font-size:calc(16 * var(--u))}
+.plc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 4px}
+.plc button{min-height:44px;border-radius:10px;border:1px solid #2a313a;background:#151a20;color:var(--mut);font:600 calc(16 * var(--u)) Barlow,sans-serif;cursor:pointer}
+.plc button.on{background:#1c8f2a;border-color:#37c443;color:#fff}
+.plbadge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:calc(13 * var(--u));font-weight:600;background:#232a33;color:var(--tx)}
+.plbadge.p{background:#1a4fa8}
+.plbadge.l{background:#1c5f2a}
 /* barras finas e discretas */
 .app{gap:8px;padding:6px 12px 0}
 header{padding:0 2px;min-height:40px;gap:4px}
@@ -250,12 +264,17 @@ button.status{max-width:none;white-space:nowrap;font-size:calc(12 * var(--u));pa
 .tb svg{width:18px;height:18px}
 .tb.on{background:#171c22;box-shadow:inset 0 2px 0 var(--b1)}
 .tb .dot{top:4px;width:7px;height:7px}
+#musb[aria-pressed="true"]{color:var(--tx)}
+#musb.esp{animation:mpul 1.6s ease-in-out infinite}
+@keyframes mpul{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){#musb.esp{animation:none}}
+.mvol{display:block;width:100%;height:40px;accent-color:#5aa0ff;margin:0 0 6px}
 @media (max-width:340px){header h1{letter-spacing:.03em}button.status{font-size:calc(11 * var(--u))}.xbtn,.eyeb,.eyeb[aria-pressed="true"]{width:34px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header><h1>Lavagem</h1><button class="status" id="status">a carregar…</button><span id="eyeslot"></span><button class="xbtn" id="xbtn" aria-label="Sair da aplicação">✕</button></header>
+  <header><h1>Lavagem</h1><button class="status" id="status">a carregar…</button><span id="eyeslot"></span><button class="xbtn eyeb" id="musb" aria-pressed="false" aria-label="Tocar música"></button><button class="xbtn" id="xbtn" aria-label="Sair da aplicação">✕</button></header>
   <button class="btn in" data-go="entrada">ENTRADA<small>Registar viatura que chegou</small></button>
   <button class="btn orc" data-go="orcamento">ORÇAMENTO<small>Montar valor para o cliente</small></button>
   <button class="btn out" data-go="saida">SAÍDA<small>Receber e entregar</small><span class="badge" id="badge">0</span></button>
@@ -275,6 +294,9 @@ button.status{max-width:none;white-space:nowrap;font-size:calc(12 * var(--u));pa
 // v = número da versão · d = data · itens = frases curtas para quem usa a app.
 // =====================================================================
 const NOVIDADES = [
+  {v:'v3.5', d:'22/12/2026', itens:['Novo módulo Polimento em Mais > Preços e Serviços, com preços editáveis','Fase de Lançamento ou Profissional, com contagem de dias e primeiros 5 clientes','Retorno do investimento: some os serviços e veja a percentagem paga']},
+  {v:'v3.4', d:'17/12/2026', itens:['A música tenta começar logo ao abrir a app','Se o telemóvel travar o som, arranca no primeiro toque (por exemplo, no teclado do código)','Corrigido: no Android a música podia ficar em pausa mesmo depois de tocar no ecrã']},
+  {v:'v3.3', d:'17/12/2026', itens:['Música de fundo suave em loop, com volume baixo (25%)','Botão ♪ ao lado do olho: um toque pausa ou retoma a música','Toque longo no ♪: escolher uma música do telemóvel e ajustar o volume','Se o telemóvel bloquear o som automático, a música começa ao primeiro toque no ecrã']},
   {v:'v3.2', d:'17/12/2026', itens:['Barra superior e barra inferior mais finas e discretas','Mais espaço no ecrã para Entrada, Orçamento e Saída','As 5 abas, o contador e o olho mantêm-se']},
   {v:'v3.1', d:'17/12/2026', itens:['Revisão final de navegação, segurança e dados, sem funções novas','Remover um serviço do catálogo passa a pedir confirmação','Restaurar um backup antigo já não apaga as definições guardadas']},
   {v:'v3.0', d:'17/12/2026', itens:['Nova barra com 5 abas: Início, Histórico, Cálculo, Escala e Mais','Vales: registo simples, descontados depois dos 35%, com líquido final no resumo','Metas diária e semanal com barra de progresso discreta','Stock com Falta comprar / OK e procura manual de atualização em Novidades e Versões']},
@@ -742,6 +764,92 @@ sheet.addEventListener('click', async e => {
   scrim.classList.remove('on'); if (A) await renderA(true);
   mostrarDesfazer('Vale guardado', async () => { const a = await getCfg('vales', []); await setCfg('vales', a.filter(x => x.id !== v.id)); if (A) await renderA(true); msg('Vale desfeito.'); });
 });
+// ---------- Polimento (preços, fase e retorno do investimento) ----------
+const POL_DEF = {
+  comp:[{id:'c1', n:'Citadino / Pequeno', ex:'Smart, Clio, Ibiza, Polo', l:[90,110], p:[130,160]},
+        {id:'c2', n:'Médio / Berlina', ex:'Golf, Megane, Série 1/3, A3', l:[120,140], p:[160,200]},
+        {id:'c3', n:'SUV / Carrinha / Monovolume', ex:'Qashqai, X3, Passat', l:[150,180], p:[200,250]}],
+  extra:[30,50],
+  avulso:[{id:'a1', n:'Faróis (par)', r:[25,40]}, {id:'a2', n:'Farol (unidade)', r:[15,20]}, {id:'a3', n:'Pilares Black Piano (4/6)', r:[20,35]}, {id:'a4', n:'Capô', r:[35,50]}, {id:'a5', n:'Tejadilho (teto)', r:[40,55]}, {id:'a6', n:'Guarda-lamas / Porta / Mala (por peça)', r:[25,35]}, {id:'a7', n:'Para-choques (frente ou trás)', r:[30,45]}, {id:'a8', n:'Maçanetas / puxadores (os 4)', r:[15,20]}]
+};
+const polFx = (a, b) => campo(a) + ' € – ' + campo(b) + ' €';
+const polPr = c => (c && c.precos && c.precos.comp && c.precos.avulso && c.precos.extra) ? c.precos : POL_DEF;
+async function polSave(patch){ const c = await getCfg('polimento', {}); await setCfg('polimento', Object.assign({}, c, patch)); }
+async function htmlPolir(){
+  let c = await getCfg('polimento', {});
+  if (!c.inicio){ c = Object.assign({}, c, {inicio:diaKey(new Date())}); await setCfg('polimento', c); }
+  const tab = c.tabela === 'p' ? 'p' : 'l', pr = polPr(c), ed = A.ped || null, ex2 = !!c.extra2;
+  const dia = Math.max(1, Math.floor((hoje0().getTime() - keyData(c.inicio).getTime()) / 86400000) + 1);
+  const falta = Math.max(0, 180 - dia), pct = Math.min(100, Math.round(dia / 180 * 100));
+  const cli = Math.min(5, Math.max(0, Number(c.cli) || 0));
+  const itens = Array.isArray(c.roi) ? c.roi : [], inv = c.invest > 0 ? Number(c.invest) : (c.invest === 0 ? 0 : 255);
+  const rec = itens.reduce((q, x) => q + (Number(x.valor) || 0), 0), pr100 = inv > 0 ? Math.round(rec / inv * 100) : 0;
+  const rng = (r, ex) => ex ? polFx(r[0] + pr.extra[0], r[1] + pr.extra[1]) : polFx(r[0], r[1]);
+  const num = (k, i, val) => '<input class="t" inputmode="decimal" data-pe="' + k + '|' + i + '" value="' + campo(val) + '" aria-label="Valor em euros">';
+  const linhasC = pr.comp.map(x => '<div class="plr"><span><b>' + esc(x.n) + '</b><small>' + esc(x.ex) + '</small></span>' +
+    (ed === 'comp' ? '<span class="pe">' + num('comp|' + x.id + '|' + tab, 0, x[tab][0]) + '–' + num('comp|' + x.id + '|' + tab, 1, x[tab][1]) + '</span>' : '<b>' + rng(x[tab], ex2) + '</b>') + '</div>').join('');
+  const linhasA = pr.avulso.map(x => '<div class="plr"><span>' + esc(x.n) + '</span>' +
+    (ed === 'avulso' ? '<span class="pe">' + num('avulso|' + x.id, 0, x.r[0]) + '–' + num('avulso|' + x.id, 1, x.r[1]) + '</span>' : '<b>' + polFx(x.r[0], x.r[1]) + '</b>') + '</div>').join('');
+  const edBtn = k => '<button class="lnk" data-ad="pled" data-v="' + k + '">' + (ed === k ? 'Concluir' : 'Editar') + '</button>';
+  return hdrA('Polimento', 'menu') + '<div class="fb oq pl">' +
+    '<div class="sum"><div class="line"><span>Início</span><input class="t" type="date" id="plini" value="' + c.inicio + '" aria-label="Data de início" style="width:auto;margin:0;height:44px"></div>' +
+    '<div class="chips"><button class="chip' + (tab === 'l' ? ' on' : '') + '" data-ad="pltab" data-v="l">Lançamento (1–6)</button><button class="chip' + (tab === 'p' ? ' on' : '') + '" data-ad="pltab" data-v="p">Profissional (6/7+)</button></div>' +
+    '<div class="line"><span>Dia ' + dia + ' de 180–210</span><span class="plbadge ' + tab + '">' + (tab === 'l' ? 'Portfólio / Angariação' : 'Fase Profissional') + '</span></div>' +
+    '<div class="bar"><div class="bt"><i style="width:' + pct + '%"></i></div></div>' +
+    '<small class="lbl" style="margin:0">' + (falta > 0 ? 'Faltam ' + falta + (falta === 1 ? ' dia' : ' dias') + ' para a revisão de preços.' : 'Já pode rever os preços' + (tab === 'l' ? ': mude para a tabela Profissional.' : '.')) + '</small>' +
+    '<div class="line" style="margin-top:8px"><span>Primeiros 5 clientes</span><b>' + cli + '/5</b></div><div class="plc">' + [0, 1, 2, 3, 4].map(i => '<button class="' + (i < cli ? 'on' : '') + '" data-ad="plcli" data-v="' + i + '" aria-label="Cliente ' + (i + 1) + '" aria-pressed="' + (i < cli) + '">' + (i < cli ? '✓' : i + 1) + '</button>').join('') + '</div>' +
+    '<small class="lbl" style="margin:0">' + (cli < 5 ? 'Peça fotos/vídeos de Antes e Depois em troca do preço de lançamento.' : 'Fotos e vídeos dos 5 clientes concluídos.') + '</small></div>' +
+    '<div class="lbl vl">Polimento completo · ' + (tab === 'l' ? 'Lançamento' : 'Profissional') + edBtn('comp') + '</div><div class="sum">' + linhasC +
+    '<small class="lbl" style="margin:6px 0 0">Com selante/proteção até 6 meses.</small>' +
+    (ed === 'comp' ? '<div class="plr"><span>2ª etapa (de – até)</span><span class="pe">' + num('extra', 0, pr.extra[0]) + '–' + num('extra', 1, pr.extra[1]) + '</span></div>' : '') +
+    '<button class="chip' + (ex2 ? ' on' : '') + '" data-ad="plex" aria-pressed="' + ex2 + '" style="width:100%;margin-top:6px;min-height:44px">2ª etapa / riscos profundos +' + campo(pr.extra[0]) + ' a +' + campo(pr.extra[1]) + ' €</button>' +
+    (ed === 'comp' ? (A.conf === 'plreset' ? '<button class="wide danger" data-ad="plreset" style="margin-top:8px">Confirmar: repor todos os preços</button>' : '<button class="lnk" data-ad="plreset">Repor preços de origem</button>') : '') + '</div>' +
+    '<div class="lbl vl">Serviços avulsos / por peça' + edBtn('avulso') + '</div><div class="sum">' + linhasA + '</div>' +
+    '<div class="lbl">Retorno do investimento</div><div class="sum">' +
+    '<div class="line"><span>Investimento (€)</span><input class="t" id="plinv" inputmode="decimal" value="' + campo(inv) + '" aria-label="Investimento inicial em euros" style="width:96px;margin:0;height:44px;text-align:right"></div>' +
+    '<div class="line"><span>Recuperado</span><b>' + eur(rec) + ' / ' + eur(inv) + ' — ' + pr100 + '% pago</b></div>' +
+    '<div class="bar"><div class="bt"><i style="width:' + Math.min(100, pr100) + '%"></i></div></div>' +
+    '<div style="display:flex;gap:8px;margin-top:6px"><input class="t" id="plval" inputmode="decimal" placeholder="Valor do serviço (€)" aria-label="Valor do serviço realizado em euros" style="margin:0;flex:1;height:48px"><button class="go blue sm" data-ad="plsoma" style="flex:none;min-width:104px">+ Somar</button></div>' +
+    '<small class="lbl" style="margin:6px 0 0">' + itens.length + (itens.length === 1 ? ' serviço somado. ' : ' serviços somados. ') + (itens.length ? '<button class="lnk" data-ad="plund">' + (A.conf === 'plund' ? 'Anular último?' : 'Anular último') + '</button>' : '') + '</small></div>' +
+    '<p class="lbl">Só para acompanhar. Não altera a Caixa, os 35% nem os Vales.</p></div>';
+}
+async function polAcao(f, v){
+  const c = await getCfg('polimento', {});
+  if (f === 'pltab') await polSave({tabela:v});
+  else if (f === 'plex') await polSave({extra2:!c.extra2});
+  else if (f === 'plcli'){ const i = Number(v), cur = Math.min(5, Number(c.cli) || 0); await polSave({cli: cur === i + 1 ? i : i + 1}); }
+  else if (f === 'pled'){ A.ped = A.ped === v ? null : v; A.conf = null; }
+  else if (f === 'plreset'){
+    if (A.conf !== 'plreset'){ A.conf = 'plreset'; return renderA(true); }
+    await polSave({precos:null}); A.conf = null; msg('Preços repostos.');
+  }
+  else if (f === 'plsoma'){
+    const el = document.getElementById('plval'), n = valEur(el ? el.value : '');
+    if (!n) return msg('Indique o valor do serviço.');
+    const it = {id:uid(), valor:n, criado_em:Date.now()}, a = (Array.isArray(c.roi) ? c.roi : []).concat([it]);
+    await polSave({roi:a}); await renderA(true);
+    mostrarDesfazer('Valor somado', async () => { const c2 = await getCfg('polimento', {}); await polSave({roi:(c2.roi || []).filter(x => x.id !== it.id)}); if (A && A.view === 'polir') await renderA(true); msg('Desfeito.'); });
+    return;
+  }
+  else if (f === 'plund'){
+    if (A.conf !== 'plund'){ A.conf = 'plund'; return renderA(true); }
+    await polSave({roi:(c.roi || []).slice(0, -1)}); A.conf = null;
+  }
+  renderA(true);
+}
+flow.addEventListener('change', async e => {
+  const t = e.target; if (!A || A.view !== 'polir') return;
+  if (t.id === 'plini'){ if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)){ await polSave({inicio:t.value}); renderA(true); } return; }
+  if (t.id === 'plinv'){ const n = valEur(t.value); if (n === null) return msg('Valor inválido.'); await polSave({invest:n}); renderA(true); return; }
+  if (t.dataset.pe){
+    const n = valEur(t.value); if (n === null) return msg('Valor inválido.');
+    const c = await getCfg('polimento', {}), pr = JSON.parse(JSON.stringify(polPr(c))), p = t.dataset.pe.split('|'), idx = Number(p[p.length - 1]);
+    if (p[0] === 'extra') pr.extra[idx] = n;
+    else if (p[0] === 'comp'){ const x = pr.comp.find(q => q.id === p[1]); if (x) x[p[2]][idx] = n; }
+    else if (p[0] === 'avulso'){ const x = pr.avulso.find(q => q.id === p[1]); if (x) x.r[idx] = n; }
+    await polSave({precos:pr}); msg('Guardado.');
+  }
+});
 // ---------- Metas, tabela de preços, atualização ----------
 async function htmlMetas(){
   const m = await getCfg('metas', {}), md = Number(m.dia) || 0, ms = Number(m.sem) || 0;
@@ -775,6 +883,176 @@ document.addEventListener('click', e => {
   if (ADM && A && flow.classList.contains('on')) renderA(true);
   msg(PRIV ? 'Valores ocultos.' : 'Valores visíveis.');
 });
+// ---------- Música de fundo (loop suave, volume baixo, arranque seguro) ----------
+(function(){
+  const KQ = 'lv_musica', KV = 'lv_musica_vol', KF = 'lv_musica_fonte';
+  const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+  let quer = ls(KQ, 'on') !== 'off';
+  let vol = Math.min(0.6, Math.max(0.05, parseFloat(ls(KV, '0.25')) || 0.25));
+  let fonte = ls(KF, 'app'), nomeF = '';
+  let ctx = null, master = null, gen = null, padF = null, dly = null, NB = null;
+  let el = null, elSrc = null, elUrl = null, tmr = null, nextT = 0, step = 0;
+  let tocando = false, aLigar = false, gesto = false, aEsperar = false, espOn = false;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const btn = document.getElementById('musb'); if (!btn) return;
+  let mdb = null; try { mdb = new Dexie('lavagem_musica'); mdb.version(1).stores({f:'k'}); } catch(e) { mdb = null; }
+  const icone = off => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' + (off ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+  function ui(){ btn.innerHTML = icone(!tocando); btn.setAttribute('aria-pressed', String(tocando)); btn.setAttribute('aria-label', tocando ? 'Pausar música' : 'Tocar música'); btn.classList.toggle('esp', quer && !tocando && aEsperar); }
+
+  // --- motor de som (lofi original gerado no telemóvel, sem ficheiros nem internet) ---
+  function prepara(){
+    if (ctx) return true; if (!AC) return false;
+    try { ctx = new AC(); } catch(e) { return false; }
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    const lofi = ctx.createBiquadFilter(); lofi.type = 'lowpass'; lofi.frequency.value = 4200; lofi.Q.value = 0.4; lofi.connect(master);
+    gen = ctx.createGain(); gen.connect(lofi);
+    padF = ctx.createBiquadFilter(); padF.type = 'lowpass'; padF.frequency.value = 950; padF.connect(gen);
+    dly = ctx.createDelay(1); dly.delayTime.value = 0.42; const fb = ctx.createGain(); fb.gain.value = 0.28; const wet = ctx.createGain(); wet.gain.value = 0.35;
+    dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(gen);
+    NB = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const cb = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), c = cb.getChannelData(0);
+    for (let i = 0; i < c.length; i++) c[i] = Math.random() < 0.0006 ? (Math.random() * 2 - 1) * 0.8 : (Math.random() * 2 - 1) * 0.02;
+    const crk = ctx.createBufferSource(), ch = ctx.createBiquadFilter(), cg = ctx.createGain(); crk.buffer = cb; crk.loop = true; ch.type = 'highpass'; ch.frequency.value = 1500; cg.gain.value = 0.05;
+    crk.connect(ch); ch.connect(cg); cg.connect(gen); crk.start();
+    ligaEl(); return true;
+  }
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function env(g, t, a, pk, dur){ g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pk, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  function tom(tipo, f, t, dur, pk, dest, a, det){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.value = f; if (det) o.detune.value = det; env(g, t, a || 0.01, pk, dur); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05); }
+  function ruido(t, dur, pk, tipo, fq){ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; f.type = tipo; f.frequency.value = fq; env(g, t, 0.003, pk, dur); s.connect(f); f.connect(g); g.connect(gen); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); }
+  function bombo(t){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.2); env(g, t, 0.005, 0.5, 0.38); o.connect(g); g.connect(gen); o.start(t); o.stop(t + 0.45); }
+  const ACORDES = [[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59,62]]; // Fmaj7 · Em7 · Dm7 · Cmaj9
+  const PENTA = [72,74,76,79,81,84], BT = 60 / 72;
+  function batida(n, t){
+    const c = ACORDES[Math.floor(n / 4) % ACORDES.length], b = n % 4;
+    if (b === 0){
+      c.forEach((m, i) => { tom('triangle', hz(m), t + i * 0.02, BT * 4 - 0.05, 0.045, padF, 0.35, -6); tom('sine', hz(m), t + i * 0.02, BT * 4 - 0.05, 0.03, padF, 0.5, 7); });
+      tom('sine', hz(c[0] - 12), t, BT * 1.8, 0.16, gen, 0.02);
+    }
+    if (b === 2) tom('sine', hz(c[0] - 12), t, BT * 1.6, 0.13, gen, 0.02);
+    if (b === 0 || (b === 2 && n % 8 !== 6)) bombo(t);
+    if (b === 1 || b === 3) ruido(t, 0.18, 0.05, 'bandpass', 1800);
+    ruido(t + BT * 0.58, 0.05, 0.025, 'highpass', 7000);
+    if (Math.random() < 0.38){ const m = PENTA[Math.floor(Math.random() * PENTA.length)], tt = t + (Math.random() < 0.5 ? 0 : BT * 0.58); tom('sine', hz(m), tt, 0.9, 0.06, gen, 0.01); tom('sine', hz(m), tt, 0.9, 0.035, dly, 0.01); }
+  }
+  function agenda(){ if (!ctx) return; while (nextT < ctx.currentTime + 1.2){ batida(step, nextT); nextT += BT; step++; } }
+  function fade(v, s){ if (!master) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(v, t + s); }
+  function ligaEl(){ if (!el || elSrc || !ctx) return; try { elSrc = ctx.createMediaElementSource(el); elSrc.connect(master); } catch(e) { el.volume = vol; } }
+
+  // --- ligar / pausar com tratamento de autoplay bloqueado ---
+  let tok = 0;
+  // Escuta o primeiro toque real (pointerup/touchend/click/tecla contam como gesto no Android e no iPhone)
+  function armaGesto(){
+    if (espOn) return; espOn = true;
+    const evs = ['pointerup', 'touchend', 'click', 'keydown'];
+    const g = e => {
+      if (e.target && e.target.closest && e.target.closest('#musb')) return;
+      evs.forEach(x => document.removeEventListener(x, g, true)); espOn = false; gesto = true;
+      if (quer && !tocando) ligar(true);
+    };
+    evs.forEach(x => document.addEventListener(x, g, true));
+  }
+  function esperaGesto(){ aEsperar = true; ui(); armaGesto(); }
+  function ligar(forcar){
+    if (tocando || document.hidden) return;
+    if (aLigar && !forcar) return;
+    if (!prepara()) return;
+    const usaF = fonte === 'ficheiro' && !!el;
+    gen.gain.value = usaF ? 0 : 1;
+    aLigar = true; const k = ++tok;
+    if (!(gesto || (navigator.userActivation && navigator.userActivation.isActive))) armaGesto();
+    let p2 = null; try { p2 = usaF ? el.play() : null; } catch(e) { p2 = Promise.reject(e); }
+    Promise.all([ctx.resume(), p2]).then(() => {
+      if (k !== tok || tocando) return;
+      aLigar = false;
+      if (ctx.state !== 'running') throw new Error('bloqueado');
+      if (!quer || document.hidden){ try { if (el) el.pause(); } catch(e) {} try { ctx.suspend(); } catch(e) {} ui(); return; }
+      if (!usaF){ clearInterval(tmr); step = 0; nextT = ctx.currentTime + 0.12; agenda(); tmr = setInterval(agenda, 250); }
+      tocando = true; aEsperar = false; fade(vol, 1.8); ui();
+    }).catch(() => { if (k !== tok) return; aLigar = false; if (quer) esperaGesto(); });
+    setTimeout(() => { if (k === tok && aLigar && ctx.state !== 'running'){ aLigar = false; if (quer) esperaGesto(); } }, 1500);
+  }
+  function pausar(){
+    aEsperar = false;
+    if (!tocando){ ui(); return; }
+    tocando = false; clearInterval(tmr); tmr = null; fade(0, 0.35);
+    setTimeout(() => { if (tocando || aLigar) return; try { if (el) el.pause(); } catch(e) {} try { ctx.suspend(); } catch(e) {} }, 420);
+    ui();
+  }
+  function reinicia(){ const era = tocando || quer; pausar(); if (era) setTimeout(() => { quer = true; lsSet(KQ, 'on'); ligar(); }, 450); }
+
+  // --- botão ♪: toque curto pausa/retoma; toque longo abre ajustes ---
+  let lpT = 0, lp = false;
+  btn.addEventListener('pointerdown', () => { lp = false; clearTimeout(lpT); lpT = setTimeout(() => { lp = true; ajustes(); }, 600); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(x => btn.addEventListener(x, () => clearTimeout(lpT)));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('click', () => {
+    if (lp){ lp = false; return; }
+    gesto = true;
+    if (tocando){ quer = false; lsSet(KQ, 'off'); pausar(); }
+    else { quer = true; lsSet(KQ, 'on'); ligar(true); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden){ if (tocando) pausar(); } else if (quer) setTimeout(ligar, 150); });
+
+  // --- música própria (ficheiro do telemóvel, guardado só aqui) ---
+  function usarFicheiro(b, nome){
+    if (elSrc){ try { elSrc.disconnect(); } catch(e) {} elSrc = null; }
+    if (el){ try { el.pause(); } catch(e) {} }
+    if (elUrl) URL.revokeObjectURL(elUrl);
+    elUrl = URL.createObjectURL(b); el = new Audio(elUrl); el.loop = true; el.preload = 'auto'; nomeF = nome || 'Música do telemóvel';
+    ligaEl();
+  }
+  const fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'audio/*'; fin.hidden = true; document.body.appendChild(fin);
+  fin.addEventListener('change', async () => {
+    const f = fin.files[0]; if (!f) return;
+    if (f.size > 40 * 1048576) return msg('Ficheiro grande demais (máx. 40 MB).');
+    try { if (mdb) await mdb.f.put({k:'faixa', blob:f, nome:f.name}); } catch(e) { return msg('Não foi possível guardar a música.'); }
+    usarFicheiro(f, f.name); fonte = 'ficheiro'; lsSet(KF, 'ficheiro'); reinicia(); ajustes(); msg('Música guardada.');
+  });
+  function ajustes(){
+    const p = Math.round(vol * 100);
+    sheet.innerHTML = '<h2>Música de fundo</h2><p class="lbl" style="margin-top:0">Toque curto no ♪ pausa ou retoma. Fica tudo só neste telemóvel.</p>' +
+      '<div class="lbl">A tocar</div><button class="chip' + (fonte !== 'ficheiro' ? ' on' : '') + '" data-mu="app">Lofi suave da app</button>' +
+      (nomeF ? '<button class="chip' + (fonte === 'ficheiro' ? ' on' : '') + '" data-mu="fich">' + esc(nomeF) + '</button>' : '') +
+      '<button data-mu="esc">Escolher música do telemóvel…</button>' +
+      '<div class="lbl">Volume: <b id="mvl">' + p + '%</b></div><input type="range" class="mvol" id="mvol" min="5" max="60" step="5" value="' + p + '" aria-label="Volume da música">' +
+      (nomeF ? '<button class="danger" data-mu="del">Apagar música guardada</button>' : '') +
+      '<button data-mu="ok">Fechar</button>';
+    scrim.classList.add('on');
+  }
+  sheet.addEventListener('click', async e => {
+    const b = e.target.closest('[data-mu]'); if (!b) return;
+    const a = b.dataset.mu;
+    if (a === 'ok'){ scrim.classList.remove('on'); return; }
+    if (a === 'esc'){ fin.value = ''; fin.click(); return; }
+    if (a === 'app'){ if (fonte !== 'app'){ fonte = 'app'; lsSet(KF, 'app'); reinicia(); } return ajustes(); }
+    if (a === 'fich'){ if (fonte !== 'ficheiro' && el){ fonte = 'ficheiro'; lsSet(KF, 'ficheiro'); reinicia(); } return ajustes(); }
+    if (a === 'del'){
+      try { if (mdb) await mdb.f.delete('faixa'); } catch(err) {}
+      if (elSrc){ try { elSrc.disconnect(); } catch(x) {} elSrc = null; }
+      if (el){ try { el.pause(); } catch(x) {} }
+      if (elUrl) URL.revokeObjectURL(elUrl);
+      el = null; elUrl = null; nomeF = '';
+      if (fonte === 'ficheiro'){ fonte = 'app'; lsSet(KF, 'app'); reinicia(); }
+      ajustes(); msg('Música apagada.');
+    }
+  });
+  sheet.addEventListener('input', e => {
+    if (e.target.id !== 'mvol') return;
+    vol = Number(e.target.value) / 100; lsSet(KV, String(vol));
+    const l = document.getElementById('mvl'); if (l) l.textContent = Math.round(vol * 100) + '%';
+    if (tocando) fade(vol, 0.15); if (el && !elSrc) el.volume = vol;
+  });
+
+  ui();
+  (async () => {
+    try { if (mdb){ const r = await mdb.f.get('faixa'); if (r && r.blob) usarFicheiro(r.blob, r.nome); } } catch(e) {}
+    if (fonte === 'ficheiro' && !el){ fonte = 'app'; lsSet(KF, 'app'); }
+    if (quer) ligar();
+  })();
+})();
+
 // ---------- Lista de viaturas na oficina ----------
 async function showCurso(){
   const at = (await db.atendimentos.where('estado').anyOf('em_curso','em_espera','pronta').toArray()).sort((a,b) => b.entrada_em - a.entrada_em);
@@ -1270,6 +1548,7 @@ async function renderA(keep){
     else if (A.view === 'escala') h = await htmlEscala();
     else if (A.view === 'novidades') h = htmlNovidades();
     else if (A.view === 'metas') h = await htmlMetas();
+    else if (A.view === 'polir') h = await htmlPolir();
     else if (A.view === 'desp') h = await htmlDesp();
     else if (A.view === 'stock') h = await htmlStock();
     else if (A.view === 'pnovo') h = htmlPNovo();
@@ -1289,7 +1568,7 @@ async function htmlMenuA(){
   const al = await alertasInfo();
   const tile = (f, t, sub, novo, alerta) => '<button class="admt' + (alerta ? ' al' : '') + '" data-ad="' + f + '"><b>' + t + (novo ? ' <span class="nbadge">Novo</span>' : '') + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>';
   return hdrA('Mais', '') + '<div class="fb">' +
-    '<div class="grp">Preços e Serviços</div><div class="admg">' + tile('precos', 'Tabela de preços', 'Ver e editar') + tile('extras', 'Extras rápidos', 'Atalhos de extras') + tile('metas', 'Metas', 'Dia e semana') + '</div>' +
+    '<div class="grp">Preços e Serviços</div><div class="admg">' + tile('precos', 'Tabela de preços', 'Ver e editar') + tile('extras', 'Extras rápidos', 'Atalhos de extras') + tile('metas', 'Metas', 'Dia e semana') + tile('polir', 'Polimento', 'Preços, fase e ROI') + '</div>' +
     '<div class="grp">Stock e Apoio</div><div class="admg">' + tile('stock', 'Stock', al.baixo ? al.baixo + ' a comprar' : 'Falta comprar / OK', false, al.baixo) + tile('lemb', 'Lembretes', al.due ? al.due + ' a contactar' : 'Retorno de clientes', false, al.due) + '</div>' +
     '<div class="grp">Dados e Segurança</div><div class="admg">' + tile('tools', 'Backup e dados', al.bk ? 'Fazer backup' : 'Backup, espaço, reset', false, al.bk) + tile('bloquear', 'Bloquear', 'Pedir o código') + '</div>' +
     '<div class="grp">App e Sistema</div><div class="admg">' + tile('novidades', 'Novidades e Versões', APP_VERSAO, novidadeNova()) + '</div></div>';
@@ -1548,6 +1827,8 @@ flow.addEventListener('click', e => {
   else if (f === 'metas'){ A.view = 'metas'; A.conf = null; renderA(); }
   else if (f === 'bloquear') document.dispatchEvent(new Event('lv-bloquear'));
   else if (f === 'vnovo') novoVale();
+  else if (f === 'polir'){ A.view = 'polir'; A.conf = null; A.ped = null; renderA(); }
+  else if (f && f.indexOf('pl') === 0 && A.view === 'polir') polAcao(f, v);
   else if (f === 'vdel'){
     if (A.conf !== 'v' + v){ A.conf = 'v' + v; return renderA(true); }
     getCfg('vales', []).then(a => setCfg('vales', a.filter(x => x.id !== v))).then(() => { A.conf = null; msg('Vale apagado.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
@@ -1607,7 +1888,7 @@ flow.addEventListener('click', e => {
   else if (f === 'limpar'){
     if (A.conf !== 'limpar'){ A.conf = 'limpar'; return renderA(true); }
     Promise.all(['atendimentos','viaturas','atendimento_servicos','fotos','avarias','clientes','orcamentos','despesas','fechos','produtos','movimentos_stock','lembretes'].map(t => db[t].clear()))
-      .then(() => setCfg('vales', [])).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+      .then(() => setCfg('vales', [])).then(() => setCfg('polimento', {})).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
   }
 });
 flow.addEventListener('input', e => {
