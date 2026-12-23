@@ -248,6 +248,22 @@ textarea.t{display:block;width:100%;height:96px;padding:10px 14px;resize:none;bo
 .plbadge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:calc(13 * var(--u));font-weight:600;background:#232a33;color:var(--tx)}
 .plbadge.p{background:#1a4fa8}
 .plbadge.l{background:#1c5f2a}
+.ecal{width:100%;min-height:44px;margin-top:6px;justify-content:center}
+.cal{margin-top:8px;padding:8px;border-radius:12px;background:#11161b;border:1px solid #232a33}
+.cnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cnav .chip{min-height:40px;min-width:44px;justify-content:center}
+.cnav b{font-weight:600;font-size:calc(16 * var(--u))}
+.cgr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cgr em{font-style:normal;text-align:center;color:var(--mut);font-size:calc(12 * var(--u));padding:2px 0}
+.cd0{min-height:40px}
+.cd{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;border-radius:8px;background:#181e25;color:var(--tx);font:500 calc(15 * var(--u)) Barlow,sans-serif;padding:0;cursor:pointer}
+.cd.hj{border-color:#8a96a8}
+.cd:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.cd .pts{display:flex;gap:3px;height:6px;align-items:center}
+.cd .pts b{width:6px;height:6px;border-radius:50%}
+.cd .pts u{width:9px;height:3px;border-radius:2px;background:#e8eaed;text-decoration:none}
+.cdst{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cdst .chip{min-height:44px;margin:0;justify-content:center;width:auto;font-size:calc(15 * var(--u))}
 /* barras finas e discretas */
 .app{gap:8px;padding:6px 12px 0}
 header{padding:0 2px;min-height:40px;gap:4px}
@@ -294,6 +310,8 @@ button.status{max-width:none;white-space:nowrap;font-size:calc(12 * var(--u));pa
 // v = número da versão · d = data · itens = frases curtas para quem usa a app.
 // =====================================================================
 const NOVIDADES = [
+  {v:'v3.7', d:'23/12/2026', itens:['Pode alterar a data e a hora da viatura: ao registar a entrada e, no Histórico, em cada visita (Alterar data)','Escala com mini calendário do mês: toque num dia para marcar o estado e anotar viaturas (só lembrete)','Pontos e traços discretos mostram os dias com escala ou marcações']},
+  {v:'v3.6', d:'22/12/2026', itens:['Rascunho automático da entrada: matrícula, serviços e fotos ficam guardados e voltam se a app recarregar ao abrir a câmara','A app já não volta ao código só por abrir a câmara ou trocar de app por pouco tempo','Fotos mais leves (máx. 1280 px) com aviso "A processar a foto…" e limite por viatura']},
   {v:'v3.5', d:'22/12/2026', itens:['Novo módulo Polimento em Mais > Preços e Serviços, com preços editáveis','Fase de Lançamento ou Profissional, com contagem de dias e primeiros 5 clientes','Retorno do investimento: some os serviços e veja a percentagem paga']},
   {v:'v3.4', d:'17/12/2026', itens:['A música tenta começar logo ao abrir a app','Se o telemóvel travar o som, arranca no primeiro toque (por exemplo, no teclado do código)','Corrigido: no Android a música podia ficar em pausa mesmo depois de tocar no ecrã']},
   {v:'v3.3', d:'17/12/2026', itens:['Música de fundo suave em loop, com volume baixo (25%)','Botão ♪ ao lado do olho: um toque pausa ou retoma a música','Toque longo no ♪: escolher uma música do telemóvel e ajustar o volume','Se o telemóvel bloquear o som automático, a música começa ao primeiro toque no ecrã']},
@@ -353,7 +371,7 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
 (function(){
   const lk = document.getElementById('lock'), dots = document.getElementById('ldots').children, lm = document.getElementById('lmsg'), wrap = document.getElementById('ldots');
   const area = () => [document.querySelector('.app'), document.getElementById('flow'), document.getElementById('viewer')].filter(Boolean);
-  const CH = 'lv_tent'; let v = '', oculto = 0, ocupado = false, mem = {f:0, u:0}, tmr = null;
+  const CH = 'lv_tent', KS = 'lv_sess'; let v = '', oculto = 0, ocupado = false, mem = {f:0, u:0}, tmr = null, graca = 0;
   const ler = () => { try { const o = JSON.parse(localStorage.getItem(CH)); if (o && isFinite(o.f) && isFinite(o.u)) return {f:o.f|0, u:+o.u}; } catch(e) {} return {f:mem.f, u:mem.u}; };
   const gravar = o => { mem = {f:o.f, u:o.u}; try { localStorage.setItem(CH, JSON.stringify(o)); } catch(e) {} };
   const limpa = () => { mem = {f:0, u:0}; try { localStorage.removeItem(CH); } catch(e) {} };
@@ -366,8 +384,13 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
     if (resta() <= 0) return;
     aviso(); tmr = setInterval(() => { if (resta() <= 0){ clearInterval(tmr); tmr = null; limpa(); lm.textContent = 'Introduza o código'; } else if (lk.classList.contains('on') && !ocupado && !v.length) aviso(); }, 1000);
   }
-  const trava = () => { v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; relogio(); };
-  const abre = () => { clearInterval(tmr); tmr = null; lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); };
+  const marca = () => { try { localStorage.setItem(KS, JSON.stringify({a:Date.now(), g:graca})); } catch(e) {} };
+  const sessOk = () => { try { const o = JSON.parse(localStorage.getItem(KS)); if (!o || !isFinite(o.a)) return false; const n = Date.now(); return resta() <= 0 && n >= o.a - 5000 && (n - o.a < 120000 || n < (+o.g || 0)); } catch(e) { return false; } };
+  window.lvGraca = ms => { graca = Date.now() + ms; marca(); };
+  let ult = 0; const toque = () => { const n = Date.now(); if (!lk.classList.contains('on') && n - ult > 10000){ ult = n; marca(); } };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, toque, {passive:true, capture:true}));
+  const trava = () => { try { localStorage.removeItem(KS); } catch(e) {} graca = 0; v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; relogio(); };
+  const abre = () => { clearInterval(tmr); tmr = null; lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); marca(); };
   const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
   const volta = (txt, ms) => setTimeout(() => { wrap.classList.remove('er'); v = ''; pinta(); ocupado = false; if (resta() > 0) relogio(); else lm.textContent = txt; }, ms);
   async function confere(){
@@ -392,11 +415,11 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
   document.getElementById('lpad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) tecla(b.dataset.k); });
   document.addEventListener('keydown', e => { if (!lk.classList.contains('on')) return; if (/^[0-9]$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('x'); else if (e.key === 'Enter') tecla('ok'); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) oculto = Date.now();
-    else if (oculto && Date.now() - oculto > 120000) trava();
+    if (document.hidden){ oculto = Date.now(); if (!lk.classList.contains('on')) marca(); }
+    else { if (oculto && Date.now() - oculto > 120000 && Date.now() > graca) trava(); else if (!lk.classList.contains('on')) marca(); graca = 0; }
   });
   document.addEventListener('lv-bloquear', trava);
-  trava();
+  if (sessOk()) abre(); else trava();
 })();
 
 // ---------- Base de dados local (Dexie / IndexedDB) ----------
@@ -611,11 +634,14 @@ function render(){
       '<div class="lbl">Extras rápidos <button class="lnk" data-f="xedit">Editar</button></div><div class="chips xrq" aria-label="Extras rápidos">' + ((E.xrl || []).length ? E.xrl.map(x => '<button class="chip' + (E.xr.has(x.id) ? ' on' : '') + '" data-f="xr" data-v="' + esc(x.id) + '">+' + (x.preco % 1 ? eur(x.preco) : x.preco + ' €') + ' ' + esc(x.nome) + '</button>').join('') : '<small class="lbl" style="margin:0">Sem extras. Toque em Editar.</small>') + '</div>' +
       (E.extra && E.extra.length ? '<div class="sum" style="margin-top:12px">Do orçamento:' + E.extra.map(x => '<div class="line"><span>' + esc(x.descricao) + '</span><span>' + eur(x.preco) + '</span></div>').join('') + '</div>' : '') + '<div class="lbl">Entrega prevista</div><div class="chips">' + PREV.map(p => '<button class="chip'+(E.prev===p[1]?' on':'')+'" data-f="prev" data-v="'+p[1]+'">'+p[0]+'</button>').join('') + '</div>' +
       '<div class="lbl">Observações (opcional)</div><input class="t" id="obs" placeholder="Ex.: risco no pára-choques, objeto no banco" value="'+esc(E.obs)+'" aria-label="Observações">' +
+      '<details'+(E.dt?' open':'')+'><summary class="lbl">Data e hora da entrada (opcional)</summary><input class="t" type="datetime-local" id="edt" value="'+(E.dt?dtl(E.dt):'')+'" max="'+dtl(Date.now())+'" aria-label="Data e hora da entrada"><small class="lbl" style="margin:0">Vazio = agora. Use só para registar uma viatura de outro dia.</small></details>' +
       '<details'+(E.nome||E.tel?' open':'')+'><summary class="lbl">Cliente (opcional)</summary><input class="t" id="nome" placeholder="Nome" value="'+esc(E.nome)+'" aria-label="Nome do cliente"><input class="t" id="tel" type="tel" placeholder="Telemóvel" value="'+esc(E.tel)+'" aria-label="Telemóvel"></details>' + (foraN(t, E.med) ? '<p class="warn">⚠ Valor fora do normal.</p>' : '');
     btn = '<button class="go" id="next" data-f="reg"'+(temSrv()?'':' disabled')+'>REGISTAR ENTRADA'+(t?' · '+eur(t):'')+'</button><button class="lnk" style="height:48px" data-f="fotos">📷 Adicionar fotos (opcional)</button>';
   }
+  ENT = true;
   flow.innerHTML = '<div class="fh"><button class="back" data-f="back" aria-label="Voltar">←</button><div class="prog">'+[1,2,3,4].map(i => '<i class="'+(i<=s?'on':'')+'"></i>').join('')+'</div></div><div class="fb">'+b+'</div>'+btn;
   if (s === 1){ const m = document.getElementById('mat'); m.focus(); upd1(); }
+  rascAgenda();
 }
 
 async function upd1(){
@@ -641,7 +667,8 @@ async function upd1(){
 
 flow.addEventListener('input', e => {
   const id = e.target.id;
-  if (id === 'mat'){
+  if (id === 'edt'){ E.dt = dtlMs(e.target.value); }
+  else if (id === 'mat'){
     const m = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     if (E.known){ E.known = null; E.marca = E.modelo = E.cor = ''; E.nota = ''; E.srv = new Set(); E.grupo = 0; }
     E.mat = m; e.target.value = fmtMat(m); upd1();
@@ -654,7 +681,7 @@ flow.addEventListener('input', e => {
 flow.addEventListener('click', e => {
   const b = e.target.closest('[data-f]'); if (!b || b.disabled) return;
   const f = b.dataset.f, v = b.dataset.v;
-  if (f === 'back'){ if (E.step === 1){ flow.classList.remove('on'); return; } E.step = (E.step === 3 && E.known) ? 1 : E.step - 1; }
+  if (f === 'back'){ if (E.step === 1){ flow.classList.remove('on'); rascLimpa(); return; } E.step = (E.step === 3 && E.known) ? 1 : E.step - 1; }
   else if (f === 'next') E.step = (E.step === 1 && E.known) ? 3 : E.step + 1;
   else if (f === 'edit') E.step = 2;
   else if (f === 'marca') E.marca = (E.marca === v ? '' : v);
@@ -678,13 +705,15 @@ flow.addEventListener('click', e => {
 async function registar(){
   try {
     const now = Date.now(); let v = E.known, cid = v ? v.cliente_id : null;
+    if (E.dt && E.dt > now + 300000) return msg('A data da entrada não pode ser no futuro.');
+    const ent = E.dt && E.dt > 0 ? E.dt : now;
     const snap = {novaV:!v, prev:v ? {cliente_id:v.cliente_id, marca:v.marca, modelo:v.modelo, cor:v.cor, grupo:v.grupo, notas:v.notas} : null, cidNovo:null, orc:null};
     const dados = {marca:E.marca.trim(), modelo:E.modelo.trim(), cor:E.cor, grupo:E.grupo, notas:(E.nota || '').trim()};
     if (E.nome.trim() || E.tel.trim()){ cid = uid(); snap.cidNovo = cid; await db.clientes.add({id:cid, nome:E.nome.trim(), telemovel:E.tel.trim(), notas:'', criado_em:now}); }
     if (v) await db.viaturas.update(v.id, Object.assign({cliente_id:cid}, dados));
     else { v = Object.assign({id:uid(), matricula:E.mat, cliente_id:cid, notas:'', criado_em:now}, dados); await db.viaturas.add(v); }
     const sel = E.servicos.filter(s => E.srv.has(s.id)), aid = uid();
-    await db.atendimentos.add({id:aid, viatura_id:v.id, cliente_id:cid, estado:'em_curso', km:null, observacoes:(E.obs || '').trim(), entrada_em:now, previsao_em:E.prev ? now + E.prev*3600000 : null, saida_em:null, valor_orcado:total(), valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:!E.fotos.length});
+    await db.atendimentos.add({id:aid, viatura_id:v.id, cliente_id:cid, estado:'em_curso', km:null, observacoes:(E.obs || '').trim(), entrada_em:ent, previsao_em:E.prev ? Math.max(ent, now) + E.prev*3600000 : null, saida_em:null, valor_orcado:total(), valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:!E.fotos.length});
     await db.atendimento_servicos.bulkAdd(sel.map(s => ({id:uid(), atendimento_id:aid, servico_id:s.id, descricao:s.nome, preco:precoG(s, E.grupo), quantidade:1})));
     const ext = E.extra || [];
     if (ext.length) await db.atendimento_servicos.bulkAdd(ext.map(x => ({id:uid(), atendimento_id:aid, servico_id:null, descricao:x.descricao, preco:x.preco, quantidade:1})));
@@ -697,7 +726,7 @@ async function registar(){
       if (f.av.length) await db.avarias.bulkAdd(f.av.map(a => ({id:uid(), foto_id:f.id, tipo:a.tipo, descricao:a.descricao, pos_x:a.x, pos_y:a.y})));
     }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
-    flow.classList.remove('on'); await refresh();
+    flow.classList.remove('on'); rascLimpa(); await refresh();
     const matU = E.mat;
     setTimeout(() => mostrarDesfazer('Entrada guardada', async () => {
       const at0 = await db.atendimentos.get(aid); if (!at0 || at0.estado === 'entregue') return msg('Já não dá para desfazer.');
@@ -763,6 +792,95 @@ sheet.addEventListener('click', async e => {
   try { const a = await getCfg('vales', []); a.push(v); await setCfg('vales', a); } catch(err) { return msg('Não foi possível guardar.'); }
   scrim.classList.remove('on'); if (A) await renderA(true);
   mostrarDesfazer('Vale guardado', async () => { const a = await getCfg('vales', []); await setCfg('vales', a.filter(x => x.id !== v.id)); if (A) await renderA(true); msg('Vale desfeito.'); });
+});
+// ---------- Data/hora da viatura e calendário da Escala ----------
+const dtl = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const dtlMs = t => { if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(t || '')) return null; const x = new Date(t).getTime(); return isFinite(x) ? x : null; };
+let DT = null;
+function abrirDataAlt(id){
+  const a = A && A.det && A.det.x.at.find(y => y.id === id); if (!a) return;
+  DT = {id:id, pago:a.estado === 'entregue' && !!a.saida_em};
+  const mx = dtl(Date.now());
+  sheet.innerHTML = '<h2>Alterar data</h2><div class="lbl" style="margin-top:0">Entrada</div><input class="t" type="datetime-local" id="dte" value="' + dtl(a.entrada_em) + '" max="' + mx + '" aria-label="Data e hora da entrada">' +
+    (DT.pago ? '<div class="lbl">Saída (conta na Caixa e no Cálculo)</div><input class="t" type="datetime-local" id="dts" value="' + dtl(a.saida_em) + '" max="' + mx + '" aria-label="Data e hora da saída"><p class="lbl" style="margin:0 0 6px">Se esse dia já tinha Fecho guardado, refaça-o.</p>' : '') +
+    '<button class="go blue sm" style="width:100%;margin-top:10px" data-dt="save">GUARDAR</button><button class="lnk" style="width:100%;height:44px" data-dt="x">Cancelar</button>';
+  scrim.classList.add('on');
+}
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('[data-dt]'); if (!b || !DT) return;
+  if (b.dataset.dt === 'x'){ scrim.classList.remove('on'); DT = null; return; }
+  const a = A && A.det && A.det.x.at.find(y => y.id === DT.id); if (!a){ scrim.classList.remove('on'); DT = null; return; }
+  const ne = dtlMs(document.getElementById('dte').value), ns = DT.pago ? dtlMs(document.getElementById('dts').value) : null, lim = Date.now() + 300000;
+  if (ne === null) return msg('Indique a data da entrada.');
+  if (ne > lim) return msg('A entrada não pode ser no futuro.');
+  if (DT.pago){ if (ns === null) return msg('Indique a data da saída.'); if (ns > lim) return msg('A saída não pode ser no futuro.'); if (ns < ne) return msg('A saída não pode ser antes da entrada.'); }
+  const ant = {entrada_em:a.entrada_em, saida_em:a.saida_em, previsao_em:a.previsao_em, entrada_orig:a.entrada_orig}, vid = A.det.x.v.id;
+  const ch = {entrada_em:ne, entrada_orig:a.entrada_orig || a.entrada_em};
+  if (DT.pago) ch.saida_em = ns;
+  if (a.previsao_em) ch.previsao_em = a.previsao_em + (ne - a.entrada_em);
+  try { await db.atendimentos.update(a.id, ch); } catch(err) { return msg('Não foi possível guardar a data.'); }
+  scrim.classList.remove('on'); const aid = a.id; DT = null;
+  try { await carregarHist(); await abrirDet(vid); refresh(); } catch(err) {}
+  mostrarDesfazer('Data alterada', async () => { await db.atendimentos.update(aid, ant); await carregarHist(); if (A && A.view === 'det') await abrirDet(vid); refresh(); msg('Data reposta.'); });
+});
+const EST_COR = {ab:'#2fbf6a', fe:'#5aa0ff', fo:'#f0b24a', fw:'#c77be6'};
+const MESES_E = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const segDe = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return diaKey(x); };
+async function estadoDia(k){
+  const d = keyData(k);
+  if (segDe(d) === segDe(new Date())){ const o = await getCfg('escala_semana', {}); return o[(d.getDay() + 6) % 7] || ''; }
+  const o = await getCfg('escala_dias', {}); return o[k] || '';
+}
+async function setEstadoDia(k, est){
+  const d = keyData(k);
+  if (segDe(d) === segDe(new Date())){ const o = Object.assign({}, await getCfg('escala_semana', {})), i = (d.getDay() + 6) % 7; if (est) o[i] = est; else delete o[i]; await setCfg('escala_semana', o); }
+  else { const o = Object.assign({}, await getCfg('escala_dias', {})); if (est) o[k] = est; else delete o[k]; await setCfg('escala_dias', o); }
+}
+function htmlCalendario(esd, esem, ag){
+  const m = A.cmes || (A.cmes = new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const ini = (m.getDay() + 6) % 7, nd = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), hj = diaKey(new Date()), semH = segDe(new Date());
+  let c = '';
+  for (let i = 0; i < ini; i++) c += '<span class="cd0"></span>';
+  for (let d = 1; d <= nd; d++){
+    const dt = new Date(m.getFullYear(), m.getMonth(), d), k = diaKey(dt), est = segDe(dt) === semH ? esem[(dt.getDay() + 6) % 7] : esd[k], n = (ag[k] || []).length;
+    c += '<button class="cd' + (k === hj ? ' hj' : '') + '" data-ad="cdia" data-v="' + k + '" aria-label="' + d + ' de ' + MESES_E[m.getMonth()] + (est ? ': ' + (EST_E.find(q => q[0] === est) || [0, ''])[1] : '') + (n ? ', ' + n + (n === 1 ? ' marcação' : ' marcações') : '') + '"><span>' + d + '</span><i class="pts">' + (est ? '<b style="background:' + EST_COR[est] + '"></b>' : '') + (n ? '<u></u>' : '') + '</i></button>';
+  }
+  return '<div class="cal"><div class="cnav"><button class="chip" data-ad="cmes" data-v="-1" aria-label="Mês anterior">‹</button><b>' + MESES_E[m.getMonth()] + ' ' + m.getFullYear() + '</b><button class="chip" data-ad="cmes" data-v="1" aria-label="Mês seguinte">›</button></div>' +
+    '<div class="cgr">' + ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(x => '<em>' + x + '</em>').join('') + c + '</div></div>';
+}
+let DIAK = null;
+async function abrirDia(k){
+  DIAK = k;
+  const d = keyData(k), est = await estadoDia(k), ag = (await getCfg('agenda_dias', {}))[k] || [];
+  const lista = ag.slice().sort((x, y) => (x.hora || '99').localeCompare(y.hora || '99'));
+  sheet.innerHTML = '<h2>' + d.toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long'}) + '</h2><div class="lbl" style="margin-top:0">Estado do dia</div><div class="cdst">' +
+    EST_E.map(q => '<button class="chip' + (est === q[0] ? ' on' : '') + '" data-cd="est" data-v="' + q[0] + '" aria-pressed="' + (est === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+    '<div class="lbl">Marcações</div>' + (lista.length ? lista.map(x => '<div class="plr"><span><b>' + (x.mat ? esc(fmtMat(x.mat)) : 'Sem matrícula') + '</b><small>' + esc([x.hora, x.srv].filter(Boolean).join(' · ')) + '</small></span><button class="lnk" data-cd="del" data-v="' + x.id + '" aria-label="Remover marcação">Remover</button></div>').join('') : '<p class="lbl" style="margin:0">Sem marcações.</p>') +
+    '<div class="xr" style="margin-top:10px"><input class="t" id="cdm" maxlength="8" placeholder="Matrícula" autocapitalize="characters" autocomplete="off" aria-label="Matrícula da marcação"><input class="t" id="cdh" type="time" aria-label="Hora da marcação" style="max-width:120px"></div>' +
+    '<input class="t" id="cds" maxlength="40" placeholder="Serviço (opcional)" aria-label="Serviço da marcação"><button class="go blue sm" style="width:100%" data-cd="add">+ ADICIONAR MARCAÇÃO</button>' +
+    '<p class="lbl" style="margin:8px 0 0">Só lembrete. Não entra na Caixa, nos 35% nem nos Vales.</p><button class="lnk" style="width:100%;height:44px" data-cd="x">Fechar</button>';
+  scrim.classList.add('on');
+}
+sheet.addEventListener('input', e => { if (e.target.id === 'cdm'){ const m = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); e.target.value = fmtMat(m); } });
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cd]'); if (!b || !DIAK) return;
+  const f = b.dataset.cd, k = DIAK;
+  try {
+    if (f === 'x'){ scrim.classList.remove('on'); DIAK = null; return; }
+    if (f === 'est'){ const at = await estadoDia(k); await setEstadoDia(k, at === b.dataset.v ? '' : b.dataset.v); }
+    else if (f === 'add'){
+      const mat = document.getElementById('cdm').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), hora = document.getElementById('cdh').value || '', srv = document.getElementById('cds').value.trim();
+      if (!mat && !srv) return msg('Indique a matrícula ou o serviço.');
+      const o = Object.assign({}, await getCfg('agenda_dias', {})), l = (o[k] || []).concat([{id:uid(), mat:mat, srv:srv, hora:hora, criado_em:Date.now()}]);
+      o[k] = l; await setCfg('agenda_dias', o);
+    }
+    else if (f === 'del'){
+      const o = Object.assign({}, await getCfg('agenda_dias', {})), it = (o[k] || []).find(x => x.id === b.dataset.v); if (!it) return;
+      o[k] = o[k].filter(x => x.id !== it.id); if (!o[k].length) delete o[k]; await setCfg('agenda_dias', o);
+      mostrarDesfazer('Marcação removida', async () => { const q = Object.assign({}, await getCfg('agenda_dias', {})); q[k] = (q[k] || []).concat([it]); await setCfg('agenda_dias', q); if (A && A.view === 'escala') await renderA(true); msg('Marcação reposta.'); });
+    }
+  } catch(err) { return msg('Não foi possível guardar.'); }
+  await abrirDia(k); if (A && A.view === 'escala') renderA(true);
 });
 // ---------- Polimento (preços, fase e retorno do investimento) ----------
 const POL_DEF = {
@@ -850,6 +968,60 @@ flow.addEventListener('change', async e => {
     await polSave({precos:pr}); msg('Guardado.');
   }
 });
+// ---------- Rascunho da entrada (não perder a viatura ao abrir a câmara) ----------
+let ENT = false;
+const RK = 'lv_rasc';
+let rdb = null; try { rdb = new Dexie('lavagem_rascunho'); rdb.version(1).stores({r:'k'}); } catch(e) { rdb = null; }
+let rTm = null, rFt = null;
+function rascFlush(){
+  clearTimeout(rTm); rTm = null;
+  if (!ENT || !E || !E.servicos || !flow.classList.contains('on')) return;
+  const vazio = !E.mat && !E.marca && !E.modelo && !E.srv.size && !(E.xr && E.xr.size) && !(E.extra || []).length && !E.nome && !E.tel && !E.nota && !E.obs && !E.dt && !E.fotos.length;
+  if (vazio){ try { localStorage.removeItem(RK); } catch(e) {} return; }
+  const d = {t:Date.now(), step:E.step, mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, grupo:E.grupo, nota:E.nota || '', obs:E.obs || '', nome:E.nome, tel:E.tel, prev:E.prev, dt:E.dt || null, srv:Array.from(E.srv), xr:Array.from(E.xr || []), extra:E.extra || [], fromOrc:E.fromOrc || null, known:E.known ? E.known.id : null, slot:slotPend || null, nf:E.fotos.length};
+  try { localStorage.setItem(RK, JSON.stringify(d)); } catch(e) {}
+}
+function rascAgenda(){ clearTimeout(rTm); rTm = setTimeout(rascFlush, 350); }
+function rascFotos(){
+  clearTimeout(rFt);
+  rFt = setTimeout(async () => {
+    if (!rdb || !E) return;
+    try {
+      if (!E.fotos.length) await rdb.r.delete('fotos');
+      else await rdb.r.put({k:'fotos', t:Date.now(), fotos:E.fotos.map(f => ({id:f.id, posicao:f.posicao, blob:f.blob, av:f.av}))});
+    } catch(e) {}
+  }, 250);
+}
+function rascLimpa(){
+  clearTimeout(rTm); clearTimeout(rFt); rTm = rFt = null;
+  try { localStorage.removeItem(RK); } catch(e) {}
+  try { if (rdb) rdb.r.delete('fotos'); } catch(e) {}
+}
+async function rascRestaura(){
+  let d = null; try { d = JSON.parse(localStorage.getItem(RK)); } catch(e) {}
+  if (!d || !isFinite(d.t)) return false;
+  if (Date.now() - d.t > 86400000){ rascLimpa(); return false; }
+  await startEntrada();
+  E.mat = d.mat || ''; E.marca = d.marca || ''; E.modelo = d.modelo || ''; E.cor = d.cor || ''; E.grupo = Number(d.grupo) || 0;
+  E.nota = d.nota || ''; E.obs = d.obs || ''; E.nome = d.nome || ''; E.tel = d.tel || ''; E.prev = Number(d.prev) || 0; E.dt = d.dt && isFinite(d.dt) ? d.dt : null;
+  E.srv = new Set((d.srv || []).filter(id => E.servicos.some(x => x.id === id)));
+  E.xr = new Set((d.xr || []).filter(id => (E.xrl || []).some(x => x.id === id)));
+  E.extra = Array.isArray(d.extra) ? d.extra : []; E.fromOrc = d.fromOrc || null;
+  try { if (d.known) E.known = (await db.viaturas.get(d.known)) || null; } catch(e) {}
+  try {
+    const r = rdb ? await rdb.r.get('fotos') : null;
+    if (r && Array.isArray(r.fotos)) E.fotos = r.fotos.filter(f => f && f.blob).map(f => ({id:f.id, posicao:f.posicao, blob:f.blob, url:URL.createObjectURL(f.blob), av:f.av || []}));
+  } catch(e) {}
+  E.step = d.slot ? 4 : Math.min(4, Math.max(1, Number(d.step) || 1));
+  render();
+  msg(d.slot ? 'Rascunho de ' + fmtMat(E.mat) + ' restaurado. A foto não chegou: tire-a outra vez.' : 'Rascunho de ' + (E.mat ? fmtMat(E.mat) : 'entrada') + ' restaurado.');
+  return true;
+}
+flow.addEventListener('input', () => { if (ENT) rascAgenda(); });
+flow.addEventListener('click', () => { if (ENT) setTimeout(rascAgenda, 0); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) rascFlush(); });
+window.addEventListener('pagehide', rascFlush);
+
 // ---------- Metas, tabela de preços, atualização ----------
 async function htmlMetas(){
   const m = await getCfg('metas', {}), md = Number(m.dia) || 0, ms = Number(m.sem) || 0;
@@ -1084,25 +1256,42 @@ let V = null, D = null, G = [], slotPend = null;
 const cam = document.createElement('input');
 cam.type = 'file'; cam.accept = 'image/*'; cam.setAttribute('capture','environment'); cam.hidden = true; document.body.appendChild(cam);
 
-async function comprimir(file){
+const FOTO_MAX = 14, FOTO_BYTES = 14 * 1024 * 1024;
+async function comprimir(file, lado, q){
+  lado = lado || 1280; q = q || 0.75;
   let bmp;
   try { bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); }
-  catch(e) { bmp = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); }); }
-  const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, k = Math.min(1, 1280 / Math.max(w0, h0));
-  const c = document.createElement('canvas'); c.width = Math.round(w0*k); c.height = Math.round(h0*k);
+  catch(e) { bmp = await new Promise((ok, ko) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = ko; i.src = u; }); }
+  const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, k = Math.min(1, lado / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0*k)); c.height = Math.max(1, Math.round(h0*k));
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.7));
+  try { if (bmp.close) bmp.close(); } catch(e) {}
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+  c.width = c.height = 1;
+  if (!b) throw new Error('sem imagem');
+  return b;
 }
-function pedirFoto(pos){ slotPend = pos; cam.value = ''; cam.click(); }
+const fotosBytes = () => E.fotos.reduce((a, x) => a + (x.blob ? x.blob.size : 0), 0);
+function pedirFoto(pos){
+  if (pos === 'extra' && E.fotos.length >= FOTO_MAX) return msg('Limite de ' + FOTO_MAX + ' fotos por viatura.');
+  slotPend = pos; rascFlush();
+  if (window.lvGraca) window.lvGraca(600000);
+  cam.value = ''; cam.click();
+}
 cam.addEventListener('change', async () => {
   const file = cam.files[0]; if (!file || !slotPend) return;
   const pos = slotPend; slotPend = null;
+  toast.textContent = 'A processar a foto…'; toast.style.display = 'block';
   try {
-    const blob = await comprimir(file);
-    if (pos !== 'extra'){ const i = E.fotos.findIndex(x => x.posicao === pos); if (i >= 0){ URL.revokeObjectURL(E.fotos[i].url); E.fotos.splice(i, 1); } }
+    let blob = await Promise.race([comprimir(file), new Promise((_, ko) => setTimeout(() => ko(new Error('tempo')), 25000))]);
+    if (blob.size > 900000) blob = await comprimir(file, 1024, 0.6);
+    const ant = pos !== 'extra' ? E.fotos.find(x => x.posicao === pos) : null;
+    if (fotosBytes() - (ant && ant.blob ? ant.blob.size : 0) + blob.size > FOTO_BYTES){ toast.style.display = 'none'; return msg('Fotos a mais para esta viatura. Remova alguma.'); }
+    if (ant){ URL.revokeObjectURL(ant.url); E.fotos.splice(E.fotos.indexOf(ant), 1); }
     E.fotos.push({id:uid(), posicao:pos, blob:blob, url:URL.createObjectURL(blob), av:[]});
+    toast.style.display = 'none'; rascFlush(); rascFotos();
     render();
-  } catch(err) { msg('Não foi possível ler a foto.'); }
+  } catch(err) { toast.style.display = 'none'; msg('Não foi possível ler a foto. Tente outra vez.'); }
 });
 
 function verFoto(ph, ro){ V = {ph:ph, ro:ro, tipo:'Risco', desc:'', pend:null, nome: ph.nome || fmtMat(E.mat)}; viewer.classList.add('on'); rv(); }
@@ -1145,8 +1334,9 @@ viewer.addEventListener('click', e => {
   else if (a === 'addav'){ ph.av.push({tipo:V.tipo, descricao:V.desc.trim(), x:V.pend.x, y:V.pend.y}); V.pend = null; V.desc = ''; rv(); }
   else if (a === 'delav'){ ph.av.splice(Number(b.dataset.i), 1); rv(); }
   else if (a === 'refazer'){ viewer.classList.remove('on'); pedirFoto(ph.posicao); }
-  else if (a === 'remover'){ E.fotos = E.fotos.filter(x => x !== ph); viewer.classList.remove('on'); render(); }
+  else if (a === 'remover'){ E.fotos = E.fotos.filter(x => x !== ph); viewer.classList.remove('on'); render(); rascFotos(); }
   else if (a === 'fechar'){ viewer.classList.remove('on'); if (!V.ro) render(); }
+  if (!V.ro) rascFotos();
 });
 
 // ---------- Comprovante, fotos guardadas e espaço ----------
@@ -1240,6 +1430,7 @@ function renderS(){
       (r.c && r.c.telemovel ? '' : '<details><summary class="lbl">Telemóvel do cliente (opcional)</summary><input class="t" id="stel" type="tel" placeholder="Para enviar o ticket e o aviso" value="'+esc(S.tel)+'" aria-label="Telemóvel do cliente"></details>');
     btn = '<button class="go red" id="sbtn" data-s="fim" disabled>RECEBER E ENTREGAR</button>';
   }
+  ENT = false;
   flow.innerHTML = '<div class="fh"><button class="back" data-s="back" aria-label="Voltar">←</button><div class="prog">'+[1,2].map(i => '<i class="'+(i<=S.step?'on':'')+'" style="'+(i<=S.step?'background:var(--r1)':'')+'"></i>').join('')+'</div></div><div class="fb">'+b+'</div>'+btn;
   if (S.step === 2) updS();
 }
@@ -1377,6 +1568,7 @@ function htmlCat(){
 }
 function renderO(keep){
   const sc = flow.querySelector('.fb'), top = keep && sc ? sc.scrollTop : 0;
+  ENT = false;
   flow.innerHTML = O.mode === 'edit' ? htmlEdit() : O.mode === 'lista' ? htmlLista() : htmlCat();
   const n = flow.querySelector('.fb'); if (n) n.scrollTop = top;
   if (O.mode === 'edit') updO();
@@ -1558,6 +1750,7 @@ async function renderA(keep){
     else h = htmlTools();
   } catch(err) { h = hdrA('Administração', 'menu') + '<div class="fb"><p class="lbl">Não foi possível carregar os dados.</p></div>'; }
   if (tk !== A.tk) return;
+  ENT = false;
   flow.innerHTML = h + tabsHtml(TAB_DE[A.view] || 'mais');
   const n = flow.querySelector('.fb'); if (n) n.scrollTop = top;
   if (A.view === 'hist') listaHist();
@@ -1633,7 +1826,7 @@ function htmlDet(){
         '<div class="line"><span>' + (pago ? 'Pago com ' + nomePag(a.forma_pagamento) : 'Valor previsto') + '</span><b>' + eur(pago ? (a.valor_recebido || 0) : (a.valor_orcado || 0)) + '</b></div>' +
         (a.observacoes ? '<div class="obs">Obs.: ' + esc(a.observacoes) + '</div>' : '') +
         o.av.map(q => '<div class="obs">⚠ ' + esc(q.tipo) + ' (' + esc(nomePos(q.pos)) + ')' + (q.descricao ? ': ' + esc(q.descricao) : '') + '</div>').join('') +
-        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '</div>' +
+        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '<button class="chip" style="margin-top:8px" data-ad="dtalt" data-v="' + a.id + '">🗓 Alterar data</button></div>' +
         (cnc ? '<button class="chip" style="margin-top:8px" data-ad="reativ" data-v="' + a.id + '">↩ Reativar serviço</button>'
              : A.conf === 'cx' + a.id
                ? '<div class="lbl">Motivo do cancelamento</div><div class="chips">' + MOTIVOS_C.map(m => '<button class="chip' + (A.mot === m ? ' on' : '') + '" data-ad="motivo" data-v="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div><input class="t" id="admot" placeholder="Escreva o motivo" value="' + esc(A.mot || '') + '" aria-label="Motivo do cancelamento" maxlength="120"><div class="orow"><button class="chip" data-ad="cancelno">Voltar</button><button class="chip on" data-ad="cancel" data-v="' + a.id + '">Confirmar cancelamento</button></div>'
@@ -1746,13 +1939,16 @@ const DIAS_E = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Do
 const EST_E = [['ab', 'Abertura'], ['fe', 'Fecho'], ['fo', 'Folga'], ['fw', 'Fui trabalhar']];
 async function htmlEscala(){
   const esc7 = await getCfg('escala_semana', {}), hj = (new Date().getDay() + 6) % 7;
+  if (A.ecal === undefined){ try { A.ecal = localStorage.getItem('lv_ecal') === '1'; } catch(err) { A.ecal = false; } }
+  const esd = A.ecal ? await getCfg('escala_dias', {}) : {}, ag = A.ecal ? await getCfg('agenda_dias', {}) : {};
   const tem = Object.keys(esc7 || {}).length > 0, conf = A.conf === 'escr';
   const nome = id => { const e = EST_E.find(x => x[0] === id); return e ? e[1] : '—'; };
   const limpa = '<button class="chip eslimpa' + (conf ? ' on' : '') + '" data-ad="ereset"' + (tem || conf ? '' : ' disabled') + '>' + (conf ? 'Confirmar?' : 'Limpar semana') + '</button>';
   const cont = '<div class="escn" aria-label="Contagem da semana">' + EST_E.map(e => { const n = Object.keys(esc7 || {}).filter(k => esc7[k] === e[0]).length; return '<span' + (n ? ' class="s-' + e[0] + '"' : '') + '>' + e[1] + ' ' + n + '</span>'; }).join('') + '</div>';
   return hdrA('Escala', '', limpa) + '<div class="fb">' + cont +
     DIAS_E.map((n, i) => '<button class="esr' + (i === hj ? ' hj' : '') + '" data-ad="edia" data-v="' + i + '" aria-label="' + n + ': ' + nome(esc7[i]) + '. Toque para mudar"><span>' + n + (i === hj ? '<span class="hjt">Hoje</span>' : '') + '</span><span class="sel' + (esc7[i] ? ' s-' + esc7[i] : '') + '">' + nome(esc7[i]) + '</span></button>').join('') +
-    '<p class="lbl" style="margin-top:8px">Toque no dia para mudar o estado. Só informativo.</p></div>';
+    '<p class="lbl" style="margin-top:8px">Toque no dia para mudar o estado. Só informativo.</p>' +
+    '<button class="chip ecal" data-ad="ecal" aria-expanded="' + !!A.ecal + '">📅 Calendário do mês ' + (A.ecal ? '▴' : '▾') + '</button>' + (A.ecal ? htmlCalendario(esd, esc7 || {}, ag) : '') + '</div>';
 }
 function htmlNovidades(){
   return hdrA('Novidades e Versões', 'menu') + '<div class="fb"><div class="sum"><div class="line"><span>Versão instalada</span><b>' + esc(APP_VERSAO) + '</b></div>' + (window.APP_LOCAL && 'serviceWorker' in navigator ? '<button class="wide" data-ad="procurar" style="margin-top:8px">Procurar atualização</button><p class="lbl" id="updst" role="status" style="margin:8px 0 0"></p>' : '<p class="lbl" style="margin:8px 0 0">A atualização manual fica ativa na app instalada.</p>') + '</div>' + NOVIDADES.map((n, i) => '<div class="nov"><div class="nvh"><b>' + esc(n.v) + '</b><span>' + esc(n.d) + '</span>' + (i === 0 ? '<span class="nbadge">Atual</span>' : '') + '</div><ul>' + n.itens.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>').join('') +
@@ -1827,6 +2023,10 @@ flow.addEventListener('click', e => {
   else if (f === 'metas'){ A.view = 'metas'; A.conf = null; renderA(); }
   else if (f === 'bloquear') document.dispatchEvent(new Event('lv-bloquear'));
   else if (f === 'vnovo') novoVale();
+  else if (f === 'dtalt') abrirDataAlt(v);
+  else if (f === 'cdia') abrirDia(v);
+  else if (f === 'cmes'){ const m = A.cmes || new Date(); A.cmes = new Date(m.getFullYear(), m.getMonth() + Number(v), 1); renderA(true); }
+  else if (f === 'ecal'){ A.ecal = !A.ecal; try { localStorage.setItem('lv_ecal', A.ecal ? '1' : '0'); } catch(err) {} renderA(true); }
   else if (f === 'polir'){ A.view = 'polir'; A.conf = null; A.ped = null; renderA(); }
   else if (f && f.indexOf('pl') === 0 && A.view === 'polir') polAcao(f, v);
   else if (f === 'vdel'){
@@ -1888,7 +2088,7 @@ flow.addEventListener('click', e => {
   else if (f === 'limpar'){
     if (A.conf !== 'limpar'){ A.conf = 'limpar'; return renderA(true); }
     Promise.all(['atendimentos','viaturas','atendimento_servicos','fotos','avarias','clientes','orcamentos','despesas','fechos','produtos','movimentos_stock','lembretes'].map(t => db[t].clear()))
-      .then(() => setCfg('vales', [])).then(() => setCfg('polimento', {})).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+      .then(() => setCfg('vales', [])).then(() => setCfg('polimento', {})).then(() => setCfg('escala_dias', {})).then(() => setCfg('agenda_dias', {})).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
   }
 });
 flow.addEventListener('input', e => {
@@ -2191,7 +2391,7 @@ function ocrWorker(){
 }
 const ocrIn = document.createElement('input');
 ocrIn.type = 'file'; ocrIn.accept = 'image/*'; ocrIn.id = 'ocrin'; ocrIn.setAttribute('capture', 'environment'); ocrIn.hidden = true; document.body.appendChild(ocrIn);
-function lerMatricula(){ ocrIn.value = ''; ocrIn.click(); }
+function lerMatricula(){ rascFlush(); if (window.lvGraca) window.lvGraca(600000); ocrIn.value = ''; ocrIn.click(); }
 ocrIn.addEventListener('change', async () => {
   const file = ocrIn.files[0]; if (!file || !E || E.step !== 1) return;
   const say = t => { const el = document.getElementById('ocrst'); if (el) el.textContent = t; };
@@ -2322,6 +2522,7 @@ async function puxarVeiculoOrc(m){
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
   try { await seedServicos(); } catch(e) {}
   await refresh();
+  try { await rascRestaura(); } catch(e) {}
   if (window.APP_LOCAL && 'serviceWorker' in navigator) {
     // Atualizações: o novo Service Worker fica em espera; a app só muda de versão quando tocar em "Atualizar" (sem recarregar sozinha; os dados do Dexie nunca são tocados).
     let pedido = false, aviso = null;
