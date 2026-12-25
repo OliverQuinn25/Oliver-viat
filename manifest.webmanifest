@@ -1,6 +1,7 @@
 {
  "name": "Controlo de Lavagem",
  "short_name": "Lavagem",
+ "description": "Controlo de entradas, saídas e caixa de lavagem. Funciona offline.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",
@@ -9,21 +10,13 @@
  "theme_color": "#0b0d10",
  "lang": "pt-PT",
  "icons": [
-  {
-   "src": "icons/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png"
-  },
-  {
-   "src": "icons/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png"
-  },
-  {
-   "src": "icons/icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+  {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Nova viatura", "short_name": "Nova viatura", "description": "Registar uma entrada", "url": "./index.html?atalho=entrada", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]},
+  {"name": "Cálculo / Fecho", "short_name": "Cálculo", "description": "Abrir o Cálculo / Fecho", "url": "./index.html?atalho=calculo", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
  ]
 }

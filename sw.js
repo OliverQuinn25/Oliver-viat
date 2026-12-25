@@ -1,12 +1,12 @@
 // Versão: mude este valor a cada entrega (o navegador só instala um novo SW se este ficheiro mudar).
-const VERSAO = 'lavagem-v30';
+const VERSAO = 'lavagem-v35';
 const PREFIXO = 'lavagem-';
 const CASA = [
   './', 'index.html', 'manifest.webmanifest',
   'vendor/dexie.min.js', 'vendor/jszip.min.js', 'vendor/tesseract.min.js', 'vendor/fonts.css',
   'vendor/fonts/barlow-latin-400-normal.woff2', 'vendor/fonts/barlow-latin-500-normal.woff2',
   'vendor/fonts/barlow-condensed-latin-600-normal.woff2', 'vendor/fonts/barlow-condensed-latin-800-normal.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-maskable-192.png', 'icons/apple-touch-icon.png'
 ];
 const OCR = [
   'vendor/tesseract/worker.min.js', 'vendor/tesseract/tesseract-core-lstm.wasm.js',
