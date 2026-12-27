@@ -1,5 +1,5 @@
 // Versão: mude este valor a cada entrega (o navegador só instala um novo SW se este ficheiro mudar).
-const VERSAO = 'lavagem-v35';
+const VERSAO = 'lavagem-v37';
 const PREFIXO = 'lavagem-';
 const CASA = [
   './', 'index.html', 'manifest.webmanifest',

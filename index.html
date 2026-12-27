@@ -293,6 +293,23 @@ button.status{max-width:none;white-space:nowrap;font-size:calc(12 * var(--u));pa
 .mvol{display:block;width:100%;height:40px;accent-color:#5aa0ff;margin:0 0 6px}
 @media (max-width:340px){header h1{letter-spacing:.03em}button.status{font-size:calc(11 * var(--u))}.xbtn,.eyeb,.eyeb[aria-pressed="true"]{width:34px}}
 
+/* ---- v3.14 ---- */
+.badge2.ec{background:#4a3270;color:#e6d8ff}
+html[data-tema=ext] .badge2.ec{background:#e4d9f8;color:#3b2468}
+.cfl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.cfl input.t{width:120px;margin:0;text-align:right}
+.cfx{display:block;text-align:right;font-size:calc(14 * var(--u));color:var(--mut)}
+.stp{display:flex;gap:8px;margin:8px 0}.stp .chip{flex:1}
+/* ---- v3.13: novidades ---- */
+.sl{display:inline-block;padding:1px 8px;border-radius:10px;margin-right:8px;font-size:calc(12 * var(--u));background:var(--ln);color:var(--tx);vertical-align:middle}
+.sl.n{background:#1f4d2f;color:#c9f2d6}.sl.c{background:#6b5420;color:#ffe9b3}.sl.a{background:#243a5c;color:#cfe0ff}
+html[data-tema=ext] .sl.n{background:#cfeedb;color:#12502a}html[data-tema=ext] .sl.c{background:#f3dfa8;color:#5a3d00}html[data-tema=ext] .sl.a{background:#d6e4fb;color:#173e78}
+.nov ul{margin:4px 0 0;padding-left:0;list-style:none}.nov li{padding:3px 0}
+.nvtx{margin-top:4px;overflow-wrap:anywhere}.row.nvok{opacity:.6}.row.nvok .nvtx{text-decoration:line-through}
+/* ---- v3.12: digital ---- */
+#lock .lbio{min-height:48px;padding:0 20px;border-radius:24px;border:1px solid var(--ln);background:var(--el);color:var(--tx);font:500 calc(17 * var(--u)) Barlow,sans-serif;cursor:pointer}
+#lock .lbio[hidden]{display:none}
+#lock .lbio:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
 /* ---- v3.11 ---- */
 header .status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 #limpob svg{display:block}
@@ -357,7 +374,7 @@ html[data-tema=ext] .nbadge{color:#fff;background:#1a4fa8;border-color:#1a4fa8}
   <nav class="tabs" id="tabsHome" aria-label="Navegação principal"></nav>
 </div>
 
-<div id="lock" class="on" role="dialog" aria-modal="true" aria-label="Ecrã de bloqueio"><h2>Controlo de Lavagem</h2><div class="dots" id="ldots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lm" id="lmsg" role="status">Introduza o código</div><div class="pad" id="lpad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="ok" aria-label="Confirmar">✓</button><button data-k="0">0</button><button data-k="x" aria-label="Apagar">⌫</button></div></div>
+<div id="lock" class="on" role="dialog" aria-modal="true" aria-label="Ecrã de bloqueio"><h2>Controlo de Lavagem</h2><div class="dots" id="ldots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lm" id="lmsg" role="status">Introduza o código</div><div class="pad" id="lpad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="ok" aria-label="Confirmar">✓</button><button data-k="0">0</button><button data-k="x" aria-label="Apagar">⌫</button></div><button class="lbio" id="lbio" hidden>👆 Usar impressão digital</button><button class="lbio" id="lcan" hidden>← Cancelar e voltar</button></div>
 <div class="viewer" id="viewer"></div>
 <div class="flow" id="flow"></div>
 <div class="toast" id="toast"></div>
@@ -370,62 +387,37 @@ html[data-tema=ext] .nbadge{color:#fff;background:#1a4fa8;border-color:#1a4fa8}
 // v = número da versão · d = data · itens = frases curtas para quem usa a app.
 // =====================================================================
 const NOVIDADES = [
-  {v:'v3.11.1', d:'25/12/2026', itens:['Correção: marcar "Em parque / a aguardar levantamento" já não muda o estado para "Pronta"; é uma marca separada, com a hora, que também aparece no Início, Saída e Histórico','Uma viatura em curso marcada em parque continua "Em curso" até tocar em "Pronto a levantar"']},
-  {v:'v3.11', d:'25/12/2026', itens:['Polimento: orçamento rápido com texto pronto a copiar ou enviar (serviços, tempo estimado e valor)','Viaturas "Em parque / a aguardar levantamento" com a hora','Cálculo: total por Dinheiro, MB Way e Multibanco; lembrete para fechar o dia','Aviso de nota ou avaria anterior ao registar a matrícula','Escala: notas do dia','Mais → Backup e dados: exportar o mês em CSV (Excel / Sheets)','Botão ◐ no Início: ecrã limpo só com o essencial']},
-  {v:'v3.10', d:'25/12/2026', itens:['Leitor de matrícula melhorado: recorta a zona central, ignora a faixa azul, realça o contraste e confirma as letras e números pela posição','Se a leitura for duvidosa, pede um toque em Confirmar antes de seguir']},
-  {v:'v3.9', d:'25/12/2026', itens:['Novo tema Exterior / Sol forte em Mais > App e Sistema, com contraste alto para ler ao sol','Ícone novo e atalhos no ícone da app: Nova viatura e Cálculo / Fecho','Filete de estado nos cartões, números alinhados e Histórico com a matrícula em destaque']},
-  {v:'v3.8', d:'25/12/2026', itens:['Segurança: atraso crescente a cada código errado durante o bloqueio e sessão da câmara limitada a 10 min','Restauro de backup mais seguro: valida os dados antes de substituir e um backup só de dados já não apaga as fotos','Matrículas protegidas, duplo toque em Registar evitado e atualização entre separadores mais estável']},
-  {v:'v3.7', d:'23/12/2026', itens:['Pode alterar a data e a hora da viatura: ao registar a entrada e, no Histórico, em cada visita (Alterar data)','Escala com mini calendário do mês: toque num dia para marcar o estado e anotar viaturas (só lembrete)','Pontos e traços discretos mostram os dias com escala ou marcações']},
-  {v:'v3.6', d:'22/12/2026', itens:['Rascunho automático da entrada: matrícula, serviços e fotos ficam guardados e voltam se a app recarregar ao abrir a câmara','A app já não volta ao código só por abrir a câmara ou trocar de app por pouco tempo','Fotos mais leves (máx. 1280 px) com aviso "A processar a foto…" e limite por viatura']},
-  {v:'v3.5', d:'22/12/2026', itens:['Novo módulo Polimento em Mais > Preços e Serviços, com preços editáveis','Fase de Lançamento ou Profissional, com contagem de dias e primeiros 5 clientes','Retorno do investimento: some os serviços e veja a percentagem paga']},
-  {v:'v3.4', d:'17/12/2026', itens:['A música tenta começar logo ao abrir a app','Se o telemóvel travar o som, arranca no primeiro toque (por exemplo, no teclado do código)','Corrigido: no Android a música podia ficar em pausa mesmo depois de tocar no ecrã']},
-  {v:'v3.3', d:'17/12/2026', itens:['Música de fundo suave em loop, com volume baixo (25%)','Botão ♪ ao lado do olho: um toque pausa ou retoma a música','Toque longo no ♪: escolher uma música do telemóvel e ajustar o volume','Se o telemóvel bloquear o som automático, a música começa ao primeiro toque no ecrã']},
-  {v:'v3.2', d:'17/12/2026', itens:['Barra superior e barra inferior mais finas e discretas','Mais espaço no ecrã para Entrada, Orçamento e Saída','As 5 abas, o contador e o olho mantêm-se']},
-  {v:'v3.1', d:'17/12/2026', itens:['Revisão final de navegação, segurança e dados, sem funções novas','Remover um serviço do catálogo passa a pedir confirmação','Restaurar um backup antigo já não apaga as definições guardadas']},
-  {v:'v3.0', d:'17/12/2026', itens:['Nova barra com 5 abas: Início, Histórico, Cálculo, Escala e Mais','Vales: registo simples, descontados depois dos 35%, com líquido final no resumo','Metas diária e semanal com barra de progresso discreta','Stock com Falta comprar / OK e procura manual de atualização em Novidades e Versões']},
-  {v:'v2.3', d:'17/12/2026', itens:['Administração organizada em blocos: Dia a dia, Consultas, Oficina e App','Alertas de stock, lembretes e backup visíveis logo no menu','Todas as funções mantêm-se, só mudaram de sítio']},
-  {v:'v2.2', d:'17/12/2026', itens:['Letras e números ajustam-se ao tamanho do ecrã','Leitura confortável em telemóveis pequenos, grandes e tablets']},
-  {v:'v2.1', d:'17/12/2026', itens:['Botões e atalhos maiores e mais espaçados, para tocar sem erros','Ecrãs mais limpos: menos texto e menos linhas pesadas','Extras rápidos passam a quebrar linha, sem deslizar para o lado']},
-  {v:'v2.0', d:'17/12/2026', itens:['Repetir última: um toque preenche o serviço e o valor da última viatura','Aviso discreto quando o valor parece fora do normal, sem bloquear o registo','Histórico com uma divisória entre Hoje e os dias anteriores','Desfazer durante alguns segundos depois de guardar uma entrada']},
-  {v:'v1.9', d:'17/12/2026', itens:['Extras rápidos ao registar a viatura: toca num atalho (ex.: +5 € jantes/cavas) e o valor soma ao serviço; podes editar os extras em Editar','Pronto a levantar: na lista da oficina, as viaturas ficam separadas entre Em execução e Pronto a levantar','Olho de privacidade no topo: toca para ocultar ou mostrar os valores em euros na Administração, sem alterar nada guardado']},
-  {v:'v1.8', d:'17/12/2026', itens:[
-    'Escala semanal: linha no topo com quantos dias tem de Abertura, Fecho, Folga e Fui trabalhar',
-    'Nota rápida opcional ao registar a viatura, que aparece discretamente no Histórico',
-    'A nota também se pode editar nas Notas da viatura, no Histórico']},
-  {v:'v1.7', d:'17/12/2026', itens:[
-    'Resumo rápido na aba Cálculo: viaturas concluídas e canceladas, valor faturado e valor dos 35%',
-    'Botão Copiar resumo, pronto a colar no WhatsApp ou nas notas',
-    'Mostra também a Escala do dia ou da semana, só para consulta']},
-  {v:'v1.6', d:'17/12/2026', itens:[
-    'Nova secção Novidades, com o histórico das atualizações',
-    'Aparece um selo "Novo" quando há novidades por ver']},
-  {v:'v1.5', d:'17/12/2026', itens:[
-    'Escala semanal numa lista compacta: um toque no dia muda o estado',
-    'Aviso "Nova versão disponível" com botão Atualizar (a app não recarrega sozinha)']},
-  {v:'v1.4', d:'17/12/2026', itens:[
-    'Escala semanal de Segunda a Domingo: Abertura, Fecho, Folga e Fui trabalhar',
-    'Botão para limpar a escala quando começa uma semana nova']},
-  {v:'v1.3', d:'15/12/2026', itens:[
-    'Ecrã de bloqueio com código ao abrir a app',
-    'Depois de 3 erros seguidos, novas tentativas ficam bloqueadas durante 30 minutos',
-    'Cancelamento de viaturas no Histórico, com o motivo e possibilidade de reativar',
-    'Serviços cancelados deixam de contar na Caixa e no Cálculo']},
-  {v:'v1.2', d:'15/12/2026', itens:[
-    'Nova aba Cálculo: percentagem sobre o total recebido do dia ou do mês (só consulta)',
-    'Botão X no topo para sair da app',
-    'A app passa a ocupar o ecrã inteiro',
-    'Horários previstos de entrega: +1h30, +2 h e +4 h']},
-  {v:'v1.1', d:'15/12/2026', itens:[
-    'Tabela de preços por grupo de viatura: Grupo 1, Grupo 2 e 7 Lugares',
-    'O grupo da viatura é preenchido sozinho quando a matrícula já existe',
-    'Leitura da matrícula pela câmara',
-    'Backup e restauro completo, com fotos',
-    'App instalável e a funcionar sem internet']},
-  {v:'v1.0', d:'15/12/2026', itens:[
-    'Entrada de viaturas com fotos e marcas de avaria',
-    'Orçamento com total automático e partilha',
-    'Saída com valor recebido, forma de pagamento e talão',
-    'Administração: Histórico, Caixa, Despesas, Stock, Lembretes e Relatórios']}
+  {v:'v3.15', d:'26/12/2026', itens:[['N','Botão "Administração" no menu Mais, com o mesmo código (e digital, se ativa)'],['A','Cálculo, preços, backup, dados e atualizações só dentro da Administração'],['N','"Sair / Bloquear administração" volta logo à vista de funcionário']]},
+  {v:'v3.14', d:'26/12/2026', itens:[['N','Etiqueta "Cliente no centro" nas viaturas, sem mudar a ordem'],['N','Registo de troca de pano / contaminação por visita'],['N','Fecho em 2 passos (conferência e cálculo) e aviso de Vales acima do teto']]},
+  {v:'v3.13', d:'25/12/2026', itens:[['N','Anotações e erros guardados no telemóvel, com filtro e "Copiar prompt"'],['A','Novidades mais curtas, com histórico recolhível']]},
+  {v:'v3.12', d:'25/12/2026', itens:[['N','Desbloqueio opcional por impressão digital'],['A','Após 3 falhas a digital desliga-se até entrar com o código']]},
+  {v:'v3.11.1', d:'25/12/2026', itens:[['C','"Em parque" passou a ser uma marca à parte, com a hora']]},
+  {v:'v3.11', d:'25/12/2026', itens:[['N','Polimento: orçamento rápido para copiar ou enviar'],['N','Em parque, total por pagamento, lembrete de fecho e aviso de avaria anterior'],['N','Notas do dia, CSV do mês e ecrã limpo (◐)']]},
+  {v:'v3.10', d:'25/12/2026', itens:[['N','Leitor de matrícula mais preciso (recorte, contraste, formatos PT)'],['A','Leitura duvidosa pede um toque em Confirmar']]},
+  {v:'v3.9', d:'25/12/2026', itens:[['N','Tema Exterior / Sol forte'],['N','Ícone novo e atalhos no ícone da app'],['A','Filete de estado nos cartões e Histórico mais claro']]},
+  {v:'v3.8', d:'25/12/2026', itens:[['C','Espera crescente no bloqueio e câmara limitada a 10 min'],['C','Restauro valida antes de substituir e já não apaga fotos'],['C','Matrículas protegidas e duplo toque em Registar evitado']]},
+  {v:'v3.7', d:'23/12/2026', itens:[['N','Alterar data e hora da viatura'],['N','Mini calendário do mês na Escala']]},
+  {v:'v3.6', d:'22/12/2026', itens:[['N','Rascunho automático da entrada, com fotos'],['C','A app já não volta ao código ao abrir a câmara'],['A','Fotos mais leves (máx. 1280 px)']]},
+  {v:'v3.5', d:'22/12/2026', itens:[['N','Módulo Polimento com preços editáveis'],['N','Fase, contagem de dias e primeiros 5 clientes'],['N','Retorno do investimento']]},
+  {v:'v3.4', d:'17/12/2026', itens:[['A','Música começa ao abrir ou no primeiro toque'],['C','Corrigida a música em pausa no Android']]},
+  {v:'v3.3', d:'17/12/2026', itens:[['N','Música de fundo suave com botão ♪ (toque longo escolhe a música)']]},
+  {v:'v3.2', d:'17/12/2026', itens:[['A','Barras superior e inferior mais finas']]},
+  {v:'v3.1', d:'17/12/2026', itens:[['A','Revisão final, sem funções novas'],['A','Remover um serviço do catálogo pede confirmação'],['C','Restaurar um backup antigo já não apaga as definições']]},
+  {v:'v3.0', d:'17/12/2026', itens:[['N','5 abas: Início, Histórico, Cálculo, Escala e Mais'],['N','Vales (depois dos 35%), metas e stock'],['N','Procura manual de atualização']]},
+  {v:'v2.3', d:'17/12/2026', itens:[['A','Administração em blocos, com alertas no menu']]},
+  {v:'v2.2', d:'17/12/2026', itens:[['A','Letras e números ajustam-se ao tamanho do ecrã']]},
+  {v:'v2.1', d:'17/12/2026', itens:[['A','Botões maiores e ecrãs mais limpos'],['A','Extras rápidos quebram linha']]},
+  {v:'v2.0', d:'17/12/2026', itens:[['N','Repetir última'],['N','Aviso de valor fora do normal'],['N','Desfazer depois de guardar a entrada']]},
+  {v:'v1.9', d:'17/12/2026', itens:[['N','Extras rápidos'],['N','Pronto a levantar'],['N','Olho de privacidade']]},
+  {v:'v1.8', d:'17/12/2026', itens:[['N','Contador da Escala'],['N','Nota rápida da viatura']]},
+  {v:'v1.7', d:'17/12/2026', itens:[['N','Resumo rápido e Copiar resumo no Cálculo'],['N','Escala do dia ou da semana no resumo']]},
+  {v:'v1.6', d:'17/12/2026', itens:[['N','Novidades, com selo "Novo"']]},
+  {v:'v1.5', d:'17/12/2026', itens:[['N','Escala compacta'],['N','Aviso "Nova versão" com botão Atualizar']]},
+  {v:'v1.4', d:'17/12/2026', itens:[['N','Escala semanal com botão para limpar']]},
+  {v:'v1.3', d:'15/12/2026', itens:[['N','Ecrã de bloqueio (3 erros = 30 min)'],['N','Cancelar viaturas com motivo, fora da Caixa e do Cálculo']]},
+  {v:'v1.2', d:'15/12/2026', itens:[['N','Aba Cálculo com percentagem'],['A','Botão X e ecrã inteiro'],['N','Entrega prevista +1h30, +2 h e +4 h']]},
+  {v:'v1.1', d:'15/12/2026', itens:[['N','Preços por grupo e leitura da matrícula pela câmara'],['N','Backup e restauro com fotos'],['N','App instalável, sem internet']]},
+  {v:'v1.0', d:'15/12/2026', itens:[['N','Entrada com fotos e marcas de avaria'],['N','Orçamento e Saída com talão'],['N','Administração: Histórico, Caixa, Despesas, Stock, Lembretes e Relatórios']]}
 ];
 const APP_VERSAO = NOVIDADES[0].v;
 const CH_VISTO = 'lv_novidades_visto';
@@ -447,32 +439,108 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
   function relogio(){
     clearInterval(tmr); tmr = null;
     if (resta() <= 0) return;
-    aviso(); tmr = setInterval(() => { if (resta() <= 0){ clearInterval(tmr); tmr = null; limpa(); lm.textContent = 'Introduza o código'; } else if (lk.classList.contains('on') && !ocupado && !v.length) aviso(); }, 1000);
+    aviso(); tmr = setInterval(() => { if (resta() <= 0){ clearInterval(tmr); tmr = null; limpa(); lm.textContent = 'Introduza o código'; bioUI(); } else if (lk.classList.contains('on') && !ocupado && !v.length) aviso(); }, 1000);
   }
   const marca = () => { try { localStorage.setItem(KS, JSON.stringify({a:Date.now(), g:graca})); } catch(e) {} };
   const sessOk = () => { try { const o = JSON.parse(localStorage.getItem(KS)); if (!o || !isFinite(o.a)) return false; const n = Date.now(); return resta() <= 0 && n >= o.a - 5000 && (n - o.a < 120000 || n < Math.min(+o.g || 0, o.a + 600000)); } catch(e) { return false; } };
   window.lvGraca = ms => { graca = Date.now() + Math.min(Math.max(+ms || 0, 0), 600000); marca(); };
   let ult = 0; const toque = () => { const n = Date.now(); if (!lk.classList.contains('on') && n - ult > 10000){ ult = n; marca(); } };
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, toque, {passive:true, capture:true}));
-  const trava = () => { try { localStorage.removeItem(KS); } catch(e) {} graca = 0; v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; relogio(); };
-  const abre = () => { clearInterval(tmr); tmr = null; lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); marca(); if (window.lvAtalho){ const f = window.lvAtalho; window.lvAtalho = null; setTimeout(f, 250); } };
+  let adm = null; window.lvAdm = 0; const lcan = document.getElementById('lcan');
+  const trava = () => { adm = null; lcan.hidden = true; window.lvAdm = 0; try { localStorage.removeItem(KS); } catch(e) {} graca = 0; v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; relogio(); bioUI(); };
+  const abre = () => { const pa = adm; adm = null; lcan.hidden = true; if (pa){ window.lvAdm = Date.now(); setTimeout(pa.ok, 0); } clearInterval(tmr); tmr = null; lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); bioUI(); marca(); if (window.lvAtalho){ const f = window.lvAtalho; window.lvAtalho = null; setTimeout(f, 250); } };
+  // Administração: reutiliza este mesmo ecrã (mesmo código com SHA-256, mesmo bloqueio e mesma digital opcional)
+  window.lvPedirAdmin = (ok, cancel) => {
+    if (lk.classList.contains('on')) return;
+    trava(); adm = {ok:ok, cancel:cancel}; lcan.hidden = false;
+    if (resta() <= 0) lm.textContent = 'Administração · introduza o código';
+  };
+  lcan.addEventListener('click', () => {
+    const c = adm && adm.cancel; adm = null; lcan.hidden = true; clearInterval(tmr); tmr = null;
+    lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); v = ''; pinta(); bioUI(); marca();
+    if (c) setTimeout(c, 0);
+  });
   const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
-  const volta = (txt, ms) => setTimeout(() => { wrap.classList.remove('er'); v = ''; pinta(); ocupado = false; if (resta() > 0) relogio(); else lm.textContent = txt; }, ms);
+  // ----- Impressão digital (WebAuthn): só uma comodidade; o código continua a ser a chave principal -----
+  const BK = 'lv_bio', BF = 'lv_bio_f', lbio = document.getElementById('lbio');
+  const b64 = b => { let t = ''; new Uint8Array(b).forEach(c => { t += String.fromCharCode(c); }); return btoa(t); };
+  const b64u = b => b64(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64 = t => { t = String(t).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return Uint8Array.from(atob(t), c => c.charCodeAt(0)); };
+  const bioCfg = () => { try { const o = JSON.parse(localStorage.getItem(BK)); if (o && typeof o.id === 'string' && typeof o.pk === 'string' && o.rp === location.hostname) return o; } catch(e) {} return null; };
+  const bioFalhas = () => { try { return Math.min(3, Math.max(0, parseInt(localStorage.getItem(BF), 10) || 0)); } catch(e) { return 3; } };
+  const bioFalha = () => { try { localStorage.setItem(BF, String(Math.min(3, bioFalhas() + 1))); } catch(e) {} };
+  const bioZera = () => { try { localStorage.removeItem(BF); } catch(e) {} };
+  const bioPode = () => !!bioCfg() && bioFalhas() < 3 && resta() <= 0;
+  const bioUI = () => { if (lbio) lbio.hidden = !(lk.classList.contains('on') && bioPode()); };
+  function der2raw(sig){
+    const a = new Uint8Array(sig); if (a[0] !== 0x30) return null;
+    let i = (a[1] & 0x80) ? 2 + (a[1] & 0x7f) : 2; if (a[i] !== 2) return null;
+    const r = a.slice(i + 2, i + 2 + a[i + 1]); i += 2 + a[i + 1]; if (a[i] !== 2) return null;
+    const q = a.slice(i + 2, i + 2 + a[i + 1]);
+    const fix = x => { while (x.length > 32 && x[0] === 0) x = x.slice(1); if (x.length > 32) return null; const o = new Uint8Array(32); o.set(x, 32 - x.length); return o; };
+    const R = fix(r), S = fix(q); if (!R || !S) return null;
+    const out = new Uint8Array(64); out.set(R, 0); out.set(S, 32); return out;
+  }
+  async function bioVerifica(c, cred, ch){
+    const r = cred.response, cd = new Uint8Array(r.clientDataJSON), ad = new Uint8Array(r.authenticatorData);
+    const j = JSON.parse(new TextDecoder().decode(cd));
+    if (j.type !== 'webauthn.get' || j.challenge !== b64u(ch) || j.origin !== location.origin) return false;
+    const rph = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c.rp)));
+    for (let i = 0; i < 32; i++) if (ad[i] !== rph[i]) return false;
+    if (!(ad[32] & 1) || !(ad[32] & 4)) return false;
+    const raw = der2raw(r.signature); if (!raw) return false;
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', cd)), m = new Uint8Array(ad.length + 32); m.set(ad, 0); m.set(h, ad.length);
+    const key = await crypto.subtle.importKey('spki', unb64(c.pk), {name:'ECDSA', namedCurve:'P-256'}, false, ['verify']);
+    return await crypto.subtle.verify({name:'ECDSA', hash:'SHA-256'}, key, raw, m);
+  }
+  let bioOc = false;
+  async function bioTenta(){
+    if (bioOc || ocupado || !lk.classList.contains('on') || !bioPode()) return;
+    bioOc = true; lm.textContent = 'A verificar a impressão digital…';
+    let ok = false;
+    try {
+      const c = bioCfg(), ch = crypto.getRandomValues(new Uint8Array(32));
+      const cred = await navigator.credentials.get({publicKey:{challenge:ch, rpId:c.rp, allowCredentials:[{type:'public-key', id:unb64(c.id)}], userVerification:'required', timeout:60000}});
+      ok = !!cred && cred.id === c.id && await bioVerifica(c, cred, ch);
+    } catch(e) { ok = false; }
+    bioOc = false;
+    if (ok && resta() <= 0 && lk.classList.contains('on')){ bioZera(); abre(); return; }
+    bioFalha(); const n = bioFalhas();
+    lm.textContent = n >= 3 ? 'Digital bloqueada. Use o código.' : 'Digital não reconhecida. Restam ' + (3 - n) + (3 - n === 1 ? ' tentativa.' : ' tentativas.');
+    bioUI();
+  }
+  if (lbio) lbio.addEventListener('click', bioTenta);
+  window.lvBio = {
+    suporte: () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext && window.crypto && crypto.subtle),
+    ativo: () => !!bioCfg(),
+    falhas: bioFalhas,
+    repor: () => { bioZera(); bioUI(); },
+    desativar: () => { try { localStorage.removeItem(BK); } catch(e) {} bioZera(); bioUI(); },
+    async ativar(){
+      const ch = crypto.getRandomValues(new Uint8Array(32)), uid = crypto.getRandomValues(new Uint8Array(16)), rp = location.hostname;
+      const cred = await navigator.credentials.create({publicKey:{rp:{name:'Controlo de Lavagem', id:rp}, user:{id:uid, name:'lavagem', displayName:'Controlo de Lavagem'}, challenge:ch, pubKeyCredParams:[{type:'public-key', alg:-7}], authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged'}, attestation:'none', timeout:60000}});
+      const j = JSON.parse(new TextDecoder().decode(new Uint8Array(cred.response.clientDataJSON)));
+      if (j.type !== 'webauthn.create' || j.challenge !== b64u(ch) || j.origin !== location.origin) throw new Error('invalido');
+      const pk = cred.response.getPublicKey && cred.response.getPublicKey(); if (!pk) throw new Error('sem chave');
+      localStorage.setItem(BK, JSON.stringify({id:cred.id, pk:b64(pk), rp:rp, t:Date.now()})); bioZera();
+    }
+  };
+  const volta = (txt, ms) => setTimeout(() => { wrap.classList.remove('er'); v = ''; pinta(); ocupado = false; if (resta() > 0) relogio(); else lm.textContent = txt; bioUI(); }, ms);
   async function confere(){
     ocupado = true;
     let d = '';
     try { d = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(_s + v))); }
     catch(e) { lm.textContent = 'Não foi possível validar neste ecrã.'; ocupado = false; v = ''; pinta(); return; }
-    if (d === _h){ limpa(); ocupado = false; abre(); return; }
+    if (d === _h){ limpa(); bioZera(); ocupado = false; abre(); return; }
     if (resta() > 0){
       const o = ler(), x = (o.x | 0) + 1, ms = x <= 2 ? 450 : Math.min(60000, 1000 * Math.pow(2, x - 2));
       gravar({f:o.f, u:o.u, x:x}); wrap.classList.add('er');
       if (ms > 450) lm.textContent = 'Código errado. Aguarde ' + Math.ceil(ms / 1000) + ' s.'; else aviso();
       volta('', ms); return;
     }
-    if (d === _g){ limpa(); ocupado = false; abre(); return; }
+    if (d === _g){ limpa(); bioZera(); ocupado = false; abre(); return; }
     const o = ler(); o.f++; wrap.classList.add('er');
-    if (o.f >= 3){ gravar({f:0, u:Date.now() + 1800000}); volta('', 450); }
+    if (o.f >= 3){ gravar({f:0, u:Date.now() + 1800000}); bioUI(); volta('', 450); }
     else { gravar({f:o.f, u:0}); volta('Código errado. Restam ' + (3 - o.f) + (3 - o.f === 1 ? ' tentativa.' : ' tentativas.'), 450); }
   }
   function tecla(k){
@@ -1127,6 +1195,13 @@ flow.addEventListener('change', async e => {
       if (tx) o[k] = tx; else delete o[k];
       Object.keys(o).forEach(d => { if (d < lim) delete o[d]; });
       await setCfg('notas_dia', o); msg('Nota guardada.');
+    } else if (t.id === 'vteto'){
+      const n = valEur(t.value); await setCfg('vales_teto', n && n > 0 ? n : 0); msg(n ? 'Teto guardado.' : 'Aviso de Vales desligado.'); renderA(true);
+    } else if (/^cf_[dmc]$/.test(t.id)){
+      const k = t.id.slice(3), n = valEur(t.value), dk = diaKey(A.cr), all = Object.assign({}, await getCfg('conf_fecho', {})), cur = Object.assign({}, all[dk] || {});
+      cur[k] = n === null || n === undefined ? null : n; cur.ok = false; all[dk] = cur; await setCfg('conf_fecho', all);
+      const x = document.getElementById('cfx_' + k), exp = Number(t.dataset.exp) || 0;
+      if (x){ const d = n === null || n === undefined ? null : Math.round((n - exp) * 100) / 100; x.textContent = d === null ? '' : Math.abs(d) < 0.005 ? '✓ Certo' : (d > 0 ? '+' : '−') + eur(Math.abs(d)); }
     } else if (t.id === 'hfecho'){
       await setCfg('hora_fecho', /^\d{2}:\d{2}$/.test(t.value) ? t.value : ''); msg(t.value ? 'Lembrete guardado.' : 'Lembrete desligado.'); renderA(true);
     }
@@ -1403,8 +1478,9 @@ async function showCurso(){
   const at = (await db.atendimentos.where('estado').anyOf('em_curso','em_espera','pronta').toArray()).sort((a,b) => b.entrada_em - a.entrada_em);
   const rows = await Promise.all(at.map(async a => ({a, v: await db.viaturas.get(a.viatura_id), s: await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray(), nf: await db.fotos.where('atendimento_id').equals(a.id).count()})));
   const hm = t => new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-  const linha = r => { const pr = r.a.estado === 'pronta'; return '<div class="row' + (pr ? ' rdyrow' : ' emcrow') + (r.a.parque_em ? ' pkrow' : '') + '"><div><span class="m">'+fmtMat(r.v.matricula)+'</span><small>'+esc(r.v.marca)+' '+esc(r.v.modelo)+(r.v.cor?' · '+esc(r.v.cor):'')+'</small><small>'+esc(r.s.map(x => x.descricao).join(', '))+' · '+hm(r.a.entrada_em)+(pr && r.a.pronta_em ? ' · pronto às '+hm(r.a.pronta_em) : '')+'</small>'+(r.a.parque_em ? '<small class="pkt">🅿 Em parque / a aguardar levantamento desde '+hm(r.a.parque_em)+'</small>' : '')+(r.nf?'<button style="margin-top:6px" data-g2="'+r.a.id+'">📷 '+r.nf+(r.nf>1?' fotos':' foto')+'</button>':'')+'</div>' +
-    (pr ? '<div class="acs"><div class="rdyc"><span class="ok">Pronto a levantar</span><button class="lnk" data-pu="'+r.a.id+'">Desfazer</button></div><button class="chip" data-pk="'+r.a.id+'">'+(r.a.parque_em ? 'Tirar do parque' : '🅿 Em parque')+'</button></div>' : '<div class="acs"><button data-p="'+r.a.id+'">Pronto a levantar</button><button class="chip" data-pk="'+r.a.id+'">'+(r.a.parque_em ? 'Tirar do parque' : '🅿 Em parque')+'</button></div>') + '</div>'; };
+  const extraBtns = r => '<button class="chip" data-ec="'+r.a.id+'">'+(r.a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro')+'</button><button class="chip" data-rkopen="'+r.a.id+'">🧽 Pano / lama</button>';
+  const linha = r => { const pr = r.a.estado === 'pronta'; return '<div class="row' + (pr ? ' rdyrow' : ' emcrow') + (r.a.parque_em ? ' pkrow' : '') + '"><div><span class="m">'+fmtMat(r.v.matricula)+'</span><small>'+esc(r.v.marca)+' '+esc(r.v.modelo)+(r.v.cor?' · '+esc(r.v.cor):'')+'</small><small>'+esc(r.s.map(x => x.descricao).join(', '))+' · '+hm(r.a.entrada_em)+(pr && r.a.pronta_em ? ' · pronto às '+hm(r.a.pronta_em) : '')+'</small>'+(r.a.parque_em ? '<small class="pkt">🅿 Em parque / a aguardar levantamento desde '+hm(r.a.parque_em)+'</small>' : '')+(r.a.espera_em ? '<small class="pkt">⏳ Cliente em espera no centro desde '+hm(r.a.espera_em)+'</small>' : '')+(r.nf?'<button style="margin-top:6px" data-g2="'+r.a.id+'">📷 '+r.nf+(r.nf>1?' fotos':' foto')+'</button>':'')+'</div>' +
+    (pr ? '<div class="acs"><div class="rdyc"><span class="ok">Pronto a levantar</span><button class="lnk" data-pu="'+r.a.id+'">Desfazer</button></div><button class="chip" data-pk="'+r.a.id+'">'+(r.a.parque_em ? 'Tirar do parque' : '🅿 Em parque')+'</button>'+extraBtns(r)+'</div>' : '<div class="acs"><button data-p="'+r.a.id+'">Pronto a levantar</button><button class="chip" data-pk="'+r.a.id+'">'+(r.a.parque_em ? 'Tirar do parque' : '🅿 Em parque')+'</button>'+extraBtns(r)+'</div>') + '</div>'; };
   const ex = rows.filter(r => r.a.estado !== 'pronta'), pt = rows.filter(r => r.a.estado === 'pronta').sort((x, y) => (y.a.pronta_em || y.a.entrada_em) - (x.a.pronta_em || x.a.entrada_em));
   sheet.innerHTML = '<h2>Na oficina</h2>' + (rows.length
     ? '<div class="lbl" style="margin-top:0">Em execução (' + ex.length + ')</div>' + (ex.length ? ex.map(linha).join('') : '<p class="lbl" style="margin:0 0 6px">Nenhuma em execução.</p>') +
@@ -1413,6 +1489,14 @@ async function showCurso(){
   scrim.classList.add('on');
 }
 document.getElementById('status').addEventListener('click', showCurso);
+sheet.addEventListener('click', async e => {
+  const ec = e.target.closest('[data-ec]');
+  if (ec){
+    try { const a = await db.atendimentos.get(ec.dataset.ec); if (a && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta')) await db.atendimentos.update(a.id, {espera_em: a.espera_em ? null : Date.now()}); } catch(err) { msg('Não foi possível atualizar.'); }
+    await refresh(); return showCurso();
+  }
+  const ro = e.target.closest('[data-rkopen]'); if (ro) return abrirRisco(ro.dataset.rkopen, 'curso');
+});
 sheet.addEventListener('click', async e => {
   const u = e.target.closest('[data-pu]');
   if (u){ await db.atendimentos.update(u.dataset.pu, {estado:'em_curso', pronta_em:null}); await refresh(); return showCurso(); }
@@ -1600,7 +1684,7 @@ function renderS(){
   if (S.step === 1){
     b = '<h2>Saída</h2>' + (S.rows.length ? '<p class="lbl" style="margin-top:0">Toque na viatura que vai sair.</p>' + S.rows.map(r => {
       const pr = r.a.estado === 'pronta';
-      return '<div class="scard"><button class="main'+(pr?' rdy':' emc')+'" data-s="pick" data-v="'+r.a.id+'"><b>'+fmtMat(r.v.matricula)+'</b><span class="badge2'+(pr?' rdy':'')+'">'+(pr?'Pronta':'Há '+desde(r.a.entrada_em))+'</span>'+(r.a.parque_em ? '<span class="badge2 pk">🅿 '+new Date(r.a.parque_em).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'</span>' : '')+'<br>'+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<br>'+esc(r.s.map(x => x.descricao).join(', ') || 'Sem serviços')+' · <b style="font-size:calc(20 * var(--u))">'+eur(totalRow(r))+'</b></button><button class="av" data-s="avisar" data-v="'+r.a.id+'" aria-label="Avisar cliente que a viatura está pronta">Avisar cliente</button></div>';
+      return '<div class="scard"><button class="main'+(pr?' rdy':' emc')+'" data-s="pick" data-v="'+r.a.id+'"><b>'+fmtMat(r.v.matricula)+'</b><span class="badge2'+(pr?' rdy':'')+'">'+(pr?'Pronta':'Há '+desde(r.a.entrada_em))+'</span>'+(r.a.parque_em ? '<span class="badge2 pk">🅿 '+new Date(r.a.parque_em).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'</span>' : '')+(r.a.espera_em ? '<span class="badge2 ec">⏳ No centro</span>' : '')+'<br>'+esc([r.v.marca, r.v.modelo].filter(Boolean).join(' '))+(r.v.cor?' · '+esc(r.v.cor):'')+'<br>'+esc(r.s.map(x => x.descricao).join(', ') || 'Sem serviços')+' · <b style="font-size:calc(20 * var(--u))">'+eur(totalRow(r))+'</b></button><button class="av" data-s="avisar" data-v="'+r.a.id+'" aria-label="Avisar cliente que a viatura está pronta">Avisar cliente</button></div>';
     }).join('') : '<p class="lbl">Não há viaturas na oficina. Toque em Entrada para registar a primeira.</p>');
   } else {
     const r = S.sel, tot = totalRow(r), val = numEur(S.val), ent = numEur(S.ent);
@@ -1889,7 +1973,16 @@ const fmtD = t => new Date(t).toLocaleDateString('pt-PT');
 const keyData = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
 const valEur = s => { if (String(s).trim() === '') return null; const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
-const hdrA = (t, back, extra) => '<div class="fh">' + (back ? '<button class="back" data-ad="' + back + '" aria-label="Voltar">←</button>' : '') + '<span class="vt" style="flex:1">' + t + '</span>' + (extra || '') + eyeBtn() + '</div>';
+const ADM_V = ['calc','caixa','desp','rel','metas','polir','pnovo','prod','tools','novidades'];
+const admOk = () => !!window.lvAdm && Date.now() - window.lvAdm < 600000;
+const admToca = () => { if (window.lvAdm) window.lvAdm = Date.now(); };
+function admPede(){
+  window.lvPedirAdmin && window.lvPedirAdmin(() => { if (A){ A.conf = null; renderA(); } }, () => { if (A){ A.view = 'menu'; A.conf = null; renderA(); } });
+}
+function htmlAdmGate(){
+  return hdrA('Administração', 'menu') + '<div class="fb"><div class="sec" style="text-align:center;padding:24px 16px"><div style="font-size:42px" aria-hidden="true">🔒</div><p class="lbl" style="margin:10px 0 16px">Área protegida pelo mesmo código da aplicação.<br>Cálculo, preços, backup, dados e atualizações.</p><button class="wide" data-ad="admpin">Introduzir código</button></div></div>';
+}
+const hdrA = (t, back, extra) => '<div class="fh">' + (back ? '<button class="back" data-ad="' + back + '" aria-label="Voltar">←</button>' : '') + '<span class="vt" style="flex:1">' + t + '</span>' + (extra || '') + (typeof A !== 'undefined' && A && ADM_V.indexOf(A.view) >= 0 && admOk() ? '<button class="chip" data-ad="admsair" aria-label="Sair da administração">🔓 Sair</button>' : '') + eyeBtn() + '</div>';
 
 let ALT = 0, FP = false;
 const TABS = [['inicio','Início','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'], ['hist','Histórico','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'], ['calc','Cálculo','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'], ['escala','Escala','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['mais','Mais','<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>']];
@@ -1913,13 +2006,15 @@ async function renderA(keep){
   const tk = ++A.tk, sc = flow.querySelector('.fb'), top = keep && sc ? sc.scrollTop : 0;
   let h = '';
   try {
-    if (A.view === 'menu') h = await htmlMenuA();
+    if (ADM_V.indexOf(A.view) >= 0 && !admOk()) h = htmlAdmGate();
+    else if (ADM_V.indexOf(A.view) >= 0 && (admToca(), false)) h = '';
+    else if (A.view === 'menu') h = await htmlMenuA();
     else if (A.view === 'hist') h = htmlHist();
     else if (A.view === 'det') h = htmlDet();
     else if (A.view === 'caixa') h = await htmlCaixa();
     else if (A.view === 'calc') h = await htmlCalc();
     else if (A.view === 'escala') h = await htmlEscala();
-    else if (A.view === 'novidades') h = htmlNovidades();
+    else if (A.view === 'novidades') h = await htmlNovidades();
     else if (A.view === 'metas') h = await htmlMetas();
     else if (A.view === 'polir') h = await htmlPolir();
     else if (A.view === 'desp') h = await htmlDesp();
@@ -1943,11 +2038,12 @@ async function renderA(keep){
 async function htmlMenuA(){
   const al = await alertasInfo();
   const tile = (f, t, sub, novo, alerta) => '<button class="admt' + (alerta ? ' al' : '') + '" data-ad="' + f + '"><b>' + t + (novo ? ' <span class="nbadge">Novo</span>' : '') + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>';
-  return hdrA('Mais', '') + '<div class="fb">' +
-    '<div class="grp">Preços e Serviços</div><div class="admg">' + tile('precos', 'Tabela de preços', 'Ver e editar') + tile('extras', 'Extras rápidos', 'Atalhos de extras') + tile('metas', 'Metas', 'Dia e semana') + tile('polir', 'Polimento', 'Preços, fase e ROI') + '</div>' +
-    '<div class="grp">Stock e Apoio</div><div class="admg">' + tile('stock', 'Stock', al.baixo ? al.baixo + ' a comprar' : 'Falta comprar / OK', false, al.baixo) + tile('lemb', 'Lembretes', al.due ? al.due + ' a contactar' : 'Retorno de clientes', false, al.due) + '</div>' +
-    '<div class="grp">Dados e Segurança</div><div class="admg">' + tile('tools', 'Backup e dados', al.bk ? 'Fazer backup' : 'Backup, espaço, reset', false, al.bk) + tile('bloquear', 'Bloquear', 'Pedir o código') + '</div>' +
-    '<div class="grp">App e Sistema</div><div class="admg">' + tile('novidades', 'Novidades e Versões', APP_VERSAO, novidadeNova()) + '</div>' +
+  const ao = admOk(); if (ao) admToca();
+  const ADMB = ao ? '<button class="wide" data-ad="admsair" style="margin-bottom:8px">🔓 Sair / Bloquear administração</button>' : '<button class="wide" data-ad="admpin" style="margin-bottom:8px">🔒 Administração</button>';
+  return hdrA('Mais', '') + '<div class="fb">' + ADMB + (ao ? '<div class="grp">Preços e Serviços</div><div class="admg">' + tile('precos', 'Tabela de preços', 'Ver e editar') + tile('extras', 'Extras rápidos', 'Atalhos de extras') + tile('metas', 'Metas', 'Dia e semana') + tile('polir', 'Polimento', 'Preços, fase e ROI') + '</div>' +
+    '<div class="grp">Dados e Segurança</div><div class="admg">' + tile('tools', 'Backup e dados', al.bk ? 'Fazer backup' : 'Backup, espaço, reset', false, al.bk) + tile('calc', 'Cálculo / Fecho', '35% e Vales') + '</div>' +
+    '<div class="grp">App e Sistema</div><div class="admg">' + tile('novidades', 'Novidades e Versões', APP_VERSAO, novidadeNova()) + '</div>' : '') +
+    '<div class="grp">Dia a dia</div><div class="admg">' + tile('stock', 'Stock', al.baixo ? al.baixo + ' a comprar' : 'Falta comprar / OK', false, al.baixo) + tile('lemb', 'Lembretes', al.due ? al.due + ' a contactar' : 'Retorno de clientes', false, al.due) + tile('bloquear', 'Bloquear', 'Pedir o código') + '</div>' +
     '<div class="tema" role="group" aria-label="Tema"><span>Tema</span><button class="chip' + (temaAtual() === 'esc' ? ' on' : '') + '" data-ad="tema" data-v="esc" aria-pressed="' + (temaAtual() === 'esc') + '">Escuro</button><button class="chip' + (temaAtual() === 'ext' ? ' on' : '') + '" data-ad="tema" data-v="ext" aria-pressed="' + (temaAtual() === 'ext') + '">Exterior / Sol forte</button></div></div>';
 }
 
@@ -1975,7 +2071,7 @@ function listaHist(){
     const n = x.at.length, eh = diaKey(new Date(x.ultima)) === hj;
     const dv = k === 0 && eh ? '<div class="hdv">Hoje</div>' : (!eh && !ant ? (ant = true, k > 0 ? '<div class="hdv">Dias anteriores</div>' : '') : '');
     const e0 = x.at.length ? x.at[0].estado : '', ce = e0 === 'cancelada' ? ' es-c' : e0 === 'pronta' ? ' es-p' : e0 === 'em_curso' ? ' es-e' : '';
-    return dv + '<div class="scard' + ce + '"><button class="main" data-ad="det" data-v="' + x.v.id + '"><span class="hl"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span>' + (e0 === 'cancelada' ? '<span class="badge2 cnc">Serviço cancelado</span>' : '') + (x.at.length && x.at[0].parque_em && (e0 === 'em_curso' || e0 === 'em_espera' || e0 === 'pronta') ? '<span class="badge2 pk">🅿 Em parque</span>' : '') + '<span class="hv">' + eur(x.total) + '</span></span>' +
+    return dv + '<div class="scard' + ce + '"><button class="main" data-ad="det" data-v="' + x.v.id + '"><span class="hl"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span>' + (e0 === 'cancelada' ? '<span class="badge2 cnc">Serviço cancelado</span>' : '') + (x.at.length && x.at[0].parque_em && (e0 === 'em_curso' || e0 === 'em_espera' || e0 === 'pronta') ? '<span class="badge2 pk">🅿 Em parque</span>' : '') + (x.at.length && x.at[0].espera_em && (e0 === 'em_curso' || e0 === 'em_espera' || e0 === 'pronta') ? '<span class="badge2 ec">⏳ No centro</span>' : '') + '<span class="hv">' + eur(x.total) + '</span></span>' +
       '<span class="hm">' + esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (x.v.cor ? ' · ' + esc(x.v.cor) : '') + '</span>' + (x.c && x.c.nome ? '<span class="hx">' + esc(x.c.nome) + '</span>' : '') + (x.v.notas ? '<small class="vnota hx">📝 ' + esc(x.v.notas.length > 70 ? x.v.notas.slice(0, 70) + '…' : x.v.notas) + '</small>' : '') +
       '<small class="hx" style="color:var(--mut)">Última: ' + fmtD(x.ultima) + '</small></button></div>';
   }).join('') + (r.length > 50 ? '<p class="lbl">A mostrar 50 de ' + r.length + '. Refine a pesquisa.</p>' : '')
@@ -2006,18 +2102,51 @@ function htmlDet(){
     '<div class="lbl">Visitas</div>' + (vis.length ? vis.map(o => {
       const a = o.a, pago = a.estado === 'entregue';
       const cnc = a.estado === 'cancelada';
-      return '<div class="vis' + (cnc ? ' cnc' : a.estado === 'pronta' ? ' pr' : a.estado === 'em_curso' ? ' em' : '') + '"><div class="line"><b>' + fmtDT(a.entrada_em) + '</b><span class="badge2' + (a.estado === 'pronta' ? ' rdy' : cnc ? ' cnc' : '') + '">' + (cnc ? 'Serviço cancelado' : (EST[a.estado] || a.estado)) + '</span>' + (a.parque_em && !cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<span class="badge2 pk">🅿 Em parque</span>' : '') + '</div>' + (cnc ? '<small style="display:block;color:var(--mut)">' + (a.cancelado_em ? 'Cancelado em ' + fmtDT(a.cancelado_em) + ' · ' : '') + 'não conta na caixa nem no Cálculo</small>' + (a.motivo_cancelamento ? '<div class="obs">Motivo: ' + esc(a.motivo_cancelamento) + '</div>' : '') : '') + '<div class="vmain">' +
+      return '<div class="vis' + (cnc ? ' cnc' : a.estado === 'pronta' ? ' pr' : a.estado === 'em_curso' ? ' em' : '') + '"><div class="line"><b>' + fmtDT(a.entrada_em) + '</b><span class="badge2' + (a.estado === 'pronta' ? ' rdy' : cnc ? ' cnc' : '') + '">' + (cnc ? 'Serviço cancelado' : (EST[a.estado] || a.estado)) + '</span>' + (a.parque_em && !cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<span class="badge2 pk">🅿 Em parque</span>' : '') + (a.espera_em && !cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<span class="badge2 ec">⏳ Cliente no centro</span>' : '') + '</div>' + (cnc ? '<small style="display:block;color:var(--mut)">' + (a.cancelado_em ? 'Cancelado em ' + fmtDT(a.cancelado_em) + ' · ' : '') + 'não conta na caixa nem no Cálculo</small>' + (a.motivo_cancelamento ? '<div class="obs">Motivo: ' + esc(a.motivo_cancelamento) + '</div>' : '') : '') + '<div class="vmain">' +
         '<div>' + esc(o.s.map(i => i.descricao).join(', ') || 'Sem serviços') + '</div>' +
         '<div class="line"><span>' + (pago ? 'Pago com ' + nomePag(a.forma_pagamento) : 'Valor previsto') + '</span><b>' + eur(pago ? (a.valor_recebido || 0) : (a.valor_orcado || 0)) + '</b></div>' +
         (a.observacoes ? '<div class="obs">Obs.: ' + esc(a.observacoes) + '</div>' : '') +
+        riscosHtml(a) +
         o.av.map(q => '<div class="obs">⚠ ' + esc(q.tipo) + ' (' + esc(nomePos(q.pos)) + ')' + (q.descricao ? ': ' + esc(q.descricao) : '') + '</div>').join('') +
-        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '<button class="chip" style="margin-top:8px" data-ad="dtalt" data-v="' + a.id + '">🗓 Alterar data</button></div>' +
+        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '<button class="chip" style="margin-top:8px" data-ad="dtalt" data-v="' + a.id + '">🗓 Alterar data</button>' + (!cnc ? '<button class="chip" style="margin-top:8px" data-ad="risco" data-v="' + a.id + '">🧽 Pano / contaminação</button>' : '') + (!cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<button class="chip" style="margin-top:8px" data-ad="ecent" data-v="' + a.id + '">' + (a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro') + '</button>' : '') + '</div>' +
         (cnc ? '<button class="chip" style="margin-top:8px" data-ad="reativ" data-v="' + a.id + '">↩ Reativar serviço</button>'
              : A.conf === 'cx' + a.id
                ? '<div class="lbl">Motivo do cancelamento</div><div class="chips">' + MOTIVOS_C.map(m => '<button class="chip' + (A.mot === m ? ' on' : '') + '" data-ad="motivo" data-v="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div><input class="t" id="admot" placeholder="Escreva o motivo" value="' + esc(A.mot || '') + '" aria-label="Motivo do cancelamento" maxlength="120"><div class="orow"><button class="chip" data-ad="cancelno">Voltar</button><button class="chip on" data-ad="cancel" data-v="' + a.id + '">Confirmar cancelamento</button></div>'
                : '<button class="chip" style="margin-top:8px" data-ad="cancel" data-v="' + a.id + '">Cancelar serviço</button>') + '</div>';
     }).join('') : '<p class="lbl">Sem visitas registadas.</p>') + '</div>';
 }
+// ----- Troca de pano / contaminação (registo curto, por visita; só para auditoria) -----
+const RSC_T = [['pano', 'Pano caiu ao chão'], ['troca', 'Troca de pano'], ['lama', 'Lama pesada']];
+let RSC = null;
+const nomeRk = k => (RSC_T.find(t => t[0] === k) || [0, 'Outro'])[1];
+function riscosHtml(a){
+  const l = Array.isArray(a.riscos) ? a.riscos.filter(x => x && typeof x === 'object').slice(0, 20) : [];
+  return l.map(x => '<div class="obs">🧽 ' + esc(nomeRk(x.tipo)) + ' · ' + esc(new Date(Number(x.t) || 0).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'})) + (x.nota ? ': ' + esc(String(x.nota).slice(0, 120)) : '') + '</div>').join('');
+}
+function abrirRisco(aid, de){ RSC = {aid:aid, de:de, tipo:'pano', nota:''}; pintaRisco(); }
+function pintaRisco(){
+  sheet.innerHTML = '<h2>Troca de pano / contaminação</h2><div class="chips">' + RSC_T.map(t => '<button class="chip' + (RSC.tipo === t[0] ? ' on' : '') + '" data-rkt="' + t[0] + '" aria-pressed="' + (RSC.tipo === t[0]) + '">' + t[1] + '</button>').join('') +
+    '</div><div class="lbl">Nota (opcional)</div><input class="t" id="rknota" maxlength="120" placeholder="Ex.: pano trocado, repetido o painel esq." value="' + esc(RSC.nota) + '" aria-label="Nota"><button class="go blue sm" style="width:100%;margin-top:10px" data-rks="save">GUARDAR REGISTO</button><button class="lnk" style="width:100%;height:44px" data-rks="cancel">Cancelar</button>';
+  scrim.classList.add('on');
+}
+sheet.addEventListener('click', async e => {
+  const t = e.target.closest('[data-rkt]'), b = e.target.closest('[data-rks]');
+  if (!RSC || (!t && !b)) return;
+  const n = document.getElementById('rknota'); if (n) RSC.nota = n.value;
+  if (t){ RSC.tipo = t.dataset.rkt; return pintaRisco(); }
+  const de = RSC.de, aid = RSC.aid;
+  if (b.dataset.rks === 'cancel'){ RSC = null; return de === 'curso' ? showCurso() : scrim.classList.remove('on'); }
+  try {
+    const a = await db.atendimentos.get(aid); if (!a) throw new Error('x');
+    const l = Array.isArray(a.riscos) ? a.riscos.slice(-19) : [];
+    l.push({t:Date.now(), tipo:RSC.tipo, nota:String(RSC.nota || '').trim().slice(0, 120)});
+    await db.atendimentos.update(aid, {riscos:l});
+  } catch(err) { return msg('Não foi possível guardar.'); }
+  RSC = null; msg('Registo guardado.');
+  if (de === 'curso') return showCurso();
+  scrim.classList.remove('on'); if (A && A.det){ const vid = A.det.x.v.id; await carregarHist(); await abrirDet(vid); }
+});
+async function alternaEspera(id){ try { const a = await db.atendimentos.get(id); if (a) await db.atendimentos.update(a.id, {espera_em: a.espera_em ? null : Date.now()}); const vid = A.det.x.v.id; await carregarHist(); await abrirDet(vid); refresh(); } catch(err) { msg('Não foi possível atualizar.'); } }
 async function guardarCli(){
   const x = A.det.x, nome = document.getElementById('adn').value.trim(), tel = document.getElementById('adt').value.trim();
   if (x.c){ await db.clientes.update(x.c.id, {nome:nome, telemovel:tel}); x.c.nome = nome; x.c.telemovel = tel; }
@@ -2092,14 +2221,11 @@ async function htmlCalc(){
   ats.forEach(a => { const k = Object.prototype.hasOwnProperty.call(pg, a.forma_pagamento) && a.forma_pagamento !== 'outro' ? a.forma_pagamento : 'outro'; pg[k] += a.valor_recebido || 0; });
   const fpend = await fechoPendente(), hfe = await getCfg('hora_fecho', '20:00');
   const rot = dia ? (diaKey(r) === diaKey(new Date()) ? 'Hoje · ' : '') + r.toLocaleDateString('pt-PT', {day:'numeric', month:'long', year:'numeric'}) : cap(r.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}));
-  return hdrA('Cálculo / Fecho', '') + '<div class="fb oq">' + subC('calc') + (fpend ? '<div class="alr" role="status">⏰ Falta fechar o dia de hoje.<button class="lnk" data-ad="caixa">Fechar agora</button></div>' : '') + '<div class="chips"><button class="chip' + (dia ? ' on' : '') + '" data-ad="cmodo" data-v="dia">Dia</button><button class="chip' + (!dia ? ' on' : '') + '" data-ad="cmodo" data-v="mes">Mês</button></div>' +
-    '<div class="nav"><button class="back" data-ad="cprev" aria-label="Período anterior">‹</button><span>' + esc(rot) + '</span><button class="back" data-ad="cnext" aria-label="Período seguinte"' + (iv[1] > Date.now() ? ' disabled' : '') + '>›</button></div>' +
-    '<div class="kpis"><div class="kpi"><small>Total recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Serviços</small><b>' + ats.length + '</b></div></div>' +
-    '<div class="lbl">Percentagem</div><div class="sum" id="adpctbox" data-base="' + rec + '"><div class="line" style="align-items:center"><span><input class="t" id="adpct" inputmode="decimal" value="' + campo(pct) + '" style="width:84px;margin:0;display:inline-block;text-align:right" aria-label="Percentagem"> %</span><b id="adpctv" style="font-size:calc(26 * var(--u))">' + eur(rec * pct / 100) + '</b></div></div>' +
+  const S1 = '<div class="lbl">Percentagem</div><div class="sum" id="adpctbox" data-base="' + rec + '"><div class="line" style="align-items:center"><span><input class="t" id="adpct" inputmode="decimal" value="' + campo(pct) + '" style="width:84px;margin:0;display:inline-block;text-align:right" aria-label="Percentagem"> %</span><b id="adpctv" style="font-size:calc(26 * var(--u))">' + eur(rec * pct / 100) + '</b></div></div>' +
     '<div class="lbl vl">Vales<button class="lnk" data-ad="vnovo">+ Vale</button></div><div class="sum" id="vbox">' + (vl.length
       ? vl.map(x => '<div class="line"><span>' + (dia ? '' : fmtD(keyData(x.data)).slice(0, 5) + ' · ') + esc(x.nota || 'Vale') + '</span><span><b>−' + eur(x.valor) + '</b><button class="lnk" data-ad="vdel" data-v="' + x.id + '" aria-label="Apagar vale">' + (A.conf === 'v' + x.id ? 'Apagar?' : '✕') + '</button></span></div>').join('') + '<div class="line"><b>Total de vales</b><b>−' + eur(totV) + '</b></div>'
-      : '<span class="lbl" style="margin:0">Sem vales. Descontam depois dos ' + campo(pct) + '%.</span>') + '</div>' +
-    '<div class="lbl">Resumo rápido</div><div class="sum" id="rsbox" data-vales="' + totV + '" data-rot="' + esc(rot) + '" data-conc="' + ats.length + '" data-canc="' + canc + '" data-rec="' + rec + '" data-esc="' + esc(escT) + '" data-pg="' + [pg.dinheiro, pg.mbway, pg.cartao, pg.outro].join('|') + '">' +
+      : '<span class="lbl" style="margin:0">Sem vales. Descontam depois dos ' + campo(pct) + '%.</span>') + '</div>';
+  const S2 = '<div class="lbl">Resumo rápido</div><div class="sum" id="rsbox" data-vales="' + totV + '" data-rot="' + esc(rot) + '" data-conc="' + ats.length + '" data-canc="' + canc + '" data-rec="' + rec + '" data-esc="' + esc(escT) + '" data-pg="' + [pg.dinheiro, pg.mbway, pg.cartao, pg.outro].join('|') + '">' +
       '<div class="line"><span>Viaturas concluídas</span><b>' + ats.length + '</b></div>' +
       '<div class="line"><span>Viaturas canceladas</span><b>' + canc + '</b></div>' +
       '<div class="line"><span>Faturado na Caixa</span><b>' + eur(rec) + '</b></div>' +
@@ -2107,16 +2233,54 @@ async function htmlCalc(){
       '<div class="line"><span>Vales descontados</span><b>' + (totV > 0 ? '−' : '') + eur(totV) + '</b></div>' +
       '<div class="line" style="font-size:calc(19 * var(--u))"><span>Líquido final</span><b id="rsn">' + eur(rec * pct / 100 - totV) + '</b></div>' +
       (escT ? '<div class="line"><span>Escala</span><span style="text-align:right">' + esc(escT) + '</span></div>' : '') +
-      '<button class="wide" data-ad="rscopy" style="margin-top:10px">Copiar resumo</button></div>' +
-    '<div class="lbl">Por meio de pagamento</div><div class="sum" id="pgbox">' +
+      '<button class="wide" data-ad="rscopy" style="margin-top:10px">Copiar resumo</button></div>';
+  const S3 = '<div class="lbl">Por meio de pagamento</div><div class="sum" id="pgbox">' +
       '<div class="line"><span>Dinheiro (gaveta)</span><b>' + eur(pg.dinheiro) + '</b></div>' +
       '<div class="line"><span>MB Way</span><b>' + eur(pg.mbway) + '</b></div>' +
       '<div class="line"><span>Multibanco / Cartão</span><b>' + eur(pg.cartao) + '</b></div>' +
       (pg.outro > 0 ? '<div class="line"><span>Transferência / outro</span><b>' + eur(pg.outro) + '</b></div>' : '') +
       '<div class="line"><b>Total</b><b>' + eur(rec) + '</b></div>' +
-      '<small class="lbl" style="margin:6px 0 0">Só divide o que já entrou. Não altera os ' + campo(pct) + '% nem os Vales.</small></div>' +
-    '<div class="lbl">Lembrete de fecho</div><div class="sum"><div class="line"><span>Avisar a partir das</span><input class="t" type="time" id="hfecho" value="' + esc(/^\d{2}:\d{2}$/.test(hfe) ? hfe : '') + '" aria-label="Hora do lembrete de fecho" style="width:auto;margin:0;height:44px"></div><small class="lbl" style="margin:6px 0 0">Vazio = sem lembrete. Só aparece se houver serviços entregues hoje e o fecho ainda não estiver guardado.</small></div>' +
+      '<small class="lbl" style="margin:6px 0 0">Só divide o que já entrou. Não altera os ' + campo(pct) + '% nem os Vales.</small></div>';
+  // ----- Fecho em 2 passos (só apresentação: não altera 35%, Vales nem a gravação do fecho) -----
+  const teto = await getCfg('vales_teto', 50), tetoN = (typeof teto === 'number' && isFinite(teto) && teto > 0) ? teto : 0, porDia = {};
+  vl.forEach(x => { porDia[x.data] = (porDia[x.data] || 0) + (Number(x.valor) || 0); });
+  const nExc = tetoN ? Object.keys(porDia).filter(k => porDia[k] > tetoN).length : 0;
+  const valesAviso = nExc ? '<div class="alr" role="status">⚠ ' + (dia ? 'Vales do dia (' + eur(totV) + ') acima do habitual (teto ' + eur(tetoN) + ').' : nExc + (nExc === 1 ? ' dia com' : ' dias com') + ' Vales acima do teto de ' + eur(tetoN) + '.') + '</div>' : '';
+  const f2 = dia && await getCfg('fecho2', false), cfAll = await getCfg('conf_fecho', {}), dk = diaKey(r), cfd = (cfAll && typeof cfAll[dk] === 'object' && cfAll[dk]) || {};
+  const passo = f2 ? ((A.f2d === dk && (A.f2p === 1 || A.f2p === 2)) ? A.f2p : (cfd.ok ? 2 : 1)) : 0;
+  const cfv = k => (typeof cfd[k] === 'number' && isFinite(cfd[k])) ? cfd[k] : null;
+  const dif = (c, x) => { if (c === null) return ''; const d = Math.round((c - x) * 100) / 100; return Math.abs(d) < 0.005 ? '✓ Certo' : (d > 0 ? '+' : '−') + eur(Math.abs(d)); };
+  const MEIOS = [['d', 'Dinheiro (gaveta)', pg.dinheiro], ['m', 'MB Way', pg.mbway], ['c', 'Multibanco / Cartão', pg.cartao]];
+  const CF1 = '<div class="lbl">Passo 1 · Conferência física</div><div class="sum" id="cfbox">' +
+    MEIOS.map(m => '<div class="cfl"><span>' + m[1] + '<small class="cfx" style="text-align:left">Esperado ' + eur(m[2]) + '</small></span><span><input class="t money" id="cf_' + m[0] + '" inputmode="decimal" data-exp="' + m[2] + '" value="' + (cfv(m[0]) === null ? '' : campo(cfv(m[0]))) + '" placeholder="Contado" aria-label="Contado em ' + m[1] + '"><small class="cfx" id="cfx_' + m[0] + '">' + dif(cfv(m[0]), m[2]) + '</small></span></div>').join('') +
+    (pg.outro > 0 ? '<div class="line"><span>Transferência / outro</span><b>' + eur(pg.outro) + '</b></div>' : '') +
+    '<small class="lbl" style="margin:6px 0 0">Conte o que tem na gaveta e nos terminais. Só confere; não altera os ' + campo(pct) + '% nem os Vales.</small>' +
+    '<button class="go blue sm" style="width:100%;margin-top:10px" data-ad="f2ok">CONFIRMAR CONFERÊNCIA</button></div>';
+  const CF2 = '<div class="lbl">Conferência confirmada</div><div class="sum">' + MEIOS.map(m => '<div class="line"><span>' + m[1] + '</span><span>' + eur(cfv(m[0]) === null ? 0 : cfv(m[0])) + ' <small>' + dif(cfv(m[0]), m[2]) + '</small></span></div>').join('') + '<button class="lnk" data-ad="f2p" data-v="1">← Rever conferência</button></div>';
+  const stp = f2 ? '<div class="stp"><button class="chip' + (passo === 1 ? ' on' : '') + '" data-ad="f2p" data-v="1">① Conferência</button><button class="chip' + (passo === 2 ? ' on' : '') + '" data-ad="f2p" data-v="2">② Cálculo</button></div>' : '';
+  const MID = (!f2 ? S1 + S2 + S3 : passo === 1 ? CF1 : CF2 + S1 + S2 + '<button class="wide" data-ad="caixa" style="margin-top:10px">Gravar fecho na Caixa</button>');
+  return hdrA('Cálculo / Fecho', '') + '<div class="fb oq">' + subC('calc') + (fpend ? '<div class="alr" role="status">⏰ Falta fechar o dia de hoje.<button class="lnk" data-ad="caixa">Fechar agora</button></div>' : '') + valesAviso + '<div class="chips"><button class="chip' + (dia ? ' on' : '') + '" data-ad="cmodo" data-v="dia">Dia</button><button class="chip' + (!dia ? ' on' : '') + '" data-ad="cmodo" data-v="mes">Mês</button></div>' +
+    '<div class="nav"><button class="back" data-ad="cprev" aria-label="Período anterior">‹</button><span>' + esc(rot) + '</span><button class="back" data-ad="cnext" aria-label="Período seguinte"' + (iv[1] > Date.now() ? ' disabled' : '') + '>›</button></div>' +
+    (dia ? '<button class="chip ecal" data-ad="f2tog" aria-pressed="' + !!f2 + '">Fecho em 2 passos: ' + (f2 ? 'ligado' : 'desligado') + '</button>' + stp : '') + '<div class="kpis"><div class="kpi"><small>Total recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Serviços</small><b>' + ats.length + '</b></div></div>' +
+    MID + '<div class="lbl">Lembrete de fecho</div><div class="sum"><div class="line"><span>Avisar a partir das</span><input class="t" type="time" id="hfecho" value="' + esc(/^\d{2}:\d{2}$/.test(hfe) ? hfe : '') + '" aria-label="Hora do lembrete de fecho" style="width:auto;margin:0;height:44px"></div><small class="lbl" style="margin:6px 0 0">Vazio = sem lembrete. Só aparece se houver serviços entregues hoje e o fecho ainda não estiver guardado.</small></div>' +
+    '<div class="lbl">Teto de Vales por dia</div><div class="sum"><div class="line"><span>Avisar acima de (€)</span><input class="t money" id="vteto" inputmode="decimal" value="' + (tetoN ? campo(tetoN) : '') + '" placeholder="Sem aviso" aria-label="Teto de Vales por dia em euros" style="width:110px;margin:0;height:44px;text-align:right"></div><small class="lbl" style="margin:6px 0 0">Só avisa; nunca bloqueia o lançamento de um Vale.</small></div>' +
     '<p class="lbl">Apenas informativo.</p></div>';
+}
+async function fecho2Acao(f, v){
+  try {
+    if (f === 'f2tog'){ await setCfg('fecho2', !(await getCfg('fecho2', false))); A.f2p = 0; return renderA(true); }
+    const dk = diaKey(A.cr);
+    if (f === 'f2p'){
+      const cf = (await getCfg('conf_fecho', {}))[dk] || {};
+      if (v === '2' && !cf.ok) return msg('Confirme primeiro a conferência.');
+      A.f2d = dk; A.f2p = v === '2' ? 2 : 1; return renderA(true);
+    }
+    const q = {};
+    for (const k of ['d', 'm', 'c']){ const el = document.getElementById('cf_' + k), n = el ? valEur(el.value) : null; if (n === null || n === undefined) return msg('Preencha o que contou em cada meio (0 se não houver).'); q[k] = n; }
+    const all = Object.assign({}, await getCfg('conf_fecho', {})); all[dk] = {d:q.d, m:q.m, c:q.c, ok:true, t:Date.now()};
+    const lim = diaKey(new Date(Date.now() - 45 * 86400000)); Object.keys(all).forEach(d => { if (d < lim) delete all[d]; });
+    await new Promise(r => setTimeout(r, 80)); const cur2 = Object.assign({}, await getCfg('conf_fecho', {})); cur2[dk] = all[dk]; Object.keys(all).forEach(d => { if (d !== dk && !(d in cur2)) cur2[d] = all[d]; }); await setCfg('conf_fecho', cur2); A.f2d = dk; A.f2p = 2; renderA(true);
+  } catch(err) { msg('Não foi possível guardar.'); }
 }
 async function fechoPendente(){
   const h = await getCfg('hora_fecho', '20:00'); if (!/^\d{2}:\d{2}$/.test(h)) return false;
@@ -2157,9 +2321,54 @@ async function htmlEscala(){
     '<p class="lbl" style="margin-top:8px">Toque no dia para mudar o estado. Só informativo.</p>' +
     '<button class="chip ecal" data-ad="ecal" aria-expanded="' + !!A.ecal + '">📅 Calendário do mês ' + (A.ecal ? '▴' : '▾') + '</button>' + (A.ecal ? htmlCalendario(esd, esc7 || {}, ag) : '') + '</div>';
 }
-function htmlNovidades(){
-  return hdrA('Novidades e Versões', 'menu') + '<div class="fb"><div class="sum"><div class="line"><span>Versão instalada</span><b>' + esc(APP_VERSAO) + '</b></div>' + (window.APP_LOCAL && 'serviceWorker' in navigator ? '<button class="wide" data-ad="procurar" style="margin-top:8px">Procurar atualização</button><p class="lbl" id="updst" role="status" style="margin:8px 0 0"></p>' : '<p class="lbl" style="margin:8px 0 0">A atualização manual fica ativa na app instalada.</p>') + '</div>' + NOVIDADES.map((n, i) => '<div class="nov"><div class="nvh"><b>' + esc(n.v) + '</b><span>' + esc(n.d) + '</span>' + (i === 0 ? '<span class="nbadge">Atual</span>' : '') + '</div><ul>' + n.itens.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>').join('') +
-    '</div>';
+const SELO = {N:['Novo','n'], C:['Correção','c'], A:['Ajuste','a']};
+const NT_TIPOS = [['erro','Erro'], ['visual','Visual'], ['calculo','Cálculo'], ['outro','Outro']], NT_ECRAS = ['Início', 'Histórico', 'Cálculo', 'Escala', 'Mais'];
+async function lerNotasApp(){
+  const l = await getCfg('notas_app', []); if (!Array.isArray(l)) return [];
+  return l.filter(x => x && typeof x === 'object' && typeof x.id === 'string').map(x => ({id:x.id.slice(0, 60), tipo:NT_TIPOS.some(t => t[0] === x.tipo) ? x.tipo : 'outro', ecra:NT_ECRAS.indexOf(x.ecra) >= 0 ? x.ecra : '', texto:String(x.texto == null ? '' : x.texto).slice(0, 300), t:Number(x.t) || 0, ok:x.ok === true}));
+}
+const nomeTipo = k => (NT_TIPOS.find(t => t[0] === k) || [0, 'Outro'])[1];
+async function nvGuardar(){
+  const tx = String(A.ntx || '').trim().slice(0, 300); if (!tx) return msg('Escreva a nota.');
+  try {
+    const l = await lerNotasApp(); if (l.length >= 200) return msg('Limite de 200 notas. Apague as resolvidas.');
+    l.push({id:uid(), tipo:A.nt || 'erro', ecra:A.ne || '', texto:tx, t:Date.now(), ok:false});
+    await setCfg('notas_app', l); A.ntx = ''; msg('Nota guardada.'); renderA(true);
+  } catch(err) { msg('Não foi possível guardar.'); }
+}
+async function nvAlterna(id){ try { const l = await lerNotasApp(), x = l.find(q => q.id === id); if (!x) return; x.ok = !x.ok; await setCfg('notas_app', l); renderA(true); } catch(err) { msg('Não foi possível atualizar.'); } }
+async function nvApaga(id){
+  if (A.conf !== 'nv' + id){ A.conf = 'nv' + id; return renderA(true); }
+  try { const l = (await lerNotasApp()).filter(q => q.id !== id); await setCfg('notas_app', l); A.conf = null; renderA(true); } catch(err) { msg('Não foi possível apagar.'); }
+}
+async function nvCopiar(){
+  const f = A.nf || 'todos', l = (await lerNotasApp()).filter(x => !x.ok && (f === 'todos' || x.tipo === f)).sort((x, y) => x.t - y.t);
+  if (!l.length) return msg('Sem pendências.');
+  msg(await copiarTexto(promptNotas(l)) ? 'Prompt copiado.' : 'Não foi possível copiar.');
+}
+function promptNotas(l){
+  const d = x => x.t ? new Date(x.t).toLocaleDateString('pt-PT') : '';
+  return 'Corrige na próxima atualização da app "Controlo de Lavagem" (versão atual ' + APP_VERSAO + '). Mantém tudo 100% offline (Dexie/localStorage, sem apagar a base de dados nem limpar o localStorage, mantendo o tratamento de versionchange), o bloqueio SHA-256 com backoff, E.busy em registar(), os 35% brutos com Vales descontados depois, cancelados fora dos totais, o olho de privacidade e a atualização manual do Service Worker.\n\nPendências:\n' + l.map((x, i) => (i + 1) + '. [' + nomeTipo(x.tipo) + (x.ecra ? ' · ' + x.ecra : '') + '] ' + x.texto + (d(x) ? ' (' + d(x) + ')' : '')).join('\n');
+}
+async function htmlNovidades(){
+  const sl = it => { const c = SELO[it[0]] || SELO.A; return '<li><span class="sl ' + c[1] + '">' + c[0] + '</span>' + esc(it[1]) + '</li>'; };
+  const bloco = (n, i) => '<div class="nov"><div class="nvh"><b>' + esc(n.v) + '</b><span>' + esc(n.d) + '</span>' + (i === 0 ? '<span class="nbadge">Atual</span>' : '') + '</div><ul>' + n.itens.slice(0, 3).map(sl).join('') + '</ul></div>';
+  const todas = await lerNotasApp(), pend = todas.filter(x => !x.ok).length, f = A.nf || 'todos';
+  const lista = todas.filter(x => f === 'todos' || x.tipo === f).sort((x, y) => (x.ok - y.ok) || (y.t - x.t)), lp = lista.filter(x => !x.ok);
+  const tp = A.nt || 'erro', ec = A.ne || '';
+  const notas = A.nn ? '<div class="sum">' +
+    '<div class="chips">' + NT_TIPOS.map(t => '<button class="chip' + (tp === t[0] ? ' on' : '') + '" data-ad="nvt" data-v="' + t[0] + '" aria-pressed="' + (tp === t[0]) + '">' + t[1] + '</button>').join('') + '</div>' +
+    '<div class="chips">' + NT_ECRAS.map(x => '<button class="chip' + (ec === x ? ' on' : '') + '" data-ad="nve" data-v="' + x + '" aria-pressed="' + (ec === x) + '">' + x + '</button>').join('') + '</div>' +
+    '<textarea class="t" id="nvtxt" maxlength="300" placeholder="Nota curta (ex.: Cálculo mostra valor errado ao mudar de dia)" aria-label="Nota" style="min-height:64px">' + esc(A.ntx || '') + '</textarea>' +
+    '<button class="go blue sm" style="width:100%" data-ad="nvsave">Guardar nota</button>' +
+    '<div class="chips" style="margin-top:10px"><button class="chip' + (f === 'todos' ? ' on' : '') + '" data-ad="nvf" data-v="todos">Todas</button>' + NT_TIPOS.map(t => '<button class="chip' + (f === t[0] ? ' on' : '') + '" data-ad="nvf" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    (lista.length ? lista.map(x => '<div class="row' + (x.ok ? ' nvok' : '') + '"><div><span class="sl ' + (x.ok ? 'n' : 'c') + '">' + esc(nomeTipo(x.tipo)) + '</span>' + (x.ecra ? '<small style="display:inline">' + esc(x.ecra) + ' · </small>' : '') + '<small style="display:inline">' + (x.t ? esc(new Date(x.t).toLocaleDateString('pt-PT')) : '') + '</small><div class="nvtx">' + esc(x.texto) + '</div></div><div class="acs"><button class="chip" data-ad="nvok" data-v="' + esc(x.id) + '">' + (x.ok ? 'Reabrir' : '✓ Resolvido') + '</button><button class="lnk" data-ad="nvdel" data-v="' + esc(x.id) + '">' + (A.conf === 'nv' + x.id ? 'Apagar?' : 'Apagar') + '</button></div></div>').join('') : '<p class="lbl" style="margin:8px 0 0">Sem notas' + (f === 'todos' ? '' : ' deste tipo') + '.</p>') +
+    '<button class="wide" data-ad="nvcopy"' + (lp.length ? '' : ' disabled') + ' style="margin-top:8px">Copiar prompt (' + lp.length + (lp.length === 1 ? ' pendente' : ' pendentes') + ')</button>' +
+    '<p class="lbl" style="margin:6px 0 0">Ficam só neste telemóvel e entram no backup.</p></div>' : '';
+  return hdrA('Novidades e Versões', 'menu') + '<div class="fb"><div class="sum"><div class="line"><span>Versão instalada</span><b>' + esc(APP_VERSAO) + '</b></div>' + (window.APP_LOCAL && 'serviceWorker' in navigator ? '<button class="wide" data-ad="procurar" style="margin-top:8px">Procurar atualização</button><p class="lbl" id="updst" role="status" style="margin:8px 0 0"></p>' : '<p class="lbl" style="margin:8px 0 0">A atualização manual fica ativa na app instalada.</p>') + '</div>' +
+    bloco(NOVIDADES[0], 0) +
+    '<button class="chip ecal" data-ad="nvhist" aria-expanded="' + !!A.nh + '">Ver histórico ' + (A.nh ? '▴' : '▾') + '</button>' + (A.nh ? NOVIDADES.slice(1).map((n, i) => bloco(n, i + 1)).join('') : '') +
+    '<button class="chip ecal" data-ad="nvnotas" aria-expanded="' + !!A.nn + '">📝 Anotações e erros' + (pend ? ' · ' + pend : '') + ' ' + (A.nn ? '▴' : '▾') + '</button>' + notas + '</div>';
 }
 function updFecho(){
   const el = document.getElementById('addif'); if (!el) return;
@@ -2212,6 +2421,7 @@ function htmlTools(){
     (bk ? '<div class="sum" style="margin-top:10px"><b>' + esc(bk.nome) + '</b><br>Backup de ' + fmtDT(bk.dados.exportado_em) + '<br>' + bk.r.viaturas + ' viaturas · ' + bk.r.atendimentos + ' atendimentos · ' + bk.r.fotos + ' fotos<br><span class="neg">Todos os dados atuais serão substituídos' + (bk.zip ? '' : ' (as fotos atuais ficam como estão)') + '.</span><button class="wide danger" data-ad="bkok">RESTAURAR E SUBSTITUIR TUDO</button><button class="wide" data-ad="bkcancel">Cancelar</button></div>' : '') +
     '<p class="lbl">Guarde o ficheiro fora do telemóvel (Drive, email ou computador). Restaurar substitui todos os dados atuais.</p>' +
     '<div class="lbl">Exportar para Excel / Sheets</div><div class="sum">' + (() => { const xm = A.xm || (A.xm = new Date(new Date().getFullYear(), new Date().getMonth(), 1)), fut = new Date(xm.getFullYear(), xm.getMonth() + 1, 1).getTime() > Date.now(); return '<div class="nav" style="margin-top:0"><button class="back" data-ad="xprev" aria-label="Mês anterior">‹</button><span>' + esc(cap(xm.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}))) + '</span><button class="back" data-ad="xnext" aria-label="Mês seguinte"' + (fut ? ' disabled' : '') + '>›</button></div>'; })() + '<button class="wide" data-ad="csv">Exportar mês em CSV</button><p class="lbl" style="margin:8px 0 0">Separado por ponto e vírgula; abre direto no Excel. Só serviços entregues (cancelados ficam de fora). Não substitui o backup.</p></div>' +
+    '<div class="lbl">Impressão digital (opcional)</div><div class="sum">' + (() => { const bi = window.lvBio, sup = !!(bi && bi.suporte()); if (!sup) return '<p class="lbl" style="margin:0">Não disponível neste ecrã. Use a app instalada (HTTPS) num telemóvel com impressão digital.</p>'; const at = bi.ativo(), fl = bi.falhas(); return '<div class="line"><span>Desbloqueio por digital</span><b>' + (at ? 'Ativo' : 'Desligado') + '</b></div><button class="wide" data-ad="' + (at ? 'biooff' : 'bioon') + '">' + (at ? 'Desativar impressão digital' : 'Ativar impressão digital') + '</button>' + (at && fl ? '<div class="line"><span>Falhas seguidas</span><b>' + fl + '/3</b></div><button class="wide" data-ad="biorepor">Repor tentativas da digital</button>' : '') + '<p class="lbl" style="margin:8px 0 0">O código continua a ser a chave principal. Ao fim de 3 falhas a digital desliga-se até entrar com o código. Fica só neste telemóvel e não entra no backup.</p>'; })() + '</div>' +
     '<div class="lbl">Instalar no telemóvel</div><div class="sum">' + (deferredInstall ? '<button class="wide" data-ad="instalar">Instalar a app</button>' : '') +
     '<p class="lbl" style="margin:8px 0 0">Samsung (Chrome): abra o endereço da app, toque em ⋮ e escolha "Adicionar ao ecrã principal" ou "Instalar aplicação". Samsung Internet: toque em ☰, "Adicionar página a" e "Ecrã inicial".' + (window.APP_LOCAL ? '' : ' Esta pré-visualização não se pode instalar: use a versão alojada.') + '</p></div>' +
     '<div class="lbl">Ferramentas de teste</div>' +
@@ -2226,12 +2436,16 @@ flow.addEventListener('click', e => {
   const f = b.dataset.ad, v = b.dataset.v;
   if (f === 'close'){ flow.classList.remove('on'); refresh(); }
   else if (f === 'menu'){ A.view = 'menu'; A.conf = null; renderA(); }
-  else if (f === 'precos') abrirPrecos();
-  else if (f === 'extras') editarExtras(true);
+  else if (f === 'admpin') admPede();
+  else if (f === 'admsair'){ window.lvAdm = 0; A.view = 'menu'; A.conf = null; A.bk = null; renderA(); msg('Administração bloqueada.'); }
+  else if (f === 'precos'){ if (admOk()) abrirPrecos(); else admPede(); }
+  else if (f === 'extras'){ if (admOk()) editarExtras(true); else admPede(); }
   else if (f === 'metas'){ A.view = 'metas'; A.conf = null; renderA(); }
   else if (f === 'bloquear') document.dispatchEvent(new Event('lv-bloquear'));
   else if (f === 'vnovo') novoVale();
   else if (f === 'dtalt') abrirDataAlt(v);
+  else if (f === 'risco') abrirRisco(v, 'det');
+  else if (f === 'ecent') alternaEspera(v);
   else if (f === 'tema'){ setTema(v, true); renderA(true); }
   else if (f === 'cdia') abrirDia(v);
   else if (f === 'cmes'){ const m = A.cmes || new Date(); A.cmes = new Date(m.getFullYear(), m.getMonth() + Number(v), 1); renderA(true); }
@@ -2259,6 +2473,19 @@ flow.addEventListener('click', e => {
   else if (f === 'nd'){ A.nd = !A.nd; try { localStorage.setItem('lv_nd', A.nd ? '1' : '0'); } catch(err) {} renderA(true); }
   else if (f === 'xprev' || f === 'xnext'){ const m = A.xm || (A.xm = new Date(new Date().getFullYear(), new Date().getMonth(), 1)); A.xm = new Date(m.getFullYear(), m.getMonth() + (f === 'xnext' ? 1 : -1), 1); renderA(true); }
   else if (f === 'csv') exportarCSV();
+  else if (f === 'f2tog' || f === 'f2p' || f === 'f2ok') fecho2Acao(f, v);
+  else if (f === 'nvhist'){ A.nh = !A.nh; renderA(true); }
+  else if (f === 'nvnotas'){ A.nn = !A.nn; renderA(true); }
+  else if (f === 'nvt'){ A.nt = v; renderA(true); }
+  else if (f === 'nve'){ A.ne = A.ne === v ? '' : v; renderA(true); }
+  else if (f === 'nvf'){ A.nf = v; renderA(true); }
+  else if (f === 'nvsave') nvGuardar();
+  else if (f === 'nvok') nvAlterna(v);
+  else if (f === 'nvdel') nvApaga(v);
+  else if (f === 'nvcopy') nvCopiar();
+  else if (f === 'bioon'){ window.lvBio.ativar().then(() => { msg('Impressão digital ativada.'); renderA(true); }).catch(err => msg(err && err.name === 'NotAllowedError' ? 'Operação cancelada.' : 'Não foi possível ativar neste dispositivo.')); }
+  else if (f === 'biooff'){ window.lvBio.desativar(); msg('Impressão digital desativada.'); renderA(true); }
+  else if (f === 'biorepor'){ window.lvBio.repor(); msg('Tentativas repostas.'); renderA(true); }
   else if (f === 'modo'){ A.modo = v; A.cont = ''; renderA(); }
   else if (f === 'calc'){ A.view = 'calc'; renderA(); }
   else if (f === 'escala'){ A.view = 'escala'; A.conf = null; renderA(); }
@@ -2300,7 +2527,7 @@ flow.addEventListener('click', e => {
   else if (f === 'limpar'){
     if (A.conf !== 'limpar'){ A.conf = 'limpar'; return renderA(true); }
     Promise.all(['atendimentos','viaturas','atendimento_servicos','fotos','avarias','clientes','orcamentos','despesas','fechos','produtos','movimentos_stock','lembretes'].map(t => db[t].clear()))
-      .then(() => setCfg('vales', [])).then(() => setCfg('polimento', {})).then(() => setCfg('escala_dias', {})).then(() => setCfg('agenda_dias', {})).then(() => setCfg('notas_dia', {})).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+      .then(() => setCfg('vales', [])).then(() => setCfg('polimento', {})).then(() => setCfg('escala_dias', {})).then(() => setCfg('agenda_dias', {})).then(() => setCfg('notas_dia', {})).then(() => setCfg('notas_app', [])).then(() => setCfg('conf_fecho', {})).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
   }
 });
 flow.addEventListener('input', e => {
@@ -2309,6 +2536,7 @@ flow.addEventListener('input', e => {
   if (id === 'adq'){ A.q = v; listaHist(); }
   else if (id === 'adcont'){ A.cont = v; updFecho(); }
   else if (id === 'admot') A.mot = v;
+  else if (id === 'nvtxt') A.ntx = v;
   else if (id === 'adpct'){
     const p = valEur(v), box = document.getElementById('adpctbox'), out = document.getElementById('adpctv');
     if (p === null || !box || !out) return;
