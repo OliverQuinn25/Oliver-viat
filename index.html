@@ -387,6 +387,7 @@ html[data-tema=ext] .nbadge{color:#fff;background:#1a4fa8;border-color:#1a4fa8}
 // v = número da versão · d = data · itens = frases curtas para quem usa a app.
 // =====================================================================
 const NOVIDADES = [
+  {v:'v3.16', d:'27/12/2026', itens:[['N','Valor a cobrar ajustável no registo (sujidade), com o preço base guardado'],['N','"Alterar valor" no Histórico, só em Administração, com nota de auditoria'],['A','Cálculo/Fecho recalcula logo com o valor corrigido']]},
   {v:'v3.15', d:'26/12/2026', itens:[['N','Botão "Administração" no menu Mais, com o mesmo código (e digital, se ativa)'],['A','Cálculo, preços, backup, dados e atualizações só dentro da Administração'],['N','"Sair / Bloquear administração" volta logo à vista de funcionário']]},
   {v:'v3.14', d:'26/12/2026', itens:[['N','Etiqueta "Cliente no centro" nas viaturas, sem mudar a ordem'],['N','Registo de troca de pano / contaminação por visita'],['N','Fecho em 2 passos (conferência e cálculo) e aviso de Vales acima do teto']]},
   {v:'v3.13', d:'25/12/2026', itens:[['N','Anotações e erros guardados no telemóvel, com filtro e "Copiar prompt"'],['A','Novidades mais curtas, com histórico recolhível']]},
@@ -724,6 +725,8 @@ document.addEventListener('click', async e => {
 });
 const xrSel = () => (E.xrl || []).filter(x => E.xr && E.xr.has(x.id));
 const total = () => xrSel().reduce((a,x) => a + x.preco, 0) + E.servicos.filter(s => E.srv.has(s.id)).reduce((a,s) => a + precoG(s, E.grupo), 0) + (E.extra || []).reduce((a,x) => a + x.preco, 0);
+const vcVal = () => numEur(E.vc || '');
+const totalCob = () => { const t = total(), v = vcVal(); return v > 0 ? v : t; };
 const temSrv = () => E.srv.size > 0 || (E.extra || []).some(x => x.preco > 0);
 function msg(t){ toast.textContent = t; toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 2600); }
 
@@ -745,7 +748,7 @@ async function startEntrada(){
       if (srv.length || xr.length) ult = {srv, xr, grupo: lv && typeof lv.grupo === 'number' ? lv.grupo : null};
     }
   } catch(e) {}
-  E = {ult, med, xrl, xr:new Set(), step:1, grupo:0, nota:'', mat:'', marca:'', modelo:'', cor:'', srv:new Set(), nome:'', tel:'', prev:0, known:null, servicos:sv, fotos:[]};
+  E = {ult, med, xrl, xr:new Set(), step:1, grupo:0, nota:'', mat:'', marca:'', modelo:'', cor:'', srv:new Set(), nome:'', tel:'', prev:0, known:null, servicos:sv, fotos:[], vc:''};
   flow.classList.add('on'); render();
 }
 
@@ -773,18 +776,23 @@ function render(){
       '<div class="lbl">Serviços' + (E.ult ? ' <button class="lnk" data-f="rep">↻ Repetir última</button>' : '') + '</div><div class="chips">' + E.servicos.filter(x => x.tipo !== 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' +
       (E.servicos.some(x => x.tipo === 'adicional') ? '<div class="lbl">Adicionais</div><div class="chips">' + E.servicos.filter(x => x.tipo === 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' : '') +
       '<div class="lbl lmpx">Extras rápidos <button class="lnk" data-f="xedit">Editar</button></div><div class="chips xrq lmpx" aria-label="Extras rápidos">' + ((E.xrl || []).length ? E.xrl.map(x => '<button class="chip' + (E.xr.has(x.id) ? ' on' : '') + '" data-f="xr" data-v="' + esc(x.id) + '">+' + (x.preco % 1 ? eur(x.preco) : x.preco + ' €') + ' ' + esc(x.nome) + '</button>').join('') : '<small class="lbl" style="margin:0">Sem extras. Toque em Editar.</small>') + '</div>' +
-      (E.extra && E.extra.length ? '<div class="sum" style="margin-top:12px">Do orçamento:' + E.extra.map(x => '<div class="line"><span>' + esc(x.descricao) + '</span><span>' + eur(x.preco) + '</span></div>').join('') + '</div>' : '') + '<div class="lbl lmpx">Entrega prevista</div><div class="chips lmpx">' + PREV.map(p => '<button class="chip'+(E.prev===p[1]?' on':'')+'" data-f="prev" data-v="'+p[1]+'">'+p[0]+'</button>').join('') + '</div>' +
+      (E.extra && E.extra.length ? '<div class="sum" style="margin-top:12px">Do orçamento:' + E.extra.map(x => '<div class="line"><span>' + esc(x.descricao) + '</span><span>' + eur(x.preco) + '</span></div>').join('') + '</div>' : '') + '<div class="lbl">Valor a cobrar (opcional)</div><input class="t" id="vcob" inputmode="decimal" placeholder="' + (t ? 'Base: ' + campo(t) + ' €' : 'Igual ao total') + '" value="' + esc(E.vc || '') + '" aria-label="Valor a cobrar, ajustável pela sujidade"><small class="lbl" id="vcnt" style="margin:0"></small><div class="lbl lmpx">Entrega prevista</div><div class="chips lmpx">' + PREV.map(p => '<button class="chip'+(E.prev===p[1]?' on':'')+'" data-f="prev" data-v="'+p[1]+'">'+p[0]+'</button>').join('') + '</div>' +
       '<div class="lbl lmpx">Observações (opcional)</div><input class="t lmpx" id="obs" placeholder="Ex.: risco no pára-choques, objeto no banco" value="'+esc(E.obs)+'" aria-label="Observações">' +
       '<details class="lmpx"'+(E.dt?' open':'')+'><summary class="lbl">Data e hora da entrada (opcional)</summary><input class="t" type="datetime-local" id="edt" value="'+(E.dt?dtl(E.dt):'')+'" max="'+dtl(Date.now())+'" aria-label="Data e hora da entrada"><small class="lbl" style="margin:0">Vazio = agora. Use só para registar uma viatura de outro dia.</small></details>' +
-      '<details class="lmpx"'+(E.nome||E.tel?' open':'')+'><summary class="lbl">Cliente (opcional)</summary><input class="t" id="nome" placeholder="Nome" value="'+esc(E.nome)+'" aria-label="Nome do cliente"><input class="t" id="tel" type="tel" placeholder="Telemóvel" value="'+esc(E.tel)+'" aria-label="Telemóvel"></details>' + (foraN(t, E.med) ? '<p class="warn">⚠ Valor fora do normal.</p>' : '');
-    btn = '<button class="go" id="next" data-f="reg"'+(temSrv()?'':' disabled')+'>REGISTAR ENTRADA'+(t?' · '+eur(t):'')+'</button><button class="lnk lmpx" style="height:48px" data-f="fotos">📷 Adicionar fotos (opcional)</button>';
+      '<details class="lmpx"'+(E.nome||E.tel?' open':'')+'><summary class="lbl">Cliente (opcional)</summary><input class="t" id="nome" placeholder="Nome" value="'+esc(E.nome)+'" aria-label="Nome do cliente"><input class="t" id="tel" type="tel" placeholder="Telemóvel" value="'+esc(E.tel)+'" aria-label="Telemóvel"></details>' + (foraN(totalCob(), E.med) ? '<p class="warn">⚠ Valor fora do normal.</p>' : '');
+    btn = '<button class="go" id="next" data-f="reg"'+(temSrv()?'':' disabled')+'>REGISTAR ENTRADA'+(totalCob()?' · '+eur(totalCob()):'')+'</button><button class="lnk lmpx" style="height:48px" data-f="fotos">📷 Adicionar fotos (opcional)</button>';
   }
   ENT = true;
   flow.innerHTML = '<div class="fh"><button class="back" data-f="back" aria-label="Voltar">←</button><div class="prog">'+[1,2,3,4].map(i => '<i class="'+(i<=s?'on':'')+'"></i>').join('')+'</div></div><div class="fb">'+b+'</div>'+btn;
   if (s === 1){ const m = document.getElementById('mat'); m.focus(); upd1(); }
+  if (s === 3) vcNota();
   rascAgenda();
 }
 
+function vcNota(){
+  const n = document.getElementById('vcnt'), t = total(), v = vcVal(); if (!n) return;
+  n.textContent = v > 0 && Math.abs(v - t) > 0.004 ? 'Base ' + eur(t) + ' → cobrar ' + eur(v) + (v > t ? ' (+' + eur(v - t) + ')' : ' (−' + eur(t - v) + ')') + (t > 0 && foraN(v, t, 1.5) ? ' · ⚠ longe do preço base.' : '') : '';
+}
 async function upd1(){
   const m = E.mat, nx = document.getElementById('next'), h = document.getElementById('hint');
   if (!nx || !h) return;
@@ -840,6 +848,9 @@ flow.addEventListener('input', e => {
     const m = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     if (E.known){ E.known = null; E.marca = E.modelo = E.cor = ''; E.nota = ''; E.srv = new Set(); E.grupo = 0; }
     E.mat = m; e.target.value = fmtMat(m); upd1();
+  } else if (id === 'vcob'){
+    E.vc = e.target.value.slice(0, 9); vcNota();
+    const nx = document.getElementById('next'); if (nx && nx.dataset.f === 'reg') nx.textContent = 'REGISTAR ENTRADA' + (totalCob() ? ' · ' + eur(totalCob()) : '');
   } else if (id === 'marca' || id === 'modelo' || id === 'nome' || id === 'tel' || id === 'obs' || id === 'nota'){
     E[id] = e.target.value;
     if (id === 'marca'){ const nx = document.getElementById('next'); if (nx) nx.disabled = !E.marca.trim(); }
@@ -889,7 +900,7 @@ async function registarX(){
     if (v) await db.viaturas.update(v.id, Object.assign({cliente_id:cid}, dados));
     else { v = Object.assign({id:uid(), matricula:E.mat, cliente_id:cid, notas:'', criado_em:now}, dados); await db.viaturas.add(v); }
     const sel = E.servicos.filter(s => E.srv.has(s.id)), aid = uid();
-    await db.atendimentos.add({id:aid, viatura_id:v.id, cliente_id:cid, estado:'em_curso', km:null, observacoes:(E.obs || '').trim(), entrada_em:ent, previsao_em:E.prev ? Math.max(ent, now) + E.prev*3600000 : null, saida_em:null, valor_orcado:total(), valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:!E.fotos.length});
+    await db.atendimentos.add({id:aid, viatura_id:v.id, cliente_id:cid, estado:'em_curso', km:null, observacoes:(E.obs || '').trim(), entrada_em:ent, previsao_em:E.prev ? Math.max(ent, now) + E.prev*3600000 : null, saida_em:null, valor_orcado:totalCob(), valor_base:(vcVal() > 0 && Math.abs(vcVal() - total()) > 0.004 ? total() : null), valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:!E.fotos.length});
     await db.atendimento_servicos.bulkAdd(sel.map(s => ({id:uid(), atendimento_id:aid, servico_id:s.id, descricao:s.nome, preco:precoG(s, E.grupo), quantidade:1})));
     const ext = E.extra || [];
     if (ext.length) await db.atendimento_servicos.bulkAdd(ext.map(x => ({id:uid(), atendimento_id:aid, servico_id:null, descricao:x.descricao, preco:x.preco, quantidade:1})));
@@ -916,7 +927,7 @@ async function registarX(){
       if (snap.orc) await db.orcamentos.update(snap.orc.id, {estado:snap.orc.estado, atendimento_id:snap.orc.atendimento_id});
       scrim.classList.remove('on'); await refresh(); msg('Entrada desfeita.');
     }), 60);
-    sucesso({mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, srv:sel.concat((E.extra || []).map(x => ({nome:x.descricao})), xs.map(x => ({nome:x.nome}))), tot:total(), tel:E.tel, nome:E.nome, quando:now, fotos:fotos});
+    sucesso({mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, srv:sel.concat((E.extra || []).map(x => ({nome:x.descricao})), xs.map(x => ({nome:x.nome}))), tot:totalCob(), tel:E.tel, nome:E.nome, quando:now, fotos:fotos});
   } catch(err) { msg('Não foi possível guardar. Tente outra vez.'); }
 }
 
@@ -1657,7 +1668,7 @@ const nomePag = k => { const x = PAGAM.find(p => p[0] === k); return x ? x[1] : 
 const numEur = s => { const n = parseFloat(String(s).replace(/\s/g,'').replace(',','.')); return isFinite(n) && n > 0 ? n : 0; };
 const fmtDT = t => new Date(t).toLocaleString('pt-PT', {dateStyle:'short', timeStyle:'short'});
 const campo = n => String(Math.round(n*100)/100).replace('.', ',');
-const totalRow = r => { const s = r.s.reduce((a,x) => a + x.preco * (x.quantidade || 1), 0); return s || r.a.valor_orcado || 0; };
+const totalRow = r => { const s = r.s.reduce((a,x) => a + x.preco * (x.quantidade || 1), 0); if (r.a.valor_base != null && r.a.valor_orcado > 0) return r.a.valor_orcado; return s || r.a.valor_orcado || 0; };
 const tel351 = t => { const n = String(t || '').replace(/\D/g, ''); return n.length === 9 ? '351' + n : n; };
 const desde = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + ' min' : Math.floor(m/60) + ' h ' + (m % 60 ? String(m % 60).padStart(2,'0') : ''); };
 let S = null, TK = null;
@@ -2106,9 +2117,9 @@ function htmlDet(){
         '<div>' + esc(o.s.map(i => i.descricao).join(', ') || 'Sem serviços') + '</div>' +
         '<div class="line"><span>' + (pago ? 'Pago com ' + nomePag(a.forma_pagamento) : 'Valor previsto') + '</span><b>' + eur(pago ? (a.valor_recebido || 0) : (a.valor_orcado || 0)) + '</b></div>' +
         (a.observacoes ? '<div class="obs">Obs.: ' + esc(a.observacoes) + '</div>' : '') +
-        riscosHtml(a) +
+        riscosHtml(a) + (a.valor_base != null && !cnc ? '<div class="obs">💶 Base ' + eur(a.valor_base) + ' → ajustado ' + eur(a.valor_orcado || 0) + '</div>' : '') + audHtml(a) +
         o.av.map(q => '<div class="obs">⚠ ' + esc(q.tipo) + ' (' + esc(nomePos(q.pos)) + ')' + (q.descricao ? ': ' + esc(q.descricao) : '') + '</div>').join('') +
-        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '<button class="chip" style="margin-top:8px" data-ad="dtalt" data-v="' + a.id + '">🗓 Alterar data</button>' + (!cnc ? '<button class="chip" style="margin-top:8px" data-ad="risco" data-v="' + a.id + '">🧽 Pano / contaminação</button>' : '') + (!cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<button class="chip" style="margin-top:8px" data-ad="ecent" data-v="' + a.id + '">' + (a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro') + '</button>' : '') + '</div>' +
+        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '<button class="chip" style="margin-top:8px" data-ad="dtalt" data-v="' + a.id + '">🗓 Alterar data</button>' + (!cnc ? '<button class="chip" style="margin-top:8px" data-ad="risco" data-v="' + a.id + '">🧽 Pano / contaminação</button>' : '') + (a.estado === 'entregue' || a.estado === 'pronta' ? '<button class="chip" style="margin-top:8px" data-ad="altval" data-v="' + a.id + '">💶 Alterar valor' + (admOk() ? '' : ' 🔒') + '</button>' : '') + (!cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<button class="chip" style="margin-top:8px" data-ad="ecent" data-v="' + a.id + '">' + (a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro') + '</button>' : '') + '</div>' +
         (cnc ? '<button class="chip" style="margin-top:8px" data-ad="reativ" data-v="' + a.id + '">↩ Reativar serviço</button>'
              : A.conf === 'cx' + a.id
                ? '<div class="lbl">Motivo do cancelamento</div><div class="chips">' + MOTIVOS_C.map(m => '<button class="chip' + (A.mot === m ? ' on' : '') + '" data-ad="motivo" data-v="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div><input class="t" id="admot" placeholder="Escreva o motivo" value="' + esc(A.mot || '') + '" aria-label="Motivo do cancelamento" maxlength="120"><div class="orow"><button class="chip" data-ad="cancelno">Voltar</button><button class="chip on" data-ad="cancel" data-v="' + a.id + '">Confirmar cancelamento</button></div>'
@@ -2123,6 +2134,38 @@ function riscosHtml(a){
   const l = Array.isArray(a.riscos) ? a.riscos.filter(x => x && typeof x === 'object').slice(0, 20) : [];
   return l.map(x => '<div class="obs">🧽 ' + esc(nomeRk(x.tipo)) + ' · ' + esc(new Date(Number(x.t) || 0).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'})) + (x.nota ? ': ' + esc(String(x.nota).slice(0, 120)) : '') + '</div>').join('');
 }
+const audHtml = a => (Array.isArray(a.val_aud) ? a.val_aud : []).map(x => '<div class="obs">✎ ' + esc(fmtDT(x.t)) + ': ' + esc(eur(+x.de || 0)) + ' → ' + esc(eur(+x.para || 0)) + '</div>').join('');
+let AVL = null;
+function abrirAltVal(aid){
+  if (!admOk()){ msg('Desbloqueie a Administração para alterar o valor.'); admPede(); return; }
+  admToca(); db.atendimentos.get(aid).then(a => {
+    if (!a || (a.estado !== 'entregue' && a.estado !== 'pronta')) return msg('Só para serviços prontos ou entregues.');
+    const atual = a.estado === 'entregue' ? (a.valor_recebido || 0) : (a.valor_orcado || 0);
+    AVL = {aid:aid, atual:atual};
+    sheet.innerHTML = '<h2>Alterar valor</h2><div class="lbl">Valor atual: ' + eur(atual) + '</div><input class="t" id="avnv" inputmode="decimal" placeholder="Novo valor em €" value="' + esc(campo(atual)) + '" aria-label="Novo valor"><small class="lbl" style="margin:0">Fica registada uma nota de auditoria (valor anterior → novo, data e hora). Os totais do Cálculo/Fecho atualizam logo.</small><button class="go blue sm" style="width:100%;margin-top:10px" data-av="save">GUARDAR NOVO VALOR</button><button class="lnk" style="width:100%;height:48px" data-av="cancel">Cancelar</button>';
+    scrim.classList.add('on'); const i = document.getElementById('avnv'); if (i){ i.focus(); i.select(); }
+  }).catch(() => msg('Não foi possível abrir.'));
+}
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('[data-av]'); if (!b || !AVL) return;
+  if (b.dataset.av === 'cancel'){ AVL = null; scrim.classList.remove('on'); return; }
+  if (!admOk()){ AVL = null; scrim.classList.remove('on'); msg('Administração bloqueada. Desbloqueie para alterar.'); return admPede(); }
+  const el = document.getElementById('avnv'), n = valEur(el ? el.value : '');
+  if (n === null || !(n > 0) || n > 99999) return msg('Valor inválido.');
+  try {
+    const a = await db.atendimentos.get(AVL.aid); if (!a || (a.estado !== 'entregue' && a.estado !== 'pronta')) throw new Error('x');
+    const ant = a.estado === 'entregue' ? (a.valor_recebido || 0) : (a.valor_orcado || 0), novo = Math.round(n * 100) / 100;
+    if (Math.abs(ant - novo) < 0.005){ AVL = null; scrim.classList.remove('on'); return msg('O valor é o mesmo.'); }
+    const aud = (Array.isArray(a.val_aud) ? a.val_aud.slice(-9) : []).concat([{t:Date.now(), de:ant, para:novo}]);
+    const up = {val_aud:aud};
+    if (a.estado === 'entregue'){ up.valor_recebido = novo; up.valor_final = novo; }
+    else { if (a.valor_base == null){ const ls = await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray(); up.valor_base = ls.reduce((q, x) => q + x.preco * (x.quantidade || 1), 0); } up.valor_orcado = novo; }
+    await db.atendimentos.update(a.id, up);
+  } catch(err) { return msg('Não foi possível guardar.'); }
+  AVL = null; scrim.classList.remove('on'); msg('Valor alterado.');
+  if (A && A.det){ const vid = A.det.x.v.id; await carregarHist(); await abrirDet(vid); }
+  refresh();
+});
 function abrirRisco(aid, de){ RSC = {aid:aid, de:de, tipo:'pano', nota:''}; pintaRisco(); }
 function pintaRisco(){
   sheet.innerHTML = '<h2>Troca de pano / contaminação</h2><div class="chips">' + RSC_T.map(t => '<button class="chip' + (RSC.tipo === t[0] ? ' on' : '') + '" data-rkt="' + t[0] + '" aria-pressed="' + (RSC.tipo === t[0]) + '">' + t[1] + '</button>').join('') +
@@ -2445,6 +2488,7 @@ flow.addEventListener('click', e => {
   else if (f === 'vnovo') novoVale();
   else if (f === 'dtalt') abrirDataAlt(v);
   else if (f === 'risco') abrirRisco(v, 'det');
+  else if (f === 'altval') abrirAltVal(v);
   else if (f === 'ecent') alternaEspera(v);
   else if (f === 'tema'){ setTema(v, true); renderA(true); }
   else if (f === 'cdia') abrirDia(v);
