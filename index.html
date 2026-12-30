@@ -10,8 +10,8 @@
 <script>try{if(localStorage.getItem('lv_tema')==='ext'){document.documentElement.setAttribute('data-tema','ext');document.querySelector('meta[name="theme-color"]').setAttribute('content','#f4f2ea');}}catch(e){}</script>
 <meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script>window.APP_LOCAL=true</script>
 <script src="vendor/dexie.min.js"></script>
@@ -24,7 +24,10 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:12px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px}
-header h1{flex:1}
+header h1{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;line-height:1.05}
+@media (max-width:399px){header h1 .tt{display:none}}
+.vcb small b{font:inherit;font-weight:700;color:var(--tx)}
+header h1 small{font:600 calc(12 * var(--u)) Barlow,sans-serif;letter-spacing:.06em;text-transform:none;color:var(--mut);font-variant-numeric:tabular-nums}
 .xbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--el);color:var(--tx);font:500 calc(20 * var(--u)) Barlow,sans-serif;cursor:pointer;flex:none}
 .xbtn:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
 h1{font:800 calc(20 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.02em;margin:0}
@@ -116,6 +119,9 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none}
 .esr .sel.s-ab{background:#1b6b3a;border-color:#2fbf6a;color:#fff;font-weight:700}
 .esr .sel.s-fe{background:#1d4f94;border-color:#5aa0ff;color:#fff;font-weight:700}
 .esr .sel.s-fo{background:#8a5a12;border-color:#f0b24a;color:#fff;font-weight:700}
+.esr .sel.s-nf{background:#7a2420;border-color:#e5534b;color:#fff;font-weight:700}
+.escn span.s-nf{border-color:#e5534b;color:#fff;background:#7a2420}
+.cdv{font-size:calc(9 * var(--u));opacity:.85;line-height:1;white-space:nowrap}
 .esr .sel.s-fw{background:#6b2a86;border-color:#c77be6;color:#fff;font-weight:700}
 .eslimpa{min-height:40px;padding:0 12px;font-size:calc(14 * var(--u))}
 #upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 76px);z-index:20;white-space:nowrap;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:6px 6px 6px 14px;border-radius:24px;background:#1d2631;border:1px solid #5aa0ff;color:var(--tx);font:500 calc(15 * var(--u)) Barlow,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5)}
@@ -159,7 +165,18 @@ input.money::placeholder{font-size:calc(22 * var(--u));font-weight:500}
 input.money{font:800 calc(40 * var(--u)) 'Barlow Condensed',sans-serif;height:70px;text-align:center}
 .go.red{background:linear-gradient(180deg,var(--r1),var(--r2))}
 .line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-.tk{background:#f7f5ee;color:#1a1a1a;border-radius:6px;padding:18px 16px;margin:6px 0 4px;font:500 calc(15 * var(--u))/1.5 'Courier New',monospace}
+.tk{background:#f7f5ee;color:#1a1a1a;border-radius:6px;padding:18px 16px 22px;margin:6px 0 4px;font:500 calc(14 * var(--u))/1.5 'Courier New',monospace;box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative}
+.tk .tkh{text-align:center;border-bottom:2px dotted #9a968a;padding-bottom:10px;margin-bottom:10px}
+.tk .tkh b{display:block;font:800 calc(21 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.tk .tkh small{display:block;opacity:.7;letter-spacing:.12em;font-size:calc(11 * var(--u));text-transform:uppercase}
+.tk .bdg{display:inline-block;border-radius:99px;padding:2px 10px;font:700 calc(11 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.1em;background:#1f8f4e;color:#fff;margin:6px 4px 0}
+.tk .bdg.pg{background:#1a1a1a}
+.tk .tcod{font-size:calc(12 * var(--u));opacity:.75;margin-top:4px;font-variant-numeric:tabular-nums}
+.tk .tsec{border-top:1px dashed #9a968a;margin-top:10px;padding-top:8px}
+.tk .tsl{font:700 calc(10.5 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
+.tk .tmat{font:800 calc(30 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.tk .tbig{font:800 calc(30 * var(--u)) 'Barlow Condensed',sans-serif;text-align:right}
+.tk .tobj{margin-top:10px;border:1px dashed #b07a00;border-radius:4px;padding:5px 8px;font-size:calc(12.5 * var(--u));color:#6a4a00;background:#fbf1d6}
 .tk h3{margin:0 0 6px;text-align:center;font:800 calc(22 * var(--u)) 'Barlow Condensed',sans-serif;letter-spacing:.04em}
 .tk hr{border:0;border-top:1px dashed #888;margin:8px 0}
 .tk .tot{font-weight:700;font-size:calc(17 * var(--u))}
@@ -281,7 +298,31 @@ button.status{max-width:none;white-space:nowrap;font-size:calc(12 * var(--u));pa
 .back{width:40px;height:40px;border-radius:10px;border-color:#262d36}
 .vt{font-size:calc(21 * var(--u))}
 .tabs{gap:0;background:var(--tabbg);border-top:1px solid var(--tabln);border-radius:0;padding:2px}
-.app>.tabs{margin:0 -12px}
+.app{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.row.vc{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;border:1px solid var(--ln);border-left-width:4px;border-radius:14px;padding:12px;margin-bottom:10px;background:var(--el)}
+.row.vc.rdyrow{border-left-color:var(--g1,#2fbf6a)}.row.vc.emcrow{border-left-color:var(--b1,#2f7de1)}.row.vc.pkrow{border-left-color:#e0a93b}
+.vch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vch .tkt{flex:1 1 auto;min-width:0}
+.cron{font:700 calc(14 * var(--u)) Barlow,sans-serif;background:var(--el2);border-radius:99px;padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vcb small{display:block;color:var(--mut);margin-top:2px;overflow-wrap:anywhere}
+.vca{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vca>*{min-height:46px;margin:0!important;width:100%;box-sizing:border-box;justify-content:center;text-align:center;font-size:calc(14 * var(--u));line-height:1.2}
+.vca .full{grid-column:1/-1}
+.row.vc.atrasada{border-color:#e5534b;border-left-color:#e5534b;box-shadow:0 0 0 1px #e5534b inset}
+.vc .atr{background:#7a2420;color:#fff;border-radius:8px;padding:5px 10px;font:700 calc(14 * var(--u)) Barlow,sans-serif;text-align:center}
+.vc .atr[hidden]{display:none}
+.vc .atr.soon{background:#7a5a10}
+.vc small.ok{color:#2fbf6a}.vc small.warn{color:#e0a93b}
+#vzF.vzl{background:none;border:0;padding:0;text-align:left}
+.app>.tabs{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;width:100%;z-index:7;box-sizing:border-box;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
+#vzF{display:none;background:var(--card,var(--el));border:1px dashed var(--ln);border-radius:14px;padding:22px 16px;text-align:center}
+#vzF b{display:block;font:700 calc(19 * var(--u)) Barlow,sans-serif;margin-bottom:4px}
+#vzF p{margin:0 0 14px;color:var(--mut)}
+#vzF .chip{min-height:48px;justify-content:center;margin:4px}
+html[data-role="f"] #vzF,#vzF.vza{display:block}
+#vzF.vza{text-align:left;border-style:solid;border-color:#e0a93b;padding:10px 12px}
+#vzF.vza .line{padding:6px 0}
+html[data-limpo="1"] #vzF{display:none!important}
 .tb{min-height:44px;gap:1px;padding:3px 0;border-radius:8px;font-size:calc(11 * var(--u));font-weight:500}
 .tb svg{width:18px;height:18px}
 .tb.on{background:var(--tabon);box-shadow:inset 0 2px 0 var(--b1)}
@@ -293,6 +334,11 @@ button.status{max-width:none;white-space:nowrap;font-size:calc(12 * var(--u));pa
 .mvol{display:block;width:100%;height:40px;accent-color:#5aa0ff;margin:0 0 6px}
 @media (max-width:340px){header h1{letter-spacing:.03em}button.status{font-size:calc(11 * var(--u))}.xbtn,.eyeb,.eyeb[aria-pressed="true"]{width:34px}}
 
+/* ---- v3.18 ---- */
+html[data-role="f"] [data-go="entrada"], html[data-role="f"] [data-go="saida"], html[data-role="f"] [data-go="orcamento"] { display:none !important; }
+.fnr { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid #2a2f36; flex-wrap:wrap; }
+.fnr:first-child { border-top:0; }
+.tkt { font-variant-numeric:tabular-nums; letter-spacing:.3px; opacity:.75; font-size:calc(12 * var(--u)); }
 /* ---- v3.14 ---- */
 .badge2.ec{background:#4a3270;color:#e6d8ff}
 html[data-tema=ext] .badge2.ec{background:#e4d9f8;color:#3b2468}
@@ -311,7 +357,7 @@ html[data-tema=ext] .sl.n{background:#cfeedb;color:#12502a}html[data-tema=ext] .
 #lock .lbio[hidden]{display:none}
 #lock .lbio:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
 /* ---- v3.11 ---- */
-header .status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+header .status{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 #limpob svg{display:block}
 @media (max-width:340px){header{gap:2px}header .status::after{content:''}}
 .alr{display:block;width:100%;text-align:left;margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid #e0a93b;background:var(--el);color:var(--tx);font:500 calc(16 * var(--u)) Barlow,sans-serif;line-height:1.4;min-height:44px;cursor:pointer}
@@ -363,14 +409,28 @@ html[data-tema=ext] .tb .dot{background:#b57a00}
 html[data-tema=ext] .admt.al span{color:#8a5a00}
 html[data-tema=ext] .vnota{color:var(--mut)}
 html[data-tema=ext] .nbadge{color:#fff;background:#1a4fa8;border-color:#1a4fa8}
+
+/* Logótipo CAR wash & spa: ficheiros locais em assets/ (origem: https://ubbo.pt/wp-content/uploads/2021/05/431498828_919886063469951_8361472129594868308_n-1024x1024-1-jpg.avif, só referência) */
+#bgLogo{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;overflow:hidden}
+#bgLogo.ok{display:block}
+#bgLogo::before{content:"";position:absolute;left:50%;top:42%;width:min(104vw,600px);aspect-ratio:1/1;transform:translate(-50%,-50%);background:url("assets/bg-car-wash-spa.png") center/72% no-repeat;opacity:.1;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 100%);mask-image:radial-gradient(closest-side,#000 60%,transparent 100%)}
+#bgLogo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(11,13,16,0) 0%,rgba(11,13,16,.35) 100%)}
+@media (min-width:700px){#bgLogo::before{width:min(52vw,620px)}}
+html[data-tema=ext] #bgLogo{display:none!important}
+html[data-tema=ext] #bgLogo::after{background:none}
+.app{position:relative;z-index:1}
+.tklogo{display:block;margin:0 auto 8px;width:84px;height:84px;object-fit:contain;background:#fff;border-radius:14px;padding:4px;box-shadow:0 0 0 1px rgba(128,128,128,.35)}
 </style>
 </head>
 <body>
+<div id="bgLogo" aria-hidden="true"></div>
+<script>(function(){try{var i=new Image();i.onload=function(){var b=document.getElementById('bgLogo');if(b)b.className='ok'};i.src='assets/bg-car-wash-spa.png'}catch(e){}})();</script>
 <div class="app">
-  <header><h1>Lavagem</h1><button class="status" id="status">a carregar…</button><span id="eyeslot"></span><button class="xbtn eyeb" id="limpob" aria-pressed="false" aria-label="Ecrã limpo: só o essencial" title="Ecrã limpo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="xbtn eyeb" id="musb" aria-pressed="false" aria-label="Tocar música"></button><button class="xbtn" id="xbtn" aria-label="Sair da aplicação">✕</button></header>
+  <header><h1><span class="tt">Lavagem</span><small id="relogio" aria-label="Hora atual"></small></h1><button class="status" id="status">a carregar…</button><span id="eyeslot"></span><button class="xbtn eyeb" id="limpob" aria-pressed="false" aria-label="Ecrã limpo: só o essencial" title="Ecrã limpo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="xbtn eyeb" id="musb" aria-pressed="false" aria-label="Tocar música"></button><button class="xbtn" id="xbtn" aria-label="Sair da aplicação">✕</button></header>
   <button class="btn in" data-go="entrada">ENTRADA<small>Registar viatura que chegou</small></button>
   <button class="btn orc" data-go="orcamento">ORÇAMENTO<small>Montar valor para o cliente</small></button>
   <button class="btn out" data-go="saida">SAÍDA<small>Receber e entregar</small><span class="badge" id="badge">0</span></button>
+  <div id="vzF" role="status"></div>
   <nav class="tabs" id="tabsHome" aria-label="Navegação principal"></nav>
 </div>
 
@@ -387,6 +447,14 @@ html[data-tema=ext] .nbadge{color:#fff;background:#1a4fa8;border-color:#1a4fa8}
 // v = número da versão · d = data · itens = frases curtas para quem usa a app.
 // =====================================================================
 const NOVIDADES = [
+  {v:'v3.24', d:'30/12/2026', itens:[['N','Logótipo CAR wash & spa: ícone da app, marca de água discreta sem bordas e cabeçalho dos tickets (PNG ao partilhar); offline'],['N','Entrega prevista: Hora X, Hoje/Amanhã automático e resumo; viaturas ordenadas pela hora de entrega'],['C','Texto do WhatsApp sem caracteres inválidos e comprovativo mais completo (com Copiar); Orçamento com total editável e Apagar com Desfazer']]},
+  {v:'v3.23', d:'30/12/2026', itens:[['N','Aviso ao Administrador quando o funcionário marca Pronto (lista e notificação local)'],['N','Hora de fecho automática: 22:00 (23:00 sex/sáb) com aviso'],['A','Fecho do dia mostra só o total faturado da loja']]},
+  {v:'v3.22', d:'30/12/2026', itens:[['N','Cronómetro, hora de entrega (HH:MM + atalhos) e aviso de atraso nas viaturas; no Pronto fica gravado se saiu no prazo'],['N','Relógio digital no cabeçalho, sem apertar os ícones'],['A','Início do funcionário: lista direta e cartão vertical, sem ações de balcão']]},
+  {v:'v3.21', d:'30/12/2026', itens:[['C','Barra das 5 abas sempre fixa em baixo, também para o funcionário'],['N','Funcionário sem viaturas vê um cartão claro, com Atualizar e O meu Histórico'],['A','Com viaturas atribuídas, o Início mostra o resumo e o botão Ver viaturas']]},
+  {v:'v3.20', d:'30/12/2026', itens:[['N','Atribuir a mais de um funcionário: o valor divide-se (partes iguais ou ajustadas pelo Admin) e cada um recebe a % sobre a sua parte'],['A','Loja, Caixa e Calendário contam o valor da viatura uma só vez; Histórico mostra participantes e quota'],['A','Ticket de Saída renovado (talão, tempos, duração, nome da lavagem) e partilha WhatsApp melhorada; funcionário sem ORÇAMENTO']]},
+  {v:'v3.19', d:'30/12/2026', itens:[['N','Cálculo, Histórico e Escala por perfil: o funcionário vê só o seu (leitura); o Admin escolhe o funcionário'],['N','Calendário da escala por funcionário e por dia, com o valor da loja em cada dia'],['A','Stock e Lembretes só para o Admin; tema Dia / Noite; cadeado só nas áreas sensíveis']]},
+  {v:'v3.18', d:'30/12/2026', itens:[['N','Funcionários com código e taxa própria (35, 32 ou 30%), com cálculo por funcionário'],['N','Admin atribui a viatura; o funcionário trabalha a ficha e marca "Pronto (aguarda admin)"'],['N','Ticket por viatura, danos (durante/após) e objetos perdidos com alerta na matrícula']]},
+  {v:'v3.17', d:'30/12/2026', itens:[['N','Vales acima de 50 € exigem justificação escrita para guardar']]},
   {v:'v3.16', d:'27/12/2026', itens:[['N','Valor a cobrar ajustável no registo (sujidade), com o preço base guardado'],['N','"Alterar valor" no Histórico, só em Administração, com nota de auditoria'],['A','Cálculo/Fecho recalcula logo com o valor corrigido']]},
   {v:'v3.15', d:'26/12/2026', itens:[['N','Botão "Administração" no menu Mais, com o mesmo código (e digital, se ativa)'],['A','Cálculo, preços, backup, dados e atualizações só dentro da Administração'],['N','"Sair / Bloquear administração" volta logo à vista de funcionário']]},
   {v:'v3.14', d:'26/12/2026', itens:[['N','Etiqueta "Cliente no centro" nas viaturas, sem mudar a ordem'],['N','Registo de troca de pano / contaminação por visita'],['N','Fecho em 2 passos (conferência e cálculo) e aviso de Vales acima do teto']]},
@@ -447,9 +515,11 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
   window.lvGraca = ms => { graca = Date.now() + Math.min(Math.max(+ms || 0, 0), 600000); marca(); };
   let ult = 0; const toque = () => { const n = Date.now(); if (!lk.classList.contains('on') && n - ult > 10000){ ult = n; marca(); } };
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, toque, {passive:true, capture:true}));
-  let adm = null; window.lvAdm = 0; const lcan = document.getElementById('lcan');
-  const trava = () => { adm = null; lcan.hidden = true; window.lvAdm = 0; try { localStorage.removeItem(KS); } catch(e) {} graca = 0; v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; relogio(); bioUI(); };
-  const abre = () => { const pa = adm; adm = null; lcan.hidden = true; if (pa){ window.lvAdm = Date.now(); setTimeout(pa.ok, 0); } clearInterval(tmr); tmr = null; lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); bioUI(); marca(); if (window.lvAtalho){ const f = window.lvAtalho; window.lvAtalho = null; setTimeout(f, 250); } };
+  let adm = null, papel = ''; window.lvAdm = 0; window.lvRole = ''; const lcan = document.getElementById('lcan');
+  const trava = () => { adm = null; papel = ''; window.lvRole = ''; try { localStorage.removeItem('lv_role'); } catch(e) {} lcan.hidden = true; window.lvAdm = 0; try { localStorage.removeItem(KS); } catch(e) {} graca = 0; v = ''; pinta(); lk.classList.add('on'); area().forEach(x => x.setAttribute('inert', '')); lm.textContent = 'Introduza o código'; relogio(); bioUI(); };
+  const abre = () => { window.lvRole = papel; try { if (papel) localStorage.setItem('lv_role', papel); else localStorage.removeItem('lv_role'); } catch(e) {} papel = ''; if (window.lvRoleMudou) setTimeout(window.lvRoleMudou, 0); const pa = adm; adm = null; lcan.hidden = true; if (pa){ window.lvAdm = Date.now(); setTimeout(pa.ok, 0); } clearInterval(tmr); tmr = null; lk.classList.remove('on'); area().forEach(x => x.removeAttribute('inert')); bioUI(); marca(); if (window.lvAtalho){ const f = window.lvAtalho; window.lvAtalho = null; setTimeout(f, 250); } };
+  window.lvHashF = async (sal, c) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + ':' + c)));
+  window.lvEhAdmin = async c => { const d = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(_s + c))); return d === _h || d === _g; };
   // Administração: reutiliza este mesmo ecrã (mesmo código com SHA-256, mesmo bloqueio e mesma digital opcional)
   window.lvPedirAdmin = (ok, cancel) => {
     if (lk.classList.contains('on')) return;
@@ -540,6 +610,14 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
       volta('', ms); return;
     }
     if (d === _g){ limpa(); bioZera(); ocupado = false; abre(); return; }
+    if (!adm){
+      let fl = []; try { fl = window.lvFuncsLer ? await window.lvFuncsLer() : []; } catch(e) {}
+      for (const f of fl){
+        if (!f || !f.ativo || !f.s || !f.h) continue;
+        let h = ''; try { h = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(f.s + ':' + v))); } catch(e) {}
+        if (h && h === f.h){ limpa(); papel = String(f.id); ocupado = false; abre(); return; }
+      }
+    }
     const o = ler(); o.f++; wrap.classList.add('er');
     if (o.f >= 3){ gravar({f:0, u:Date.now() + 1800000}); bioUI(); volta('', 450); }
     else { gravar({f:o.f, u:0}); volta('Código errado. Restam ' + (3 - o.f) + (3 - o.f === 1 ? ' tentativa.' : ' tentativas.'), 450); }
@@ -558,6 +636,7 @@ const _s = 'lv.k7#Qm2-porto', _h = '3f7dd89b3e7991abc4cfd06e5163ebd7f0e610ab3f68
     else { const g = graca; graca = 0; if (oculto && Date.now() - oculto > 120000 && Date.now() > g) trava(); else if (!lk.classList.contains('on')) marca(); }
   });
   document.addEventListener('lv-bloquear', trava);
+  try { papel = localStorage.getItem('lv_role') || ''; } catch(e) {}
   if (sessOk()) abre(); else trava();
 })();
 
@@ -613,11 +692,26 @@ async function seedServicos(){
 async function refresh(){
   let curso = 0, prontas = 0, parq = 0;
   try {
-    curso = await db.atendimentos.where('estado').anyOf('em_curso','em_espera').count();
-    const pl = await db.atendimentos.where('estado').equals('pronta').toArray(); prontas = pl.length;
-    const ac = await db.atendimentos.where('estado').anyOf('em_curso','em_espera').toArray(); parq = pl.concat(ac).filter(a => a.parque_em).length;
+    const ac = soMeus(await db.atendimentos.where('estado').anyOf('em_curso','em_espera').toArray()); curso = ac.length;
+    const pl = soMeus(await db.atendimentos.where('estado').equals('pronta').toArray()); prontas = pl.length;
+    parq = pl.concat(ac).filter(a => a.parque_em).length;
   } catch(e) {}
-  document.getElementById('status').innerHTML = '<b>' + curso + '</b> em curso · <b>' + prontas + '</b> prontas' + (parq ? ' · <b>' + parq + '</b> 🅿' : '');
+  document.getElementById('status').innerHTML = '<b>' + curso + '</b> em curso · <b>' + prontas + '</b> prontas' + (parq ? ' · <b>' + parq + '</b> 🅿' : '') + (ehFunc() ? ' · 👤 ' + esc(nomeFunc(papelF())) : '');
+  const vz = document.getElementById('vzF');
+  if (vz){
+    if (ehFunc()){
+      let rows = []; try { rows = await cursoRows(); } catch(e) {}
+      rows.sort((x, y) => (x.a.estado === 'pronta') - (y.a.estado === 'pronta') || cmpDue(x.a, y.a));
+      vz.className = rows.length ? 'vzl' : '';
+      vz.innerHTML = rows.length ? rows.map(cartaoCurso).join('')
+        : '<b>Nenhuma viatura atribuída de momento</b><p>Quando o Admin lhe atribuir uma viatura, ela aparece aqui.</p><button class="chip on" data-vz="r">↻ Atualizar</button><button class="chip" data-vz="h">📋 O meu Histórico</button>';
+      tickCron();
+    } else {
+      const av = await avisosAdmin();
+      vz.className = av.length ? 'vza' : '';
+      vz.innerHTML = av.length ? '<b>🔔 Prontas a aguardar entrega (' + av.length + ')</b>' + av.map(x => '<div class="line"><span>' + fmtMat(x.mat) + (x.tk ? ' <small class="tkt">' + esc(x.tk) + '</small>' : '') + ' · 👤 ' + esc(x.func) + ' · ' + hhmm(x.t) + '</span><button class="lnk" data-vz="avok" data-v="' + esc(x.id) + '">Visto</button></div>').join('') + (('Notification' in window && Notification.permission === 'default') ? '<button class="chip" data-vz="notif">🔔 Ativar notificações</button>' : '') : '';
+    }
+  }
   const b = document.getElementById('badge'), n = curso + prontas;
   b.textContent = n; b.style.display = n ? 'block' : 'none';
   try { const al = await alertasInfo(); ALT = al.total || 0; } catch(e) {}
@@ -625,6 +719,19 @@ async function refresh(){
   const th = document.getElementById('tabsHome'); if (th) th.innerHTML = tabsHtml('inicio').replace(/^<nav[^>]*>|<\/nav>$/g, '');
 }
 
+document.getElementById('vzF').addEventListener('click', e => {
+  const b = e.target.closest('[data-p],[data-pu],[data-dnopen],[data-obopen],[data-g2]'); if (!b) return;
+  window.__home = true; setTimeout(() => { window.__home = false; }, 1500);
+  const c = b.cloneNode(true); c.style.display = 'none'; sheet.appendChild(c); c.click(); c.remove();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vz]'); if (!b) return;
+  const k = b.dataset.vz;
+  if (k === 'r'){ refresh().then(() => msg('Atualizado.')); }
+  else if (k === 'avok'){ if (ehFunc()) return; getCfg('avisos_admin', []).then(l => setCfg('avisos_admin', (l || []).filter(x => x && x.id !== b.dataset.v))).then(() => refresh()); }
+  else if (k === 'notif'){ try { Notification.requestPermission().then(() => refresh()); } catch(err) {} }
+  else if (k === 'h'){ try { irTab('hist'); } catch(err) {} }
+});
 // ---------- Painel inferior ----------
 const scrim = document.getElementById('scrim'), sheet = document.getElementById('sheet');
 const TEXTOS = {
@@ -695,10 +802,26 @@ sheet.addEventListener('click', e => {
 const flow = document.getElementById('flow'), toast = document.getElementById('toast');
 const MARCAS = ['Renault','Peugeot','Citroën','VW','BMW','Mercedes','Audi','Toyota','Opel','Seat','Ford','Fiat'];
 const CORES = [['Branco','#f2f2f2'],['Preto','#111'],['Cinza','#7b828c'],['Prata','#c3c8cf'],['Azul','#2f6fdc'],['Vermelho','#d62f32'],['Verde','#2e8b4a'],['Bege','#c9b48a'],['Amarelo','#e8c32a']];
-const PREV = [['Hoje',0],['+1h30',1.5],['+2 h',2],['+4 h',4],['Amanhã',24]];
+const PREV = [['Sem hora',0],['+30m',0.5],['+1h',1],['+2h',2],['+4h',4]];
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const prevMs = ent => { if (!E || !/^\d{2}:\d{2}$/.test(E.pt || '')) return null; const d = new Date(Math.max(ent || 0, Date.now())); d.setHours(Number(E.pt.slice(0, 2)), Number(E.pt.slice(3)), 0, 0); if (E.tom) d.setDate(d.getDate() + 1); return d.getTime(); };
+const prevRes = () => { if (!E || !E.pt) return 'Entrega prevista: sem hora'; const ms = prevMs(Date.now()); return 'Entrega prevista: ' + E.pt + ' · ' + (E.tom ? 'Amanhã' : 'Hoje') + (ms && ms < Date.now() ? ' (já passou)' : ''); };
+function pintaPrev(){
+  if (!flow) return;
+  flow.querySelectorAll('[data-f="prev"]').forEach(c => c.classList.toggle('on', E.pm === 'chip' ? Number(c.dataset.v) === E.prev : (Number(c.dataset.v) === 0 && !E.pt)));
+  const hx = flow.querySelector('[data-f="horax"]'); if (hx) hx.classList.toggle('on', E.pm === 'x');
+  const tm = flow.querySelector('[data-f="tom"]'); if (tm){ tm.classList.toggle('on', !!E.tom); tm.textContent = E.tom ? 'Amanhã ✓' : 'Hoje'; tm.hidden = !E.pt; }
+  const rs = document.getElementById('prevres'); if (rs) rs.textContent = prevRes();
+  const ip = document.getElementById('prevh'); if (ip && document.activeElement !== ip) ip.value = E.pt || '';
+  try { rascAgenda(); } catch(e) {}
+}
+const ptMs = (pt, ent) => { if (!/^\d{2}:\d{2}$/.test(pt || '')) return null; const base = Math.max(ent, Date.now()), d = new Date(base); d.setHours(Number(pt.slice(0, 2)), Number(pt.slice(3)), 0, 0); let t = d.getTime(); if (t < base - 60000) t += 86400000; return t; };
 let E = null;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtMat = m => { m = String(m == null ? '' : m); return esc(m.length > 4 ? m.slice(0,2)+'-'+m.slice(2,4)+'-'+m.slice(4) : m.length > 2 ? m.slice(0,2)+'-'+m.slice(2) : m); };
+const EM = {ok:'\u2705', car:'\uD83D\uDE97', car2:'\uD83D\uDE98', user:'\uD83D\uDC64', euro:'\uD83D\uDCB6', bag:'\uD83C\uDF92', pray:'\uD83D\uDE4F', tk:'\uD83C\uDFAB', cam:'\uD83D\uDCF7', clock:'\uD83D\uDD52', warn:'\u26A0\uFE0F', bul:'\u2022', sep:'\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501'};
+// remove surrogates soltos (evita "\uFFFD" no WhatsApp) e normaliza; as quebras de linha ficam como \n reais
+const waSafe = t => String(t == null ? '' : t).replace(/\r\n?/g, '\n').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, '').replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1').normalize('NFC');
 const eurR = n => n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
 let PRIV = false, ADM = false;
 const eur = n => (PRIV && ADM) ? '•••• €' : eurR(n);
@@ -731,7 +854,9 @@ const temSrv = () => E.srv.size > 0 || (E.extra || []).some(x => x.preco > 0);
 function msg(t){ toast.textContent = t; toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 2600); }
 
 async function startEntrada(){
-  ADM = false;
+  if (ehFunc()){ msg('Só o Administrador regista entradas.'); return; }
+  if (!admOk()){ const ar = arguments; return window.lvPedirAdmin && window.lvPedirAdmin(() => startEntrada.apply(null, ar), null); }
+  admToca(); ADM = false;
   const sv = (await db.servicos.toArray()).filter(s => s.ativo).sort(ordSrv);
   let xrl = XR_DEF;
   try { const c = await getCfg('extras_rapidos', null); if (Array.isArray(c)) xrl = c.filter(x => x && x.id && x.nome && isFinite(x.preco)); } catch(e) {}
@@ -748,7 +873,8 @@ async function startEntrada(){
       if (srv.length || xr.length) ult = {srv, xr, grupo: lv && typeof lv.grupo === 'number' ? lv.grupo : null};
     }
   } catch(e) {}
-  E = {ult, med, xrl, xr:new Set(), step:1, grupo:0, nota:'', mat:'', marca:'', modelo:'', cor:'', srv:new Set(), nome:'', tel:'', prev:0, known:null, servicos:sv, fotos:[], vc:''};
+  E = {ult, med, xrl, xr:new Set(), step:1, grupo:0, nota:'', mat:'', marca:'', modelo:'', cor:'', srv:new Set(), nome:'', tel:'', prev:0, pt:'', tom:false, pm:'', known:null, servicos:sv, fotos:[], vc:'', fn:''};
+  FUNCS = await getFuncs(); E.fns = []; try { const lf = (localStorage.getItem('lv_fn') || '').split(',').filter(i => i === 'adm' || FUNCS.some(f => f.ativo && f.id === i)); E.fns = lf.filter((i, k) => lf.indexOf(i) === k); } catch(e) {}
   flow.classList.add('on'); render();
 }
 
@@ -773,14 +899,15 @@ function render(){
     const t = total();
     b = '<h2>Serviço</h2><div class="sum"><b>'+fmtMat(E.mat)+'</b> · '+esc(E.marca)+' '+esc(E.modelo)+(E.cor?' · '+E.cor:'')+' <button class="lnk" data-f="edit">Editar</button></div>' +
       '<div class="lbl" style="margin-top:0">Grupo da viatura</div><div class="chips">' + GRUPOS.map((g,i) => '<button class="chip'+(E.grupo===i?' on':'')+'" data-f="grupo" data-v="'+i+'">'+g[0]+'</button>').join('') + '</div>' +
+      (FUNCS.some(f => f.ativo) ? '<div class="lbl">Atribuir a</div><div class="chips">' + [{id:'adm', nome:'Admin/dono'}].concat(FUNCS.filter(f => f.ativo)).map(f => '<button class="chip' + (E.fns.indexOf(f.id) >= 0 ? ' on' : '') + '" data-f="fn" aria-pressed="' + (E.fns.indexOf(f.id) >= 0) + '" data-v="' + esc(f.id) + '">' + esc(f.nome) + '</button>').join('') + '</div>' + (E.fns.length > 1 ? '<small class="lbl" style="margin:0">Valor dividido em partes iguais (' + E.fns.map(nomeFunc).map(esc).join(' + ') + '). O Admin pode ajustar depois no Histórico.</small>' : '<small class="lbl" style="margin:0">Toque em mais de um para dividir o valor.</small>') : '') +
       '<div class="lbl">Serviços' + (E.ult ? ' <button class="lnk" data-f="rep">↻ Repetir última</button>' : '') + '</div><div class="chips">' + E.servicos.filter(x => x.tipo !== 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' +
       (E.servicos.some(x => x.tipo === 'adicional') ? '<div class="lbl">Adicionais</div><div class="chips">' + E.servicos.filter(x => x.tipo === 'adicional').map(x => chipSrv(x, E.grupo, E.srv.has(x.id), 'data-f="srv" data-v="'+x.id+'"')).join('') + '</div>' : '') +
       '<div class="lbl lmpx">Extras rápidos <button class="lnk" data-f="xedit">Editar</button></div><div class="chips xrq lmpx" aria-label="Extras rápidos">' + ((E.xrl || []).length ? E.xrl.map(x => '<button class="chip' + (E.xr.has(x.id) ? ' on' : '') + '" data-f="xr" data-v="' + esc(x.id) + '">+' + (x.preco % 1 ? eur(x.preco) : x.preco + ' €') + ' ' + esc(x.nome) + '</button>').join('') : '<small class="lbl" style="margin:0">Sem extras. Toque em Editar.</small>') + '</div>' +
-      (E.extra && E.extra.length ? '<div class="sum" style="margin-top:12px">Do orçamento:' + E.extra.map(x => '<div class="line"><span>' + esc(x.descricao) + '</span><span>' + eur(x.preco) + '</span></div>').join('') + '</div>' : '') + '<div class="lbl">Valor a cobrar (opcional)</div><input class="t" id="vcob" inputmode="decimal" placeholder="' + (t ? 'Base: ' + campo(t) + ' €' : 'Igual ao total') + '" value="' + esc(E.vc || '') + '" aria-label="Valor a cobrar, ajustável pela sujidade"><small class="lbl" id="vcnt" style="margin:0"></small><div class="lbl lmpx">Entrega prevista</div><div class="chips lmpx">' + PREV.map(p => '<button class="chip'+(E.prev===p[1]?' on':'')+'" data-f="prev" data-v="'+p[1]+'">'+p[0]+'</button>').join('') + '</div>' +
+      (E.extra && E.extra.length ? '<div class="sum" style="margin-top:12px">Do orçamento:' + E.extra.map(x => '<div class="line"><span>' + esc(x.descricao) + '</span><span>' + eur(x.preco) + '</span></div>').join('') + '</div>' : '') + '<div class="lbl">Valor a cobrar (opcional)</div><input class="t" id="vcob" inputmode="decimal" placeholder="' + (t ? 'Base: ' + campo(t) + ' €' : 'Igual ao total') + '" value="' + esc(E.vc || '') + '" aria-label="Valor a cobrar, ajustável pela sujidade"><small class="lbl" id="vcnt" style="margin:0"></small><div class="lbl lmpx">Entrega prevista</div><div class="chips lmpx">' + PREV.map(p => '<button class="chip'+((E.pm === 'chip' ? E.prev === p[1] : (p[1] === 0 && !E.pt)) ? ' on' : '')+'" data-f="prev" data-v="'+p[1]+'">'+p[0]+'</button>').join('') + '<button class="chip' + (E.pm === 'x' ? ' on' : '') + '" data-f="horax">🕒 Hora X</button><button class="chip' + (E.tom ? ' on' : '') + '" data-f="tom"' + (E.pt ? '' : ' hidden') + '>' + (E.tom ? 'Amanhã ✓' : 'Hoje') + '</button></div><div class="lbl lmpx" id="prevres" style="margin:4px 0 0">' + prevRes() + '</div><div class="line lmpx" style="margin-top:6px"><span>Hora prevista (HH:MM)</span><input class="t" type="time" id="prevh" value="' + esc(E.pt || '') + '" aria-label="Hora prevista de entrega" style="width:auto;margin:0;height:44px"></div>' +
       '<div class="lbl lmpx">Observações (opcional)</div><input class="t lmpx" id="obs" placeholder="Ex.: risco no pára-choques, objeto no banco" value="'+esc(E.obs)+'" aria-label="Observações">' +
       '<details class="lmpx"'+(E.dt?' open':'')+'><summary class="lbl">Data e hora da entrada (opcional)</summary><input class="t" type="datetime-local" id="edt" value="'+(E.dt?dtl(E.dt):'')+'" max="'+dtl(Date.now())+'" aria-label="Data e hora da entrada"><small class="lbl" style="margin:0">Vazio = agora. Use só para registar uma viatura de outro dia.</small></details>' +
       '<details class="lmpx"'+(E.nome||E.tel?' open':'')+'><summary class="lbl">Cliente (opcional)</summary><input class="t" id="nome" placeholder="Nome" value="'+esc(E.nome)+'" aria-label="Nome do cliente"><input class="t" id="tel" type="tel" placeholder="Telemóvel" value="'+esc(E.tel)+'" aria-label="Telemóvel"></details>' + (foraN(totalCob(), E.med) ? '<p class="warn">⚠ Valor fora do normal.</p>' : '');
-    btn = '<button class="go" id="next" data-f="reg"'+(temSrv()?'':' disabled')+'>REGISTAR ENTRADA'+(totalCob()?' · '+eur(totalCob()):'')+'</button><button class="lnk lmpx" style="height:48px" data-f="fotos">📷 Adicionar fotos (opcional)</button>';
+    btn = '<button class="go" id="next" data-f="reg"'+(temSrv() && ((E.fns && E.fns.length) || !FUNCS.some(f => f.ativo)) ? '' : ' disabled')+'>' + (temSrv() && !(E.fns && E.fns.length) && FUNCS.some(f => f.ativo) ? 'ESCOLHA A QUEM ATRIBUIR' : 'REGISTAR ENTRADA')+''+(totalCob()?' · '+eur(totalCob()):'')+'</button><button class="lnk lmpx" style="height:48px" data-f="fotos">📷 Adicionar fotos (opcional)</button>';
   }
   ENT = true;
   flow.innerHTML = '<div class="fh"><button class="back" data-f="back" aria-label="Voltar">←</button><div class="prog">'+[1,2,3,4].map(i => '<i class="'+(i<=s?'on':'')+'"></i>').join('')+'</div></div><div class="fb">'+b+'</div>'+btn;
@@ -812,7 +939,7 @@ async function upd1(){
   if (m !== E.mat || E.step !== 1) return;
   h.innerHTML = '<div class="hint"><b>'+esc(v.marca)+' '+esc(v.modelo)+'</b>'+(v.cor?' · '+esc(v.cor):'')+'<br>Já cá esteve'+(last?' em '+new Date(last.entrada_em).toLocaleDateString('pt-PT'):'')+'. Dados e serviços preenchidos.</div>';
   nx.textContent = 'CONFIRMAR VIATURA';
-  try { const al = await avisoViatura(v); if (al && m === E.mat && E.step === 1){ const h2 = document.getElementById('hint'); if (h2) h2.insertAdjacentHTML('beforeend', '<button class="alr" data-f="avis">⚠ Tem nota/avaria anterior · Ver</button>'); } } catch(e) {}
+  try { const al = await avisoViatura(v); if (al && m === E.mat && E.step === 1){ const h2 = document.getElementById('hint'); if (h2) h2.insertAdjacentHTML('beforeend', '<button class="alr" data-f="avis">⚠ Tem nota, avaria, dano ou objeto guardado · Ver</button>'); } } catch(e) {}
 }
 async function avisoViatura(v){
   const nota = String(v.notas || '').trim();
@@ -824,7 +951,9 @@ async function avisoViatura(v){
     const fs = await db.fotos.where('atendimento_id').equals(a.id).toArray();
     for (const f of fs){ const l = await db.avarias.where('foto_id').equals(f.id).toArray(); l.forEach(q => av.push({tipo:q.tipo, descricao:q.descricao, posicao:f.posicao, aid:a.id, t:a.entrada_em})); }
   }
-  return (nota || obs.length || av.length) ? {nota:nota, obs:obs, av:av} : null;
+  const dn = [], ob = [];
+  ats.forEach(a => { (Array.isArray(a.danos) ? a.danos : []).forEach(d => { if (d && d.estado === 'aberto') dn.push({t:d.t, fase:d.fase, desc:d.desc}); }); (Array.isArray(a.objetos) ? a.objetos : []).forEach(o => { if (o && o.estado === 'guardado') ob.push({t:o.t, desc:o.desc, local:o.local}); }); });
+  return (nota || obs.length || av.length || dn.length || ob.length) ? {nota:nota, obs:obs, av:av, dn:dn, ob:ob} : null;
 }
 async function verAvisoViatura(){
   const v = E && E.known; if (!v) return;
@@ -834,6 +963,8 @@ async function verAvisoViatura(){
   sheet.innerHTML = '<h2>' + fmtMat(v.matricula) + '</h2>' +
     (al.nota ? '<div class="lbl" style="margin-top:0">Nota da viatura</div><div class="sum">' + esc(al.nota) + '</div>' : '') +
     (al.obs.length ? '<div class="lbl">Observações anteriores</div><div class="sum">' + al.obs.map(o => '<div class="line"><span>' + esc(o.x) + '</span><small>' + dt(o.t) + '</small></div>').join('') + '</div>' : '') +
+    (al.dn.length ? '<div class="lbl">Danos em aberto (durante/após a lavagem)</div><div class="sum">' + al.dn.map(x => '<div class="line"><span>' + esc(x.desc) + '</span><small>' + (x.fase === 'apos' ? 'após' : 'durante') + ' · ' + dt(x.t) + '</small></div>').join('') + '</div>' : '') +
+    (al.ob.length ? '<div class="lbl">Objetos guardados</div><div class="sum">' + al.ob.map(x => '<div class="line"><span>' + esc(x.desc) + (x.local ? ' · ' + esc(x.local) : '') + '</span><small>' + dt(x.t) + '</small></div>').join('') + '</div>' : '') +
     (al.av.length ? '<div class="lbl">Avarias assinaladas</div><div class="sum">' + al.av.map(x => '<div class="line"><span>' + esc(x.tipo || 'Avaria') + (x.descricao ? ' · ' + esc(x.descricao) : '') + '</span><small>' + esc(nomePos(x.posicao)) + ' · ' + dt(x.t) + '</small></div>').join('') + '</div>' +
       aids.map(id => '<button class="wide" data-g2="' + esc(id) + '">📷 Ver fotos de ' + dt((al.av.find(x => x.aid === id) || {}).t) + '</button>').join('') : '') +
     '<button data-a="fechar">Fechar</button>';
@@ -848,9 +979,13 @@ flow.addEventListener('input', e => {
     const m = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     if (E.known){ E.known = null; E.marca = E.modelo = E.cor = ''; E.nota = ''; E.srv = new Set(); E.grupo = 0; }
     E.mat = m; e.target.value = fmtMat(m); upd1();
+  } else if (id === 'prevh'){
+    E.pt = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : ''; E.prev = 0; E.pm = E.pt ? 'x' : '';
+    if (E.pt){ const n = new Date(); E.tom = (Number(E.pt.slice(0, 2)) * 60 + Number(E.pt.slice(3))) < (n.getHours() * 60 + n.getMinutes()); } else E.tom = false;
+    pintaPrev();
   } else if (id === 'vcob'){
     E.vc = e.target.value.slice(0, 9); vcNota();
-    const nx = document.getElementById('next'); if (nx && nx.dataset.f === 'reg') nx.textContent = 'REGISTAR ENTRADA' + (totalCob() ? ' · ' + eur(totalCob()) : '');
+    const nx = document.getElementById('next'); if (nx && nx.dataset.f === 'reg' && !nx.disabled) nx.textContent = 'REGISTAR ENTRADA' + (totalCob() ? ' · ' + eur(totalCob()) : '');
   } else if (id === 'marca' || id === 'modelo' || id === 'nome' || id === 'tel' || id === 'obs' || id === 'nota'){
     E[id] = e.target.value;
     if (id === 'marca'){ const nx = document.getElementById('next'); if (nx) nx.disabled = !E.marca.trim(); }
@@ -867,12 +1002,15 @@ flow.addEventListener('click', e => {
   else if (f === 'marca') E.marca = (E.marca === v ? '' : v);
   else if (f === 'cor') E.cor = (E.cor === v ? '' : v);
   else if (f === 'srv'){ if (E.srv.has(v)) E.srv.delete(v); else E.srv.add(v); }
-  else if (f === 'prev') E.prev = Number(v);
+  else if (f === 'prev'){ E.prev = Number(v); if (E.prev > 0){ const t = Date.now() + E.prev * 3600000; E.pt = hhmm(t); E.tom = new Date(t).getDate() !== new Date().getDate(); E.pm = 'chip'; } else { E.pt = ''; E.tom = false; E.pm = ''; } pintaPrev(); return; }
+  else if (f === 'horax'){ E.pm = 'x'; E.prev = 0; if (!E.pt){ E.pt = hhmm(Date.now() + 3600000); E.tom = new Date(Date.now() + 3600000).getDate() !== new Date().getDate(); } pintaPrev(); const ip = document.getElementById('prevh'); if (ip){ ip.focus(); try { if (ip.showPicker) ip.showPicker(); } catch(err) {} } return; }
+  else if (f === 'tom'){ if (!E.pt) return; E.tom = !E.tom; pintaPrev(); return; }
   else if (f === 'xr'){ if (E.xr.has(v)) E.xr.delete(v); else E.xr.add(v); }
   else if (f === 'xedit') return editarExtras();
   else if (f === 'rep'){ E.srv = new Set(E.ult.srv); E.xr = new Set(E.ult.xr); if (!E.known && E.ult.grupo !== null) E.grupo = E.ult.grupo; }
   else if (f === 'fotos') E.step = 4;
   else if (f === 'grupo'){ E.grupo = Number(v); render(); }
+  else if (f === 'fn'){ const i = String(v || ''), k = (E.fns || []).indexOf(i); E.fns = (E.fns || []).slice(); if (k >= 0) E.fns.splice(k, 1); else if (E.fns.length < 6) E.fns.push(i); try { localStorage.setItem('lv_fn', E.fns.join(',')); } catch(e) {} }
   else if (f === 'avis') return verAvisoViatura();
   else if (f === 'ocr') return lerMatricula();
   else if (f === 'ocrpick'){ E.mat = String(v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8); E.known = null; E.ocrPend = false; render(); const el = document.getElementById('ocrst'); if (el) el.textContent = '✓ Matrícula confirmada.'; }
@@ -899,8 +1037,8 @@ async function registarX(){
     if (E.nome.trim() || E.tel.trim()){ cid = uid(); snap.cidNovo = cid; await db.clientes.add({id:cid, nome:E.nome.trim(), telemovel:E.tel.trim(), notas:'', criado_em:now}); }
     if (v) await db.viaturas.update(v.id, Object.assign({cliente_id:cid}, dados));
     else { v = Object.assign({id:uid(), matricula:E.mat, cliente_id:cid, notas:'', criado_em:now}, dados); await db.viaturas.add(v); }
-    const sel = E.servicos.filter(s => E.srv.has(s.id)), aid = uid();
-    await db.atendimentos.add({id:aid, viatura_id:v.id, cliente_id:cid, estado:'em_curso', km:null, observacoes:(E.obs || '').trim(), entrada_em:ent, previsao_em:E.prev ? Math.max(ent, now) + E.prev*3600000 : null, saida_em:null, valor_orcado:totalCob(), valor_base:(vcVal() > 0 && Math.abs(vcVal() - total()) > 0.004 ? total() : null), valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:!E.fotos.length});
+    const sel = E.servicos.filter(s => E.srv.has(s.id)), aid = uid(), tk = await novoTicket();
+    await db.atendimentos.add({id:aid, func_id:((E.fns && E.fns[0]) || 'adm'), func_ids:((E.fns && E.fns.length) ? E.fns.slice() : ['adm']), ticket_id:tk, danos:[], objetos:[], viatura_id:v.id, cliente_id:cid, estado:'em_curso', km:null, observacoes:(E.obs || '').trim(), entrada_em:ent, previsao_em:(prevMs(ent) || (E.prev ? Math.max(ent, now) + E.prev*3600000 : null)), prev_amanha:!!(E.pt && E.tom), prev_dia:(prevMs(ent) ? diaKey(new Date(prevMs(ent))) : null), saida_em:null, valor_orcado:totalCob(), valor_base:(vcVal() > 0 && Math.abs(vcVal() - total()) > 0.004 ? total() : null), valor_final:null, valor_recebido:null, forma_pagamento:null, sem_fotos:!E.fotos.length});
     await db.atendimento_servicos.bulkAdd(sel.map(s => ({id:uid(), atendimento_id:aid, servico_id:s.id, descricao:s.nome, preco:precoG(s, E.grupo), quantidade:1})));
     const ext = E.extra || [];
     if (ext.length) await db.atendimento_servicos.bulkAdd(ext.map(x => ({id:uid(), atendimento_id:aid, servico_id:null, descricao:x.descricao, preco:x.preco, quantidade:1})));
@@ -927,7 +1065,7 @@ async function registarX(){
       if (snap.orc) await db.orcamentos.update(snap.orc.id, {estado:snap.orc.estado, atendimento_id:snap.orc.atendimento_id});
       scrim.classList.remove('on'); await refresh(); msg('Entrada desfeita.');
     }), 60);
-    sucesso({mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, srv:sel.concat((E.extra || []).map(x => ({nome:x.descricao})), xs.map(x => ({nome:x.nome}))), tot:totalCob(), tel:E.tel, nome:E.nome, quando:now, fotos:fotos});
+    sucesso({mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, srv:sel.concat((E.extra || []).map(x => ({nome:x.descricao})), xs.map(x => ({nome:x.nome}))), tot:totalCob(), tel:E.tel, nome:E.nome, quando:now, fotos:fotos, ticket:tk, loja:String(await getCfg('nome_loja', '') || '').trim(), prev:((await db.atendimentos.get(aid)) || {}).previsao_em || null});
   } catch(err) { msg('Não foi possível guardar. Tente outra vez.'); }
 }
 
@@ -963,9 +1101,74 @@ sheet.addEventListener('click', async e => {
     XE = null; scrim.classList.remove('on'); if (XEE && E) render(); msg('Extras guardados.');
   }
 });
+// ---------- Funcionários (Administração) ----------
+async function htmlFunc(){
+  FUNCS = await getFuncs(); const pct = await getCfg('pct_calculo', 35);
+  const tx = (id, cur) => TAXAS.map(t => '<button class="chip' + (cur === t ? ' on' : '') + '" data-ad="ftaxa" data-v="' + esc(id) + '|' + t + '">' + t + '%</button>').join('');
+  return hdrA('Funcionários', 'menu') + '<div class="fb"><div class="lbl" style="margin-top:0">Admin/dono</div><div class="sum"><div class="fnr"><span>Taxa</span><span class="chips" style="margin:0">' + tx('adm', pct) + '</span></div></div>' +
+    '<div class="lbl vl">Funcionários<button class="lnk" data-ad="fnovo">+ Funcionário</button></div>' +
+    (FUNCS.length ? '<div class="sum">' + FUNCS.map(f => '<div class="fnr"><span><b>' + esc(f.nome) + '</b> <small>' + (f.ativo ? 'Ativo' : 'Desativado') + '</small></span><span class="chips" style="margin:0">' + tx(f.id, f.taxa) + '</span><span><button class="chip" data-ad="fativo" data-v="' + esc(f.id) + '">' + (f.ativo ? 'Desativar' : 'Ativar') + '</button><button class="chip" data-ad="fcod" data-v="' + esc(f.id) + '">Código</button><button class="chip" data-ad="fdel" data-v="' + esc(f.id) + '">' + (A.conf === 'f' + f.id ? 'Remover?' : 'Remover') + '</button></span></div>').join('') + '</div>'
+      : '<div class="sum"><span class="lbl" style="margin:0">Ainda sem funcionários. Toque em + Funcionário.</span></div>') +
+    '<p class="lbl">Cada funcionário entra com o seu código na mesma ecrã de bloqueio. Só vê as viaturas que lhe forem atribuídas e não acede à Administração. Os códigos ficam guardados apenas como hash com sal. Remover um funcionário mantém o histórico das suas viaturas.</p></div>';
+}
+let FS = null;
+const fraco = c => /^(\d)\1+$/.test(c) || '0123456789'.indexOf(c) >= 0 || '9876543210'.indexOf(c) >= 0;
+function abrirFunc(modo, id){
+  const f = FUNCS.find(x => x.id === id);
+  if (modo === 'cod' && !f) return;
+  FS = {modo:modo, id:id, taxa:35};
+  sheet.innerHTML = '<h2>' + (modo === 'novo' ? 'Novo funcionário' : 'Novo código · ' + esc(f.nome)) + '</h2>' +
+    (modo === 'novo' ? '<div class="lbl" style="margin-top:0">Nome</div><input class="t" id="fsnome" maxlength="30" placeholder="Nome do funcionário" aria-label="Nome do funcionário"><div class="lbl">Taxa</div><div class="chips" id="fstx">' + TAXAS.map(t => '<button class="chip' + (t === 35 ? ' on' : '') + '" data-fst="' + t + '">' + t + '%</button>').join('') + '</div>' : '') +
+    '<div class="lbl">Código (4 a 6 dígitos)</div><input class="t" id="fscod" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" aria-label="Código do funcionário">' +
+    '<small class="lbl" style="margin:4px 0 0">Não use o código do Admin nem sequências simples. O código fica guardado só como hash.</small>' +
+    '<button class="go blue sm" style="width:100%;margin-top:12px" data-fs="save">GUARDAR</button><button data-fs="cancel">Cancelar</button>';
+  scrim.classList.add('on'); setTimeout(() => { const i = document.getElementById(modo === 'novo' ? 'fsnome' : 'fscod'); if (i) i.focus(); }, 60);
+}
+sheet.addEventListener('click', async e => {
+  if (!FS) return;
+  const ch = e.target.closest('[data-fst]'); if (ch){ FS.taxa = Number(ch.dataset.fst); sheet.querySelectorAll('[data-fst]').forEach(x => x.classList.toggle('on', x === ch)); return; }
+  const b = e.target.closest('[data-fs]'); if (!b) return;
+  if (b.dataset.fs === 'cancel'){ FS = null; scrim.classList.remove('on'); return; }
+  if (!admOk()){ FS = null; scrim.classList.remove('on'); return msg('Administração bloqueada.'); }
+  const el = document.getElementById('fscod'), c = el ? el.value : '', nome = (document.getElementById('fsnome') || {value:''}).value.trim().slice(0, 30);
+  if (FS.modo === 'novo' && nome.length < 2) return msg('Escreva o nome.');
+  if (!/^\d{4,6}$/.test(c)) return msg('O código tem 4 a 6 dígitos.');
+  if (fraco(c)) return msg('Código demasiado simples. Escolha outro.');
+  try {
+    if (window.lvEhAdmin && await window.lvEhAdmin(c)) return msg('Esse código não pode ser usado.');
+    const fl = await getFuncs();
+    if (FS.modo === 'novo' && fl.some(o => o.nome.toLowerCase() === nome.toLowerCase())) return msg('Já existe um funcionário com esse nome.');
+    for (const o of fl){ if (o.id === FS.id || !o.s || !o.h) continue; if (await window.lvHashF(o.s, c) === o.h) return msg('Esse código já está em uso.'); }
+    const rb = new Uint8Array(12); crypto.getRandomValues(rb); const sal = Array.from(rb).map(x => x.toString(16).padStart(2, '0')).join(''), h = await window.lvHashF(sal, c);
+    if (FS.modo === 'novo') fl.push({id:uid(), nome:nome, taxa:FS.taxa, ativo:true, s:sal, h:h});
+    else { const q = fl.find(o => o.id === FS.id); if (!q) throw new Error('x'); q.s = sal; q.h = h; }
+    await setCfg('funcs', fl);
+  } catch(err) { return msg('Não foi possível guardar.'); }
+  if (el) el.value = '';
+  FS = null; scrim.classList.remove('on'); msg('Guardado.'); if (A) renderA(true);
+});
+async function fMuda(fn){ if (!admOk()) return admPede(); try { const fl = await getFuncs(); fn(fl); await setCfg('funcs', fl); } catch(e) { return msg('Não foi possível guardar.'); } if (A) renderA(true); }
+function fAtivo(id){ fMuda(fl => { const f = fl.find(x => x.id === id); if (f) f.ativo = !f.ativo; }); }
+async function fTaxa(v){
+  const q = String(v || '').split('|'), t = Number(q[1]); if (TAXAS.indexOf(t) < 0) return;
+  if (q[0] === 'adm'){ if (!admOk()) return admPede(); try { await setCfg('pct_calculo', t); } catch(e) { return msg('Não foi possível guardar.'); } if (A) renderA(true); return; }
+  fMuda(fl => { const f = fl.find(x => x.id === q[0]); if (f) f.taxa = t; });
+}
+function fRemover(id){ fMuda(fl => { const i = fl.findIndex(x => x.id === id); if (i >= 0) fl.splice(i, 1); }); }
 // ---------- Vales (isolados; descontados depois da percentagem) ----------
+const VALE_JUST = 50;
+sheet.addEventListener('click', e => { const b = e.target.closest('[data-vf]'); if (!b) return; VFN = b.dataset.vf; sheet.querySelectorAll('[data-vf]').forEach(x => x.classList.toggle('on', x === b)); });
+function valeJustUI(){
+  const v = document.getElementById('valv'), l = document.getElementById('valnl'), n = document.getElementById('valn'); if (!v || !l || !n) return;
+  const j = (valEur(v.value) || 0) > VALE_JUST;
+  l.textContent = j ? 'Justificação (obrigatória acima de ' + VALE_JUST + ' €)' : 'Nota (opcional)';
+  n.placeholder = j ? 'Ex.: adiantamento do mês, avaria do carro' : 'Ex.: adiantamento';
+}
+sheet.addEventListener('input', e => { if (e.target && e.target.id === 'valv') valeJustUI(); });
+let VFN = 'adm';
 function novoVale(){
-  sheet.innerHTML = '<h2>Novo vale</h2><div class="lbl" style="margin-top:0">Valor (€)</div><input class="t money" id="valv" inputmode="decimal" placeholder="0" aria-label="Valor do vale em euros"><div class="lbl">Nota (opcional)</div><input class="t" id="valn" maxlength="40" placeholder="Ex.: adiantamento" aria-label="Nota do vale"><button class="go blue sm" style="width:100%;margin-top:12px" data-vl="save">GUARDAR VALE</button><button data-vl="cancel">Cancelar</button>';
+  VFN = 'adm';
+  sheet.innerHTML = '<h2>Novo vale</h2>' + (FUNCS.some(f => f.ativo) ? '<div class="lbl" style="margin-top:0">Funcionário</div><div class="chips">' + [{id:'adm', nome:'Admin/dono'}].concat(FUNCS.filter(f => f.ativo)).map(f => '<button class="chip' + (f.id === 'adm' ? ' on' : '') + '" data-vf="' + esc(f.id) + '">' + esc(f.nome) + '</button>').join('') + '</div>' : '') + '<div class="lbl"' + (FUNCS.some(f => f.ativo) ? '' : ' style="margin-top:0"') + '>Valor (€)</div><input class="t money" id="valv" inputmode="decimal" placeholder="0" aria-label="Valor do vale em euros"><div class="lbl" id="valnl">Nota (opcional)</div><input class="t" id="valn" maxlength="80" placeholder="Ex.: adiantamento" aria-label="Nota do vale"><button class="go blue sm" style="width:100%;margin-top:12px" data-vl="save">GUARDAR VALE</button><button data-vl="cancel">Cancelar</button>';
   scrim.classList.add('on'); setTimeout(() => { const i = document.getElementById('valv'); if (i) i.focus(); }, 60);
 }
 sheet.addEventListener('click', async e => {
@@ -973,9 +1176,11 @@ sheet.addEventListener('click', async e => {
   if (b.dataset.vl === 'cancel'){ scrim.classList.remove('on'); return; }
   const val = valEur(document.getElementById('valv').value);
   if (!val) return msg('Indique o valor do vale.');
+  const jn = document.getElementById('valn').value.trim();
+  if (val > VALE_JUST && jn.length < 3){ const n = document.getElementById('valn'); if (n) n.focus(); return msg('Vale acima de ' + VALE_JUST + ' €: escreva a justificação.'); }
   const cm = (A && A.cm) || 'dia', r = (A && A.cr) || hoje0();
   const d = cm === 'dia' ? r : (mesKey(r) === mesKey(new Date()) ? new Date() : new Date(r.getFullYear(), r.getMonth() + 1, 0));
-  const v = {id:uid(), data:diaKey(d), valor:val, nota:document.getElementById('valn').value.trim(), criado_em:Date.now()};
+  const v = {id:uid(), data:diaKey(d), valor:val, nota:document.getElementById('valn').value.trim(), func:VFN, criado_em:Date.now()};
   try { const a = await getCfg('vales', []); a.push(v); await setCfg('vales', a); } catch(err) { return msg('Não foi possível guardar.'); }
   scrim.classList.remove('on'); if (A) await renderA(true);
   mostrarDesfazer('Vale guardado', async () => { const a = await getCfg('vales', []); await setCfg('vales', a.filter(x => x.id !== v.id)); if (A) await renderA(true); msg('Vale desfeito.'); });
@@ -1028,27 +1233,43 @@ sheet.addEventListener('click', async e => {
   try { await carregarHist(); await abrirDet(vid); refresh(); } catch(err) {}
   mostrarDesfazer('Data alterada', async () => { await db.atendimentos.update(aid, ant); await carregarHist(); if (A && A.view === 'det') await abrirDet(vid); refresh(); msg('Data reposta.'); });
 });
-const EST_COR = {ab:'#2fbf6a', fe:'#5aa0ff', fo:'#f0b24a', fw:'#c77be6'};
+const EST_COR = {ab:'#2fbf6a', fe:'#5aa0ff', fo:'#f0b24a', fw:'#c77be6', nf:'#e5534b'};
 const MESES_E = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const segDe = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return diaKey(x); };
+const escScope = () => ehFunc() ? papelF() : ((A && A.ef) || 'adm');
+async function escRead(fid){
+  if (fid === 'adm') return {sem:await getCfg('escala_semana', {}), dias:await getCfg('escala_dias', {})};
+  const o = await getCfg('escala_f', {}), sem = {}, dias = {}, pre = fid + '|';
+  Object.keys(o || {}).forEach(k => { if (k.indexOf(pre) !== 0) return; const r = k.slice(pre.length); if (r.indexOf('S|') === 0) sem[r.slice(2)] = o[k]; else dias[r] = o[k]; });
+  return {sem:sem, dias:dias};
+}
+async function escGrava(fid, chave, est){
+  const nome = fid === 'adm' ? (chave.indexOf('-') > 0 ? 'escala_dias' : 'escala_semana') : 'escala_f', k = fid === 'adm' ? chave : fid + '|' + (chave.indexOf('-') > 0 ? chave : 'S|' + chave);
+  const o = Object.assign({}, await getCfg(nome, {})); if (est) o[k] = est; else delete o[k]; await setCfg(nome, o);
+}
+async function escLimpaSem(fid){
+  if (fid === 'adm'){ await setCfg('escala_semana', {}); return; }
+  const o = Object.assign({}, await getCfg('escala_f', {})); Object.keys(o).forEach(k => { if (k.indexOf(fid + '|S|') === 0) delete o[k]; }); await setCfg('escala_f', o);
+}
 async function estadoDia(k){
-  const d = keyData(k);
-  if (segDe(d) === segDe(new Date())){ const o = await getCfg('escala_semana', {}); return o[(d.getDay() + 6) % 7] || ''; }
-  const o = await getCfg('escala_dias', {}); return o[k] || '';
+  const d = keyData(k), R = await escRead(escScope());
+  if (segDe(d) === segDe(new Date())) return R.sem[(d.getDay() + 6) % 7] || '';
+  return R.dias[k] || '';
 }
 async function setEstadoDia(k, est){
+  if (ehFunc()) return;
   const d = keyData(k);
-  if (segDe(d) === segDe(new Date())){ const o = Object.assign({}, await getCfg('escala_semana', {})), i = (d.getDay() + 6) % 7; if (est) o[i] = est; else delete o[i]; await setCfg('escala_semana', o); }
-  else { const o = Object.assign({}, await getCfg('escala_dias', {})); if (est) o[k] = est; else delete o[k]; await setCfg('escala_dias', o); }
+  if (segDe(d) === segDe(new Date())) await escGrava(escScope(), String((d.getDay() + 6) % 7), est);
+  else await escGrava(escScope(), k, est);
 }
-function htmlCalendario(esd, esem, ag){
+function htmlCalendario(esd, esem, ag, vv){
   const m = A.cmes || (A.cmes = new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const ini = (m.getDay() + 6) % 7, nd = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), hj = diaKey(new Date()), semH = segDe(new Date());
   let c = '';
   for (let i = 0; i < ini; i++) c += '<span class="cd0"></span>';
   for (let d = 1; d <= nd; d++){
     const dt = new Date(m.getFullYear(), m.getMonth(), d), k = diaKey(dt), est = segDe(dt) === semH ? esem[(dt.getDay() + 6) % 7] : esd[k], n = (ag[k] || []).length;
-    c += '<button class="cd' + (k === hj ? ' hj' : '') + '" data-ad="cdia" data-v="' + k + '" aria-label="' + d + ' de ' + MESES_E[m.getMonth()] + (est ? ': ' + (EST_E.find(q => q[0] === est) || [0, ''])[1] : '') + (n ? ', ' + n + (n === 1 ? ' marcação' : ' marcações') : '') + '"><span>' + d + '</span><i class="pts">' + (est ? '<b style="background:' + EST_COR[est] + '"></b>' : '') + (n ? '<u></u>' : '') + '</i></button>';
+    c += '<button class="cd' + (k === hj ? ' hj' : '') + '"' + (ehFunc() ? ' disabled' : '') + ' data-ad="cdia" data-v="' + k + '" aria-label="' + d + ' de ' + MESES_E[m.getMonth()] + (est ? ': ' + (EST_E.find(q => q[0] === est) || [0, ''])[1] : '') + (n ? ', ' + n + (n === 1 ? ' marcação' : ' marcações') : '') + '"><span>' + d + '</span><i class="pts">' + (est ? '<b style="background:' + EST_COR[est] + '"></b>' : '') + (n ? '<u></u>' : '') + '</i>' + (vv && vv[k] ? '<small class="cdv">' + eur(vv[k]) + '</small>' : '') + '</button>';
   }
   return '<div class="cal"><div class="cnav"><button class="chip" data-ad="cmes" data-v="-1" aria-label="Mês anterior">‹</button><b>' + MESES_E[m.getMonth()] + ' ' + m.getFullYear() + '</b><button class="chip" data-ad="cmes" data-v="1" aria-label="Mês seguinte">›</button></div>' +
     '<div class="cgr">' + ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(x => '<em>' + x + '</em>').join('') + c + '</div></div>';
@@ -1160,8 +1381,8 @@ async function polAcao(f, v){
   else if (f === 'plqcopy'){ const t = polOrc(c).texto; if (!t) return msg('Escolha um serviço.'); return msg(await copiarTexto(t) ? 'Orçamento copiado.' : 'Não foi possível copiar.'); }
   else if (f === 'plqsend'){
     const t = polOrc(c).texto; if (!t) return msg('Escolha um serviço.');
-    if (navigator.share){ try { await navigator.share({text:t}); return; } catch(err) { if (err && err.name === 'AbortError') return; } }
-    try { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch(err) {} return;
+    if (navigator.share){ try { await navigator.share({text:waSafe(t)}); return; } catch(err) { if (err && err.name === 'AbortError') return; } }
+    try { window.open('https://wa.me/?text=' + encodeURIComponent(waSafe(t)), '_blank'); } catch(err) {} return;
   }
   else if (f === 'pltab') await polSave({tabela:v});
   else if (f === 'plex') await polSave({extra2:!c.extra2});
@@ -1213,6 +1434,8 @@ flow.addEventListener('change', async e => {
       cur[k] = n === null || n === undefined ? null : n; cur.ok = false; all[dk] = cur; await setCfg('conf_fecho', all);
       const x = document.getElementById('cfx_' + k), exp = Number(t.dataset.exp) || 0;
       if (x){ const d = n === null || n === undefined ? null : Math.round((n - exp) * 100) / 100; x.textContent = d === null ? '' : Math.abs(d) < 0.005 ? '✓ Certo' : (d > 0 ? '+' : '−') + eur(Math.abs(d)); }
+    } else if (t.id === 'nloja'){
+      await setCfg('nome_loja', String(t.value || '').trim().slice(0, 40)); msg('Nome guardado.');
     } else if (t.id === 'hfecho'){
       await setCfg('hora_fecho', /^\d{2}:\d{2}$/.test(t.value) ? t.value : ''); msg(t.value ? 'Lembrete guardado.' : 'Lembrete desligado.'); renderA(true);
     }
@@ -1228,7 +1451,7 @@ function rascFlush(){
   if (!ENT || !E || !E.servicos || !flow.classList.contains('on')) return;
   const vazio = !E.mat && !E.marca && !E.modelo && !E.srv.size && !(E.xr && E.xr.size) && !(E.extra || []).length && !E.nome && !E.tel && !E.nota && !E.obs && !E.dt && !E.fotos.length;
   if (vazio){ try { localStorage.removeItem(RK); } catch(e) {} return; }
-  const d = {t:Date.now(), step:E.step, mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, grupo:E.grupo, nota:E.nota || '', obs:E.obs || '', nome:E.nome, tel:E.tel, prev:E.prev, dt:E.dt || null, srv:Array.from(E.srv), xr:Array.from(E.xr || []), extra:E.extra || [], fromOrc:E.fromOrc || null, known:E.known ? E.known.id : null, slot:slotPend || null, nf:E.fotos.length};
+  const d = {t:Date.now(), step:E.step, mat:E.mat, marca:E.marca, modelo:E.modelo, cor:E.cor, grupo:E.grupo, nota:E.nota || '', obs:E.obs || '', nome:E.nome, tel:E.tel, prev:E.prev, pt:E.pt || '', tom:!!E.tom, pm:E.pm || '', dt:E.dt || null, srv:Array.from(E.srv), xr:Array.from(E.xr || []), extra:E.extra || [], fromOrc:E.fromOrc || null, known:E.known ? E.known.id : null, slot:slotPend || null, nf:E.fotos.length};
   try { localStorage.setItem(RK, JSON.stringify(d)); } catch(e) {}
 }
 function rascAgenda(){ clearTimeout(rTm); rTm = setTimeout(rascFlush, 350); }
@@ -1253,7 +1476,7 @@ async function rascRestaura(){
   if (Date.now() - d.t > 86400000){ rascLimpa(); return false; }
   await startEntrada();
   E.mat = String(d.mat || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8); E.marca = d.marca || ''; E.modelo = d.modelo || ''; E.cor = d.cor || ''; E.grupo = Number(d.grupo) || 0;
-  E.nota = d.nota || ''; E.obs = d.obs || ''; E.nome = d.nome || ''; E.tel = d.tel || ''; E.prev = Number(d.prev) || 0; E.dt = d.dt && isFinite(d.dt) ? d.dt : null;
+  E.nota = d.nota || ''; E.obs = d.obs || ''; E.nome = d.nome || ''; E.tel = d.tel || ''; E.prev = Number(d.prev) || 0; E.pt = /^\d{2}:\d{2}$/.test(d.pt || '') ? d.pt : ''; E.tom = !!d.tom && !!E.pt; E.pm = (d.pm === 'chip' || d.pm === 'x') && E.pt ? d.pm : ''; E.dt = d.dt && isFinite(d.dt) ? d.dt : null;
   E.srv = new Set((d.srv || []).filter(id => E.servicos.some(x => x.id === id)));
   E.xr = new Set((d.xr || []).filter(id => (E.xrl || []).some(x => x.id === id)));
   E.extra = Array.isArray(d.extra) ? d.extra : []; E.fromOrc = d.fromOrc || null;
@@ -1485,34 +1708,66 @@ document.getElementById('limpob').addEventListener('click', () => { try { localS
 aplicaLimpo();
 
 // ---------- Lista de viaturas na oficina ----------
+const hmC = t => new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+async function cursoRows(){
+  FUNCS = await getFuncs();
+  const at = soMeus(await db.atendimentos.where('estado').anyOf('em_curso','em_espera','pronta').toArray()).sort((a,b) => b.entrada_em - a.entrada_em);
+  return Promise.all(at.map(async a => ({a, v: await db.viaturas.get(a.viatura_id), s: await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray(), nf: await db.fotos.where('atendimento_id').equals(a.id).count()})));
+}
+const cronTxt = a => '⏱ ' + fmtDurT(a.estado === 'pronta' ? (typeof a.dur_ms === 'number' ? a.dur_ms : Math.max(0, (a.pronta_em || Date.now()) - a.entrada_em)) : Date.now() - a.entrada_em);
+function tickRel(){
+  const el = document.getElementById('relogio'); if (!el || document.hidden) return;
+  const d = new Date(), p2 = n => String(n).padStart(2, '0'), seg = window.innerWidth >= 400;
+  el.textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + (seg ? ':' + p2(d.getSeconds()) : '');
+}
+setInterval(tickRel, 1000); tickRel(); document.addEventListener('visibilitychange', tickRel);
+function tickCron(){ if (document.hidden) return;
+  document.querySelectorAll('.vc[data-prev]').forEach(c => { const ms = Date.now() - Number(c.dataset.prev), b = c.querySelector('.atr'); if (!b) return; if (ms > 0){ b.hidden = false; b.classList.remove('soon'); b.textContent = '⚠ ' + atrTxt(ms); c.classList.add('atrasada'); } else if (ms > -1800000){ b.hidden = false; b.classList.add('soon'); b.textContent = '⏳ Entrega em ' + fmtDurT(-ms); c.classList.remove('atrasada'); } else { b.hidden = true; c.classList.remove('atrasada'); } }); document.querySelectorAll('.cron[data-t0]').forEach(el => { const t = Number(el.dataset.t0); if (t) el.textContent = '⏱ ' + fmtDurT(Date.now() - t); }); }
+setInterval(tickCron, 20000); document.addEventListener('visibilitychange', tickCron);
+const entregaTxt = ms => { const d = new Date(ms), h0 = new Date(); h0.setHours(0, 0, 0, 0); const dd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - h0) / 86400000); return hhmm(ms) + (dd === 1 ? ' · Amanhã' : dd === 0 ? '' : dd === -1 ? ' · Ontem' : ' · ' + d.toLocaleDateString('pt-PT', {day:'numeric', month:'short'})); };
+const cmpDue = (x, y) => { const ax = atrasoMs(x), ay = atrasoMs(y); if (!!ax !== !!ay) return ax ? -1 : 1; const px = x.previsao_em || 0, py = y.previsao_em || 0; if (px && py) return px - py; if (px !== py) return px ? -1 : 1; return y.entrada_em - x.entrada_em; };
+const atrasoMs = a => (a.estado !== 'pronta' && a.previsao_em && Date.now() > a.previsao_em) ? Date.now() - a.previsao_em : 0;
+const atrTxt = ms => 'Atrasada · +' + fmtDurT(ms);
+function cartaoCurso(r){
+  const a = r.a, v = r.v || {matricula:'', marca:'', modelo:'', cor:''}, pr = a.estado === 'pronta', adm = !ehFunc();
+  const acts = (pr ? '<div class="rdyc full" style="flex-direction:row;justify-content:space-between;align-items:center"><span class="ok">Aguarda entrega Admin</span><button class="lnk" data-pu="' + a.id + '">Desfazer</button></div>' : '<button class="chip on full" data-p="' + a.id + '">✔ Pronto (aguarda admin)</button>') +
+    (adm ? '<button class="chip" data-pk="' + a.id + '">' + (a.parque_em ? 'Tirar do parque' : '🅿 Em parque') + '</button><button class="chip" data-ec="' + a.id + '">' + (a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro') + '</button><button class="chip" data-rkopen="' + a.id + '">🧽 Pano / lama</button>' : '') +
+    '<button class="chip" data-dnopen="' + a.id + '">⚠ Dano</button><button class="chip" data-obopen="' + a.id + '">🎒 Objeto</button>' + (a.ticket_id ? '<button class="chip full" data-tk="' + esc(a.ticket_id) + '">🎫 Copiar ticket</button>' : '') + (r.nf ? '<button class="chip" data-g2="' + a.id + '">📷 ' + r.nf + (r.nf > 1 ? ' fotos' : ' foto') + '</button>' : '');
+  const atr = atrasoMs(a);
+  return '<div class="row vc' + (pr ? ' rdyrow' : ' emcrow') + (a.parque_em ? ' pkrow' : '') + (atr ? ' atrasada' : '') + '"' + (!pr && a.previsao_em ? ' data-prev="' + a.previsao_em + '"' : '') + '><div class="vch"><span class="m">' + fmtMat(v.matricula) + '</span>' + (a.ticket_id ? '<small class="tkt">🎫 ' + esc(a.ticket_id) + (adm ? ' · 👤 ' + esc(nomesF(a)) : '') + '</small>' : '') + '<span class="cron"' + (pr ? '' : ' data-t0="' + a.entrada_em + '"') + '>' + cronTxt(a) + '</span></div>' +
+    (!pr && a.previsao_em ? '<div class="atr' + (!atr && a.previsao_em - Date.now() <= 1800000 ? ' soon' : '') + '"' + (atr || a.previsao_em - Date.now() <= 1800000 ? '' : ' hidden') + '>' + (atr ? '⚠ ' + atrTxt(atr) : '⏳ Entrega em ' + fmtDurT(a.previsao_em - Date.now())) + '</div>' : '') +
+    '<div class="vcb"><small>' + esc(v.marca) + ' ' + esc(v.modelo) + (v.cor ? ' · ' + esc(v.cor) : '') + '</small><small>' + esc(r.s.map(x => x.descricao).join(', ') || 'Sem serviços') + '</small><small>Entrada ' + hmC(a.entrada_em) + (a.previsao_em ? ' · <b>Entrega: ' + entregaTxt(a.previsao_em) + '</b>' : '') + (pr && a.pronta_em ? ' · pronto às ' + hmC(a.pronta_em) : '') + '</small>' +
+    (pr && a.previsao_em && typeof a.no_prazo === 'boolean' ? '<small class="' + (a.no_prazo ? 'ok' : 'warn') + '">' + (a.no_prazo ? '✓ Saiu no prazo' : '⚠ Saiu com atraso de ' + fmtDurT(a.atraso_ms || 0)) + '</small>' : '') +
+    (a.observacoes ? '<small class="obs">Obs.: ' + esc(a.observacoes) + '</small>' : '') + (a.parque_em ? '<small class="pkt">🅿 Em parque desde ' + hmC(a.parque_em) + '</small>' : '') + (a.espera_em ? '<small class="pkt">⏳ Cliente em espera desde ' + hmC(a.espera_em) + '</small>' : '') + (partLinha(a) || '') + doLinhas(a) + '</div><div class="vca">' + acts + '</div></div>';
+}
 async function showCurso(){
-  const at = (await db.atendimentos.where('estado').anyOf('em_curso','em_espera','pronta').toArray()).sort((a,b) => b.entrada_em - a.entrada_em);
-  const rows = await Promise.all(at.map(async a => ({a, v: await db.viaturas.get(a.viatura_id), s: await db.atendimento_servicos.where('atendimento_id').equals(a.id).toArray(), nf: await db.fotos.where('atendimento_id').equals(a.id).count()})));
-  const hm = t => new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-  const extraBtns = r => '<button class="chip" data-ec="'+r.a.id+'">'+(r.a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro')+'</button><button class="chip" data-rkopen="'+r.a.id+'">🧽 Pano / lama</button>';
-  const linha = r => { const pr = r.a.estado === 'pronta'; return '<div class="row' + (pr ? ' rdyrow' : ' emcrow') + (r.a.parque_em ? ' pkrow' : '') + '"><div><span class="m">'+fmtMat(r.v.matricula)+'</span><small>'+esc(r.v.marca)+' '+esc(r.v.modelo)+(r.v.cor?' · '+esc(r.v.cor):'')+'</small><small>'+esc(r.s.map(x => x.descricao).join(', '))+' · '+hm(r.a.entrada_em)+(pr && r.a.pronta_em ? ' · pronto às '+hm(r.a.pronta_em) : '')+'</small>'+(r.a.parque_em ? '<small class="pkt">🅿 Em parque / a aguardar levantamento desde '+hm(r.a.parque_em)+'</small>' : '')+(r.a.espera_em ? '<small class="pkt">⏳ Cliente em espera no centro desde '+hm(r.a.espera_em)+'</small>' : '')+(r.nf?'<button style="margin-top:6px" data-g2="'+r.a.id+'">📷 '+r.nf+(r.nf>1?' fotos':' foto')+'</button>':'')+'</div>' +
-    (pr ? '<div class="acs"><div class="rdyc"><span class="ok">Pronto a levantar</span><button class="lnk" data-pu="'+r.a.id+'">Desfazer</button></div><button class="chip" data-pk="'+r.a.id+'">'+(r.a.parque_em ? 'Tirar do parque' : '🅿 Em parque')+'</button>'+extraBtns(r)+'</div>' : '<div class="acs"><button data-p="'+r.a.id+'">Pronto a levantar</button><button class="chip" data-pk="'+r.a.id+'">'+(r.a.parque_em ? 'Tirar do parque' : '🅿 Em parque')+'</button>'+extraBtns(r)+'</div>') + '</div>'; };
-  const ex = rows.filter(r => r.a.estado !== 'pronta'), pt = rows.filter(r => r.a.estado === 'pronta').sort((x, y) => (y.a.pronta_em || y.a.entrada_em) - (x.a.pronta_em || x.a.entrada_em));
+  if (window.__home && !scrim.classList.contains('on')){ window.__home = false; await refresh(); return; }
+  const rows = await cursoRows();
+  const linha = cartaoCurso;
+  const ex = rows.filter(r => r.a.estado !== 'pronta').sort((x, y) => cmpDue(x.a, y.a)), pt = rows.filter(r => r.a.estado === 'pronta').sort((x, y) => (y.a.pronta_em || y.a.entrada_em) - (x.a.pronta_em || x.a.entrada_em));
   sheet.innerHTML = '<h2>Na oficina</h2>' + (rows.length
     ? '<div class="lbl" style="margin-top:0">Em execução (' + ex.length + ')</div>' + (ex.length ? ex.map(linha).join('') : '<p class="lbl" style="margin:0 0 6px">Nenhuma em execução.</p>') +
-      '<div class="lbl">Pronto a levantar (' + pt.length + ')</div>' + (pt.length ? pt.map(linha).join('') : '<p class="lbl" style="margin:0 0 6px">Nenhuma pronta ainda.</p>')
-    : '<p>Ainda não há viaturas. Toque em Entrada para registar a primeira.</p>') + '<button data-a="fechar">Fechar</button>';
-  scrim.classList.add('on');
+      '<div class="lbl">Aguarda entrega Admin (' + pt.length + ')</div>' + (pt.length ? pt.map(linha).join('') : '<p class="lbl" style="margin:0 0 6px">Nenhuma pronta ainda.</p>')
+    : '<p>' + (ehFunc() ? 'Ainda não tem viaturas atribuídas.' : 'Ainda não há viaturas. Toque em Entrada para registar a primeira.') + '</p>') + '<button data-a="fechar">Fechar</button>';
+  scrim.classList.add('on'); tickCron();
 }
 document.getElementById('status').addEventListener('click', showCurso);
 sheet.addEventListener('click', async e => {
   const ec = e.target.closest('[data-ec]');
   if (ec){
+    if (ehFunc()) return;
     try { const a = await db.atendimentos.get(ec.dataset.ec); if (a && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta')) await db.atendimentos.update(a.id, {espera_em: a.espera_em ? null : Date.now()}); } catch(err) { msg('Não foi possível atualizar.'); }
     await refresh(); return showCurso();
   }
-  const ro = e.target.closest('[data-rkopen]'); if (ro) return abrirRisco(ro.dataset.rkopen, 'curso');
+  const ro = e.target.closest('[data-rkopen]'); if (ro && ehFunc()) return;
+  if (ro) return abrirRisco(ro.dataset.rkopen, 'curso');
 });
 sheet.addEventListener('click', async e => {
   const u = e.target.closest('[data-pu]');
-  if (u){ await db.atendimentos.update(u.dataset.pu, {estado:'em_curso', pronta_em:null}); await refresh(); return showCurso(); }
+  if (u){ await db.atendimentos.update(u.dataset.pu, {estado:'em_curso', pronta_em:null, dur_ms:null, no_prazo:null, atraso_ms:null}); await refresh(); return showCurso(); }
   const pk = e.target.closest('[data-pk]');
   if (pk){
+    if (ehFunc()) return;
     try {
       const a = await db.atendimentos.get(pk.dataset.pk); if (!a) return;
       if (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') await db.atendimentos.update(a.id, {parque_em: a.parque_em ? null : Date.now()});   // só a marca; o estado principal não muda
@@ -1520,7 +1775,11 @@ sheet.addEventListener('click', async e => {
     await refresh(); return showCurso();
   }
   const b = e.target.closest('[data-p]'); if (!b) return;
-  await db.atendimentos.update(b.dataset.p, {estado:'pronta', pronta_em:Date.now()}); await refresh(); showCurso();
+  const ag = Date.now(), a0 = await db.atendimentos.get(b.dataset.p);
+  if (!a0 || (ehFunc() && !temF(a0, papelF()))) return;
+  await db.atendimentos.update(a0.id, Object.assign({estado:'pronta', pronta_em:ag, dur_ms:Math.max(0, ag - a0.entrada_em)}, a0.previsao_em ? {no_prazo:ag <= a0.previsao_em, atraso_ms:Math.max(0, ag - a0.previsao_em)} : {no_prazo:null, atraso_ms:null}));
+  if (ehFunc()){ const v0 = await db.viaturas.get(a0.viatura_id); await addAvisoAdmin(a0, v0); }
+  await refresh(); showCurso();
 });
 
 // ---------- Fotos (100% locais, comprimidas) ----------
@@ -1617,27 +1876,53 @@ viewer.addEventListener('click', e => {
 
 // ---------- Comprovante, fotos guardadas e espaço ----------
 function textoComp(d){
-  const av = d.fotos.flatMap(f => f.av.map(a => '- ' + a.tipo + ' (' + nomePos(f.posicao) + ')' + (a.descricao ? ': ' + a.descricao : '')));
-  return ['Comprovante de entrada', 'Matrícula: ' + fmtMat(d.mat), 'Viatura: ' + [d.marca, d.modelo, d.cor].filter(Boolean).join(' '),
-    'Serviços: ' + d.srv.map(s => s.nome).join(', '), 'Total previsto: ' + eur(d.tot),
-    'Entrada: ' + new Date(d.quando).toLocaleString('pt-PT', {dateStyle:'short', timeStyle:'short'}),
-    d.fotos.length ? 'Fotos registadas: ' + d.fotos.length : 'Sem fotos registadas']
-    .concat(av.length ? ['Estado à entrada:'].concat(av) : []).join('\n');
+  const av = d.fotos.flatMap(f => f.av.map(a => EM.bul + ' ' + a.tipo + ' (' + nomePos(f.posicao) + ')' + (a.descricao ? ': ' + a.descricao : '')));
+  const nf = d.fotos.length, na = av.length, L = EM.sep;
+  const prev = d.prev ? entregaTxt(d.prev).replace(' \u00B7 ', ' \u00B7 ') : '';
+  const prevT = d.prev ? (prev.indexOf('\u00B7') < 0 ? prev + ' \u00B7 Hoje' : prev) : '';
+  return waSafe(['*' + (d.loja || 'Lavagem') + '*', '*COMPROVATIVO DE ENTRADA*'].concat(d.ticket ? [EM.tk + ' Ticket: *' + d.ticket + '*'] : [], [L, EM.car + ' *' + fmtMat(d.mat) + '*'], [[d.marca, d.modelo, d.cor].filter(Boolean).join(' ')].filter(Boolean), d.nome ? [EM.user + ' ' + d.nome] : [], [L, '*Servi\u00E7os*'], d.srv.map(s => EM.bul + ' ' + s.nome), [EM.euro + ' *Total previsto: ' + eur(d.tot) + '*', L,
+    'Entrada: ' + new Date(d.quando).toLocaleString('pt-PT', {dateStyle:'short', timeStyle:'short'})], prevT ? [EM.clock + ' Entrega prevista: *' + prevT + '*'] : [],
+    [nf ? EM.cam + ' ' + nf + (nf === 1 ? ' foto' : ' fotos') + (na ? ' \u00B7 ' + na + (na === 1 ? ' avaria registada' : ' avarias registadas') : ' \u00B7 sem avarias') : EM.cam + ' Sem fotos registadas'])
+    .concat(na ? ['Estado \u00E0 entrada:'].concat(av) : []).concat([L, '_Obrigado pela prefer\u00EAncia! Avisamos assim que a viatura estiver pronta._']).join('\n'));
 }
 function sucesso(d){
   D = d;
-  sheet.innerHTML = '<h2>Entrada registada</h2><p>'+fmtMat(d.mat)+' · '+esc([d.marca, d.modelo].filter(Boolean).join(' '))+' · '+eur(d.tot)+(d.fotos.length ? ' · '+d.fotos.length+(d.fotos.length>1?' fotos':' foto') : ' · sem fotos')+'</p><button class="main" data-a2="share">Partilhar comprovante</button><button data-a="fechar">Fechar</button>';
+  sheet.innerHTML = '<img class="tklogo" src="assets/logo-ticket.png" alt="CAR wash &amp; spa" onerror="this.style.display=\'none\'"><h2>Entrada registada</h2><p>'+fmtMat(d.mat)+' · '+esc([d.marca, d.modelo].filter(Boolean).join(' '))+' · '+eur(d.tot)+(d.fotos.length ? ' · '+d.fotos.length+(d.fotos.length>1?' fotos':' foto') : ' · sem fotos')+'</p>'+(d.ticket ? '<p class="tkt">🎫 '+esc(d.ticket)+' · <button class="lnk" data-tk="'+esc(d.ticket)+'">Copiar ticket</button></p>' : '')+'<button class="main" data-a2="share">Partilhar comprovante</button><button data-a2="copy">Copiar comprovativo</button><button data-a="fechar">Fechar</button>';
   scrim.classList.add('on');
+}
+// Imagem PNG do ticket com o logótipo no cabeçalho (fundo branco, texto escuro: boa leitura em qualquer tema)
+async function ticketPNG(titulo, texto){
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'assets/logo-ticket.png'; });
+    const W = 720, P = 36, F = 28, LH = 38, linhas = [];
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d');
+    const quebra = (t, bold) => { cx.font = (bold ? 'bold ' : '') + F + 'px system-ui,Arial,sans-serif'; const ws = t.split(' '); let l = ''; for (const w of ws){ const x = l ? l + ' ' + w : w; if (cx.measureText(x).width > W - 2 * P && l){ linhas.push({t:l, b:bold}); l = w; } else l = x; } linhas.push({t:l, b:bold}); };
+    String(texto).split('\n').forEach(l => { const b = l.indexOf('*') >= 0, t = l.replace(/[*_]/g, ''); if (/^\u2501+$/.test(t)) linhas.push({sep:true}); else if (t === '') linhas.push({t:'', b:false}); else quebra(t, b); });
+    const HL = 190, H = HL + linhas.length * LH + P;
+    cv.width = W; cv.height = H;
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H);
+    cx.drawImage(img, (W - 150) / 2, 20, 150, 150);
+    cx.fillStyle = '#12161b'; cx.textBaseline = 'alphabetic';
+    let y = HL + 28;
+    for (const l of linhas){
+      if (l.sep){ cx.fillStyle = '#c9ced6'; cx.fillRect(P, y - 20, W - 2 * P, 2); cx.fillStyle = '#12161b'; }
+      else { cx.font = (l.b ? 'bold ' : '') + F + 'px system-ui,Arial,sans-serif'; cx.fillText(l.t, P, y); }
+      y += LH;
+    }
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    return blob ? new File([blob], titulo + '.png', {type:'image/png'}) : null;
+  } catch(e) { return null; }
 }
 async function partilhar(){
   const t = textoComp(D);
   try {
-    const files = D.fotos.slice(0, 6).map((f,i) => new File([f.blob], fmtMat(D.mat) + '-' + f.posicao + '-' + (i+1) + '.jpg', {type:'image/jpeg'}));
-    if (navigator.canShare && files.length && navigator.canShare({files:files})){ await navigator.share({title:'Comprovante de entrada', text:t, files:files}); return; }
-    if (navigator.share){ await navigator.share({title:'Comprovante de entrada', text:t}); return; }
+    const files = D.fotos.slice(0, 5).map((f,i) => new File([f.blob], fmtMat(D.mat) + '-' + f.posicao + '-' + (i+1) + '.jpg', {type:'image/jpeg'}));
+    const png = await ticketPNG('Comprovativo-' + fmtMat(D.mat), t); if (png) files.unshift(png);
+    if (navigator.canShare && files.length && navigator.canShare({files:files})){ await navigator.share({title:'Comprovante de entrada', text:waSafe(t), files:files}); return; }
+    if (navigator.share){ await navigator.share({title:'Comprovante de entrada', text:waSafe(t)}); return; }
   } catch(err) { if (err && err.name === 'AbortError') return; }
   const n = D.tel.replace(/\D/g, ''), num = n.length === 9 ? '351' + n : n;
-  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(t), '_blank');
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(waSafe(t)), '_blank');
 }
 async function showFotos(aid){
   const a = await db.atendimentos.get(aid), v = await db.viaturas.get(a.viatura_id), fs = await db.fotos.where('atendimento_id').equals(aid).toArray();
@@ -1649,7 +1934,7 @@ async function showFotos(aid){
   sheet.innerHTML = '<h2>Fotos · '+fmtMat(v.matricula)+'</h2><div class="grid">'+G.map((g,i) => '<button class="slot has" data-g="'+i+'" aria-label="'+nomePos(g.posicao)+'"><img src="'+g.url+'" alt=""><em>'+nomePos(g.posicao)+(g.av.length?' · '+g.av.length+' ⚠':'')+'</em></button>').join('')+'</div><button data-a="fechar">Fechar</button>';
 }
 sheet.addEventListener('click', e => {
-  if (e.target.closest('[data-a2]')) return partilhar();
+  const a2 = e.target.closest('[data-a2]'); if (a2){ if (a2.dataset.a2 === 'copy'){ copiarTexto(textoComp(D)).then(ok => msg(ok ? 'Comprovativo copiado.' : 'N\u00E3o foi poss\u00EDvel copiar.')); return; } return partilhar(); }
   const g2 = e.target.closest('[data-g2]'); if (g2) return showFotos(g2.dataset.g2);
   const g = e.target.closest('[data-g]'); if (g) verFoto(G[Number(g.dataset.g)], true);
 });
@@ -1663,8 +1948,9 @@ async function storageInfo(){
 }
 
 // ---------- Saída ----------
-const PAGAM = [['mbway','MB WAY'],['dinheiro','Dinheiro'],['cartao','Cartão'],['transferencia','Transferência']];
-const nomePag = k => { const x = PAGAM.find(p => p[0] === k); return x ? x[1] : ''; };
+const PAGAM = [['mbway','MB WAY'],['dinheiro','Dinheiro']];
+const PAGAM_ANT = PAGAM.concat([['cartao','Cartão (antigo)'],['transferencia','Transferência (antigo)']]);
+const nomePag = k => { const x = PAGAM_ANT.find(p => p[0] === k); return x ? x[1] : ''; };
 const numEur = s => { const n = parseFloat(String(s).replace(/\s/g,'').replace(',','.')); return isFinite(n) && n > 0 ? n : 0; };
 const fmtDT = t => new Date(t).toLocaleString('pt-PT', {dateStyle:'short', timeStyle:'short'});
 const campo = n => String(Math.round(n*100)/100).replace('.', ',');
@@ -1686,7 +1972,9 @@ async function carregarSaida(){
   return rows;
 }
 async function startSaida(){
-  ADM = false;
+  if (ehFunc()){ msg('Só o Administrador pode dar como entregue.'); return; }
+  if (!admOk()){ return window.lvPedirAdmin && window.lvPedirAdmin(() => startSaida(), null); }
+  admToca(); ADM = false;
   S = {step:1, rows:await carregarSaida(), sel:null, pag:'', val:'', ent:'', tel:'', busy:false};
   flow.classList.add('on'); renderS();
 }
@@ -1746,9 +2034,9 @@ function avisar(id){
   const n = tel351(r.c && r.c.telemovel);
   const marcar = r.a.estado !== 'pronta' ? db.atendimentos.update(id, {estado:'pronta'}).then(() => { r.a.estado = 'pronta'; }) : Promise.resolve();
   let p = Promise.resolve();
-  if (n) { try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
-  else if (navigator.share) p = navigator.share({text:t}).catch(() => {});
-  else { try { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
+  if (n) { try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(waSafe(t)), '_blank'); } catch(e) {} }
+  else if (navigator.share) p = navigator.share({text:waSafe(t)}).catch(() => {});
+  else { try { window.open('https://wa.me/?text=' + encodeURIComponent(waSafe(t)), '_blank'); } catch(e) {} }
   Promise.all([marcar, p]).then(async () => { await refresh(); S.rows = await carregarSaida(); if (S.step === 1) renderS(); msg(n ? 'Aviso preparado no WhatsApp.' : 'Viatura marcada como pronta.'); }).catch(() => msg('Não foi possível marcar como pronta.'));
 }
 async function concluirSaida(){
@@ -1763,26 +2051,42 @@ async function concluirSaida(){
       else { const cid = uid(); await db.clientes.add({id:cid, nome:'', telemovel:tel, notas:'', criado_em:now}); await db.atendimentos.update(r.a.id, {cliente_id:cid}); await db.viaturas.update(r.v.id, {cliente_id:cid}); }
     }
     const itens = r.s.length ? r.s.map(x => ({d:x.descricao, p:x.preco*(x.quantidade||1)})) : [{d:'Serviço', p:val}];
-    TK = {mat:r.v.matricula, viat:[r.v.marca, r.v.modelo, r.v.cor].filter(Boolean).join(' '), itens:itens, tot:val, pag:S.pag, entrada:r.a.entrada_em, saida:now, tel:tel, nome:r.c ? r.c.nome : ''};
+    const loja = String(await getCfg('nome_loja', '') || '').trim();
+    TK = {loja:loja, cod:r.a.ticket_id || '', aj:Math.round((val - itens.reduce((q, x) => q + x.p, 0)) * 100) / 100, obj:(Array.isArray(r.a.objetos) ? r.a.objetos.filter(o => o && o.estado === 'guardado').map(o => String(o.desc || '')) : []), mat:r.v.matricula, viat:[r.v.marca, r.v.modelo, r.v.cor].filter(Boolean).join(' '), itens:itens, tot:val, pag:S.pag, entrada:r.a.entrada_em, saida:now, tel:tel, nome:r.c ? r.c.nome : ''};
     try { await lembreteAuto(r.v.id, r.a.id); } catch(e) {}
     flow.classList.remove('on'); await refresh(); ticket();
   } catch(err) { S.busy = false; msg('Não foi possível guardar a saída. Tente outra vez.'); }
 }
 function textoTicket(t){
-  return ['TICKET DE SAÍDA', 'Matrícula: ' + fmtMat(t.mat), t.viat ? 'Viatura: ' + t.viat : ''].filter(Boolean)
-    .concat(t.itens.map(i => '- ' + i.d + ': ' + eur(i.p)))
-    .concat(['Total pago: ' + eur(t.tot) + ' (' + nomePag(t.pag) + ')', 'Entrada: ' + fmtDT(t.entrada), 'Saída: ' + fmtDT(t.saida), 'Obrigado pela preferência!']).join('\n');
+  const aj = t.aj || 0, L = EM.sep;
+  return waSafe(['*' + (t.loja || 'Lavagem') + '* \u00B7 Lavagem a Seco', EM.ok + ' *ENTREGUE*' + (t.cod ? ' \u00B7 #' + t.cod : ''), L, EM.car + ' *' + fmtMat(t.mat) + '*', t.viat || '', t.nome ? EM.user + ' ' + t.nome : '', L]
+    .filter(x => x !== '').concat(t.itens.map(i => EM.bul + ' ' + i.d + ': ' + eurR(i.p)))
+    .concat(Math.abs(aj) >= 0.005 ? [EM.bul + ' Ajuste: ' + (aj > 0 ? '+' : '\u2212') + eurR(Math.abs(aj))] : [])
+    .concat([L, EM.euro + ' *Total pago: ' + eurR(t.tot) + '* (' + nomePag(t.pag) + ')', 'Confirmado: ' + fmtDT(t.saida), L, 'Entrada: ' + fmtDT(t.entrada), 'Sa\u00EDda: ' + fmtDT(t.saida), 'Dura\u00E7\u00E3o: ' + fmtDurT(t.saida - t.entrada)])
+    .concat(t.obj && t.obj.length ? [EM.bag + ' Objeto guardado: ' + t.obj.join(', ') + ' \u2014 confirme antes de sair.'] : [])
+    .concat([L, '_Obrigado pela prefer\u00EAncia! Boa viagem_ ' + EM.car2]).join('\n'));
 }
+const fmtDurT = ms => { const m = Math.max(0, Math.round((Number(ms) || 0) / 60000)); return m < 60 ? Math.max(1, m) + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') + 'min' : ''); };
 function ticket(){
-  const t = TK;
-  sheet.innerHTML = '<h2>Saída registada</h2><div class="tk"><h3>TICKET DE SAÍDA</h3><div>Matrícula: <b>'+fmtMat(t.mat)+'</b></div>'+(t.viat?'<div>'+esc(t.viat)+'</div>':'')+'<hr>'+t.itens.map(i => '<div class="line"><span>'+esc(i.d)+'</span><span>'+eur(i.p)+'</span></div>').join('')+'<hr><div class="line tot"><span>Total pago</span><span>'+eur(t.tot)+'</span></div><div>'+nomePag(t.pag)+'</div><hr><div>Entrada: '+fmtDT(t.entrada)+'</div><div>Saída: '+fmtDT(t.saida)+'</div><div class="ctr">Obrigado pela preferência!</div></div><button class="main" data-t="share">Partilhar ticket</button><button data-a="fechar">Fechar</button>';
+  const t = TK, aj = t.aj || 0, loja = t.loja || 'Lavagem';
+  sheet.innerHTML = '<h2>Saída registada</h2><div class="tk"><div class="tkh"><img class="tklogo" src="assets/logo-ticket.png" alt="CAR wash &amp; spa" onerror="this.style.display=\'none\'"><b>' + esc(loja) + '</b><small>Lavagem a Seco</small><span class="bdg">ENTREGUE</span>' + (t.cod ? '<div class="tcod">#' + esc(t.cod) + '</div>' : '') + '</div>' +
+    '<div class="tsl">Viatura</div><div class="tmat">' + fmtMat(t.mat) + '</div>' + (t.viat ? '<div>' + esc(t.viat) + '</div>' : '') + (t.nome ? '<div>Cliente: ' + esc(t.nome) + '</div>' : '') +
+    '<div class="tsec"><div class="tsl">Serviços</div>' + t.itens.map(i => '<div class="line"><span>' + esc(i.d) + '</span><span>' + eur(i.p) + '</span></div>').join('') +
+      (Math.abs(aj) >= 0.005 ? '<div class="line"><span>' + (aj > 0 ? 'Ajuste (+)' : 'Ajuste (−)') + '</span><span>' + (aj > 0 ? '+' : '−') + eur(Math.abs(aj)) + '</span></div>' : '') + '</div>' +
+    '<div class="tsec"><div class="tsl">Pagamento</div><div class="tbig">' + eur(t.tot) + '</div><div style="text-align:right"><span class="bdg pg">' + esc(nomePag(t.pag)) + '</span></div><div style="text-align:right;opacity:.7;font-size:calc(12 * var(--u))">Confirmado ' + fmtDT(t.saida) + '</div></div>' +
+    '<div class="tsec"><div class="tsl">Tempos</div><div class="line"><span>Entrada</span><span>' + fmtDT(t.entrada) + '</span></div><div class="line"><span>Saída</span><span>' + fmtDT(t.saida) + '</span></div><div class="line"><span>Duração</span><b>' + fmtDurT(t.saida - t.entrada) + '</b></div></div>' +
+    (t.obj && t.obj.length ? '<div class="tobj">🎒 Objeto guardado neste serviço: ' + t.obj.map(esc).join(', ') + '. Confirme antes de sair.</div>' : '') +
+    '<div class="tsec ctr">Obrigado pela preferência!<br><small>Boa viagem! Confira os seus objetos pessoais.</small></div></div><button class="main" data-t="share">Partilhar ticket</button><button data-a="fechar">Fechar</button>';
   scrim.classList.add('on');
 }
 sheet.addEventListener('click', e => {
   if (!e.target.closest('[data-t="share"]') || !TK) return;
   const t = textoTicket(TK), n = tel351(TK.tel);
-  if (navigator.share){ navigator.share({title:'Ticket de saída', text:t}).catch(() => {}); return; }
-  try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank'); } catch(err) { msg('Não foi possível abrir a partilha.'); }
+  if (navigator.share){
+    ticketPNG('Ticket-' + fmtMat(TK.mat), t).then(png => (png && navigator.canShare && navigator.canShare({files:[png]})) ? navigator.share({title:'Ticket de saída', text:waSafe(t), files:[png]}) : navigator.share({title:'Ticket de saída', text:waSafe(t)})).catch(err => { if (!(err && err.name === 'AbortError')) { try { navigator.share({title:'Ticket de saída', text:waSafe(t)}).catch(() => {}); } catch(e2) {} } });
+    return;
+  }
+  try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(waSafe(t)), '_blank'); } catch(err) { msg('Não foi possível abrir a partilha.'); }
 });
 
 // ---------- Orçamento ----------
@@ -1790,9 +2094,10 @@ let O = null;
 const ordK = s => typeof s.ordem === 'number' ? s.ordem : 1000 + s.preco_base;
 const ordSrv = (a, b) => (a.tipo === 'adicional') - (b.tipo === 'adicional') || ordK(a) - ordK(b) || a.nome.localeCompare(b.nome);
 const TIPOS_C = [['servico','Serviço'],['adicional','Adicional']];
-function novoO(){ return {mode:'edit', grupo:0, cv2:'', cv3:'', id:null, criado:null, srv:new Set(), extra:[], xd:'', xv:'', desc:'', mat:'', marca:'', modelo:'', nome:'', tel:'', cat:[], nAb:0, lista:[], conf:null, ctipo:'servico', cn:'', cv:''}; }
+function novoO(){ return {mode:'edit', grupo:0, cv2:'', cv3:'', id:null, criado:null, srv:new Set(), extra:[], xd:'', xv:'', desc:'', tot:'', ajn:'', mat:'', marca:'', modelo:'', nome:'', tel:'', cat:[], nAb:0, lista:[], conf:null, cc:false, undo:null, ctipo:'servico', cn:'', cv:''}; }
 async function nAbertos(){ try { return await db.orcamentos.where('estado').equals('aberto').count(); } catch(e) { return 0; } }
 async function startOrc(){
+  if (ehFunc()){ msg('Só o Administrador faz orçamentos.'); return; }
   ADM = false;
   O = novoO();
   O.cat = (await db.servicos.toArray()).filter(s => s.ativo).sort(ordSrv);
@@ -1803,8 +2108,10 @@ function totaisOrc(){
   const itens = O.cat.filter(s => O.srv.has(s.id)).map(s => ({servico_id:s.id, descricao:s.nome, preco:precoG(s, O.grupo)}))
     .concat(O.extra.map(x => ({servico_id:null, descricao:x.descricao, preco:x.preco})));
   const sub = itens.reduce((a, i) => a + i.preco, 0);
-  const desc = Math.min(numEur(O.desc), sub);
-  return {itens:itens, sub:sub, desc:desc, total:Math.max(0, sub - desc)};
+  const desc = Math.min(numEur(O.desc), sub), base = Math.max(0, sub - desc);
+  const tp = O.tot === '' ? null : valEur(O.tot), custom = (tp !== null && tp !== undefined && isFinite(tp) && tp >= 0 && tp <= 99999) ? Math.round(tp * 100) / 100 : null;
+  const aj = custom === null ? 0 : Math.round((custom - base) * 100) / 100;
+  return {itens:itens, sub:sub, desc:desc, base:base, aj:aj, custom:custom !== null, total:custom !== null ? custom : base};
 }
 function htmlEdit(){
   const chip = s => chipSrv(s, O.grupo, O.srv.has(s.id), 'data-o="srv" data-v="' + s.id + '"');
@@ -1822,13 +2129,15 @@ function htmlEdit(){
     '<input class="t" id="omodelo" placeholder="Modelo" value="' + esc(O.modelo) + '" aria-label="Modelo">' +
     '<input class="t" id="onome" placeholder="Nome do cliente" value="' + esc(O.nome) + '" aria-label="Nome do cliente">' +
     '<input class="t" id="otel" type="tel" placeholder="Telemóvel" value="' + esc(O.tel) + '" aria-label="Telemóvel do cliente"></details>' +
+    '<div class="lbl">Ajuste ao total (opcional)</div><input class="t" id="oajn" maxlength="40" placeholder="Nota: Sujidade extra, Desconto acordado…" value="' + esc(O.ajn) + '" aria-label="Nota do ajuste"><small class="lbl" style="margin:0">Edite o Total em baixo para acordar outro valor; a diferença fica como ajuste.</small>' +
     '<div style="text-align:center;margin-top:8px"><button class="lnk" data-o="cat">Editar catálogo de preços</button></div></div>' +
-    '<div class="otot"><span>Total</span><b id="otot"></b></div><div id="ohint" class="lbl" style="margin:0"></div>' +
-    '<div class="orow"><button class="go blue" data-o="share">PARTILHAR</button><button class="go" data-o="conv">ENTRADA</button></div>';
+    '<div class="otot"><span>Total</span><input class="t money" id="ototin" inputmode="decimal" aria-label="Total final em euros (editável)" style="width:55%;margin:0;text-align:right;font:inherit;height:auto"></div><div id="ohint" class="lbl" style="margin:0"></div>' +
+    '<div class="orow"><button class="go blue" data-o="share">PARTILHAR</button><button class="go" data-o="conv">ENTRADA</button></div>' +
+    '<div class="orow" style="justify-content:space-between"><button class="lnk" data-o="repor"' + (O.tot === '' ? ' hidden' : '') + '>↺ Repor total calculado</button><button class="lnk neg" data-o="ocancel">' + (O.cc ? 'Confirmar: cancelar orçamento' : '✕ Cancelar orçamento') + '</button></div>';
 }
 function htmlLista(){
-  return '<div class="fh"><button class="back" data-o="edit" aria-label="Voltar">←</button><span class="vt">Orçamentos em aberto</span></div><div class="fb">' +
-    (O.lista.length ? O.lista.map(q => '<div class="scard"><button class="main" data-o="abrir" data-v="' + q.id + '"><b>' + eur(q.total) + '</b><span class="badge2">' + fmtDT(q.criado_em) + '</span><br>' + esc([q.matricula ? fmtMat(q.matricula) : '', q.nome].filter(Boolean).join(' · ') || 'Sem viatura nem cliente') + '<br>' + esc(q.itens.map(i => i.descricao).join(', ')) + '</button><button class="av" data-o="apagar" data-v="' + q.id + '">' + (O.conf === q.id ? 'Confirmar' : 'Apagar') + '</button></div>').join('') : '<p class="lbl">Não há orçamentos em aberto.</p>') + '</div>';
+  return '<div class="fh"><button class="back" data-o="edit" aria-label="Voltar">←</button><span class="vt">Orçamentos em aberto</span></div><div class="fb">' + (O.undo ? '<div class="alr" role="status">Orçamento apagado.<button class="lnk" data-o="desfaz">Desfazer</button></div>' : '') +
+    (O.lista.length ? O.lista.map(q => '<div class="scard"><button class="main" data-o="abrir" data-v="' + q.id + '"><b>' + eur(q.total) + '</b><span class="badge2">' + fmtDT(q.criado_em) + '</span><br>' + esc([q.matricula ? fmtMat(q.matricula) : '', q.nome].filter(Boolean).join(' · ') || 'Sem viatura nem cliente') + '<br>' + esc(q.itens.map(i => i.descricao).join(', ')) + '</button><button class="av" data-o="apagar" data-v="' + q.id + '">' + 'Apagar' + '</button></div>').join('') : '<p class="lbl">Não há orçamentos em aberto.</p>') + '</div>';
 }
 function htmlCat(){
   const inp = (s, i) => '<div><small class="cap">' + GRUPOS[i][1] + '</small><input class="t" id="ocp-' + s.id + '-' + i + '" inputmode="decimal" value="' + campo(precoG(s, i)) + '" aria-label="Preço de ' + esc(s.nome) + ' — ' + GRUPOS[i][0] + ' em euros"></div>';
@@ -1850,29 +2159,31 @@ function renderO(keep){
   if (O.mode === 'edit') updO();
 }
 function updO(){
-  const t = totaisOrc(), el = document.getElementById('otot'), h = document.getElementById('ohint');
+  const t = totaisOrc(), el = document.getElementById('ototin'), h = document.getElementById('ohint');
   if (!el) return;
-  el.textContent = eur(t.total);
-  h.textContent = t.desc ? 'Subtotal ' + eur(t.sub) + ' · desconto ' + eur(t.desc) : '';
+  if (document.activeElement !== el) el.value = campo(t.total);
+  const inv = O.tot !== '' && !t.custom;
+  h.textContent = inv ? 'Valor inválido: a usar o total calculado (' + eur(t.base) + ').' : (t.desc || t.aj) ? 'Subtotal ' + eur(t.sub) + (t.desc ? ' · desconto ' + eur(t.desc) : '') + (t.aj ? ' · ajuste ' + (t.aj > 0 ? '+' : '−') + eur(Math.abs(t.aj)) + (O.ajn.trim() ? ' (' + O.ajn.trim().slice(0, 40) + ')' : '') : '') : '';
+  const rp = flow.querySelector('[data-o="repor"]'); if (rp) rp.hidden = O.tot === '';
   document.querySelectorAll('.orow .go').forEach(b => { b.disabled = !t.itens.length; });
 }
 function regOrc(t){
-  return {grupo:O.grupo, id:O.id || uid(), estado:'aberto', criado_em:O.criado || Date.now(), matricula:O.mat, marca:O.marca.trim(), modelo:O.modelo.trim(), nome:O.nome.trim(), telemovel:O.tel.trim(), itens:t.itens, desconto:t.desc, total:t.total};
+  return {grupo:O.grupo, id:O.id || uid(), estado:'aberto', criado_em:O.criado || Date.now(), matricula:O.mat, marca:O.marca.trim(), modelo:O.modelo.trim(), nome:O.nome.trim(), telemovel:O.tel.trim(), itens:t.itens, desconto:t.desc, ajuste:t.aj, ajuste_nota:(t.aj ? O.ajn.trim().slice(0, 40) : ''), total:t.total};
 }
 function textoOrc(r){
   const via = [r.marca, r.modelo].filter(Boolean).join(' ');
   const linhaVia = (via || r.matricula) ? ['Viatura: ' + [via, r.matricula ? fmtMat(r.matricula) : ''].filter(Boolean).join(' · ')] : [];
   return ['ORÇAMENTO'].concat(r.nome ? ['Cliente: ' + r.nome] : [], linhaVia)
     .concat(r.itens.map(i => '- ' + i.descricao + ': ' + eur(i.preco)))
-    .concat(r.desconto ? ['Desconto: -' + eur(r.desconto)] : [], ['Total: ' + eur(r.total), 'Data: ' + fmtDT(r.criado_em)]).join('\n');
+    .concat(r.desconto ? ['Desconto: -' + eur(r.desconto)] : [], (r.ajuste ? ['Ajuste' + (r.ajuste_nota ? ' (' + r.ajuste_nota + ')' : '') + ': ' + (r.ajuste > 0 ? '+' : '-') + eur(Math.abs(r.ajuste))] : []), ['Total: ' + eur(r.total), 'Data: ' + fmtDT(r.criado_em)]).join('\n');
 }
 function shareOrc(){
   const t = totaisOrc(); if (!t.itens.length) return msg('Escolha pelo menos um serviço.');
   const reg = regOrc(t); O.id = reg.id; O.criado = reg.criado_em;
   const txt = textoOrc(reg), n = tel351(reg.telemovel), p = db.orcamentos.put(reg);
   let s = Promise.resolve();
-  if (navigator.share) s = navigator.share({title:'Orçamento', text:txt}).catch(() => {});
-  else { try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(txt), '_blank'); } catch(e) {} }
+  if (navigator.share) s = navigator.share({title:'Orçamento', text:waSafe(txt)}).catch(() => {});
+  else { try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(waSafe(txt)), '_blank'); } catch(e) {} }
   Promise.all([p, s]).then(async () => {
     O.nAb = await nAbertos();
     const b = flow.querySelector('[data-o="lista"]'); if (b) b.textContent = 'Em aberto (' + O.nAb + ')';
@@ -1883,11 +2194,11 @@ async function converterOrc(){
   const t = totaisOrc(); if (!t.itens.length) return msg('Escolha pelo menos um serviço.');
   const reg = regOrc(t);
   try { await db.orcamentos.put(reg); } catch(e) { return msg('Não foi possível guardar o orçamento.'); }
-  const o = O;
+  const o = O, O0 = O;
   await startEntrada();
   E.fromOrc = reg.id;
   E.srv = new Set(o.srv);
-  E.extra = o.extra.map(x => ({descricao:x.descricao, preco:x.preco})).concat(t.desc ? [{descricao:'Desconto', preco:-t.desc}] : []);
+  E.extra = o.extra.map(x => ({descricao:x.descricao, preco:x.preco})).concat(t.desc ? [{descricao:'Desconto', preco:-t.desc}] : [], t.aj ? [{descricao:(O0.ajn.trim().slice(0, 40) || 'Ajuste'), preco:t.aj}] : []);
   E.mat = o.mat; E.marca = o.marca; E.modelo = o.modelo; E.nome = o.nome; E.tel = o.tel; E.grupo = o.grupo;
   if (E.mat.length === 6){
     const v = await db.viaturas.where('matricula').equals(E.mat).first();
@@ -1906,6 +2217,7 @@ function carregarOrc(q){
     const s = i.servico_id ? o.cat.find(c => c.id === i.servico_id) : null;
     if (s && Math.abs(precoG(s, o.grupo) - i.preco) < 0.005) o.srv.add(s.id); else o.extra.push({descricao:i.descricao, preco:i.preco});
   });
+  if (q.ajuste){ o.tot = campo(q.total); o.ajn = q.ajuste_nota || ''; }
   o.desc = q.desconto ? campo(q.desconto) : ''; o.mat = q.matricula || ''; o.marca = q.marca || ''; o.modelo = q.modelo || ''; o.nome = q.nome || ''; o.tel = q.telemovel || '';
   O = o; renderO();
 }
@@ -1924,12 +2236,24 @@ flow.addEventListener('click', e => {
     O.extra.push({descricao:O.xd.trim(), preco:p}); O.xd = ''; O.xv = ''; renderO(true);
   }
   else if (f === 'delx'){ O.extra.splice(Number(v), 1); renderO(true); }
+  else if (f === 'repor'){ O.tot = ''; O.ajn = ''; renderO(true); }
+  else if (f === 'ocancel'){
+    const vazio = !O.id && !O.srv.size && !O.extra.length && !(O.mat || O.marca || O.modelo || O.nome || O.tel || O.desc || O.tot);
+    if (!vazio && !O.cc){ O.cc = true; renderO(true); return; }
+    const id = O.id, dm = O.deMais, cat = O.cat, nAb = O.nAb;
+    const fim = () => { O = novoO(); O.cat = cat; flow.classList.remove('on'); if (dm) irTab('mais'); msg(vazio ? 'Orçamento fechado.' : 'Orçamento cancelado.'); };
+    if (id) db.orcamentos.delete(id).then(fim).catch(() => msg('Não foi possível cancelar.')); else fim();
+  }
   else if (f === 'share') shareOrc();
   else if (f === 'conv') converterOrc();
   else if (f === 'abrir'){ const q = O.lista.find(x => x.id === v); if (q) carregarOrc(q); }
   else if (f === 'apagar'){
-    if (O.conf !== v){ O.conf = v; return renderO(true); }
-    db.orcamentos.delete(v).then(() => { O.lista = O.lista.filter(x => x.id !== v); O.nAb = O.lista.length; O.conf = null; renderO(true); msg('Orçamento apagado.'); }).catch(() => msg('Não foi possível apagar.'));
+    const q = O.lista.find(x => x.id === v); if (!q) return;
+    db.orcamentos.delete(v).then(() => { O.undo = q; if (O.id === v){ O.id = null; O.criado = null; } O.lista = O.lista.filter(x => x.id !== v); O.nAb = O.lista.length; O.conf = null; renderO(true); clearTimeout(O.ut); const o0 = O; O.ut = setTimeout(() => { if (o0.undo === q){ o0.undo = null; if (O === o0 && o0.mode === 'lista') renderO(true); } }, 9000); }).catch(() => msg('Não foi possível apagar.'));
+  }
+  else if (f === 'desfaz'){
+    const q = O.undo; if (!q) return; O.undo = null;
+    db.orcamentos.put(q).then(() => { O.lista.push(q); O.lista.sort((a, c) => c.criado_em - a.criado_em); O.nAb = O.lista.length; renderO(true); msg('Orçamento restaurado.'); }).catch(() => msg('Não foi possível restaurar.'));
   }
   else if (f === 'ctipo'){ O.ctipo = v; renderO(true); }
   else if (f === 'addc'){
@@ -1955,6 +2279,8 @@ flow.addEventListener('input', e => {
   else if (id === 'oxd') O.xd = v;
   else if (id === 'oxv') O.xv = v;
   else if (id === 'odesc'){ O.desc = v; updO(); }
+  else if (id === 'ototin'){ O.tot = v.trim() === '' ? '' : v; updO(); }
+  else if (id === 'oajn'){ O.ajn = v.slice(0, 40); updO(); }
   else if (id === 'ocn') O.cn = v;
   else if (id === 'ocv') O.cv = v;
   else if (id === 'ocv2') O.cv2 = v;
@@ -1984,20 +2310,111 @@ const fmtD = t => new Date(t).toLocaleDateString('pt-PT');
 const keyData = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
 const valEur = s => { if (String(s).trim() === '') return null; const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
-const ADM_V = ['calc','caixa','desp','rel','metas','polir','pnovo','prod','tools','novidades'];
+const ADM_V = ['metas','polir','pnovo','prod','tools','novidades','func'];
+// ---------- Funcionários e papéis (permissões de interface; os dados ficam todos neste aparelho) ----------
+const papelF = () => String(window.lvRole || '');
+const ehFunc = () => !!papelF();
+const TAXAS = [35, 32, 30];
+const NEG_F = ['fccopy','fcom','quota','altval','cancel','cancelno','motivo','reativ','del','apagar','vdel','vnovo','dtalt','conv','csv','bkfull','bkdados','bkok','bkpick','bkcancel','ereset','limpar','demo','fecho','stock','lemb','caixa','cx','precos','extras','metas','polir','tools','desp','rel','novidades','func','edia','ereset','cdia','efsel','fnovo','fcod','fativo','ftaxa','fdel','admpin','f2ok','f2p','f2tog','rscopy','nvsave','instalar','biooff','bioon','biorepor'];
+let FUNCS = [];
+async function getFuncs(){
+  try { const a = await getCfg('funcs', []); return Array.isArray(a) ? a.filter(f => f && typeof f.id === 'string' && typeof f.nome === 'string').map(f => ({id:f.id, nome:f.nome.slice(0, 30), taxa:TAXAS.indexOf(f.taxa) >= 0 ? f.taxa : 35, ativo:f.ativo !== false, h:String(f.h || ''), s:String(f.s || '')})) : []; } catch(e) { return []; }
+}
+window.lvFuncsLer = getFuncs;
+const nomeFunc = id => { if (!id || id === 'adm') return 'Admin/dono'; const f = FUNCS.find(x => x.id === id); return f ? f.nome : 'Removido'; };
+const fidsDe = a => (a && Array.isArray(a.func_ids) && a.func_ids.length) ? a.func_ids.filter(i => typeof i === 'string' && i) : [(a && a.func_id) || 'adm'];
+const temF = (a, id) => fidsDe(a).indexOf(id) >= 0;
+const nomesF = a => fidsDe(a).map(nomeFunc).join(' + ');
+function partesDe(a, total){
+  const ids = fidsDe(a), T = Math.round((Number(total) || 0) * 100);
+  if (ids.length < 2) return [{id:ids[0], v:T / 100}];
+  let w = ids.map(i => Math.max(0, Math.round(Number(a.quotas && a.quotas[i]) || 0))), sw = w.reduce((q, x) => q + x, 0);
+  if (!(sw > 0)){ w = ids.map(() => 1); sw = ids.length; }
+  const base = w.map(x => Math.floor(T * x / sw)), rest = T - base.reduce((q, x) => q + x, 0);
+  w.map((x, i) => ({i:i, r:(T * x / sw) - base[i]})).sort((x, y) => (y.r - x.r) || (x.i - y.i)).slice(0, rest).forEach(o => { base[o.i]++; });
+  return ids.map((id, i) => ({id:id, v:base[i] / 100}));
+}
+const parteDe = (a, id, total) => { const q = partesDe(a, total).find(x => x.id === id); return q ? q.v : 0; };
+const soMeus = l => ehFunc() ? l.filter(a => temF(a, papelF())) : l;
+function notifLocal(t, c){
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const o = {body:c, icon:'assets/icon-192.png', tag:'lv-' + t};
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r => { if (r && r.showNotification) r.showNotification(t, o); else new Notification(t, o); }).catch(() => { try { new Notification(t, o); } catch(e) {} });
+    else new Notification(t, o);
+  } catch(e) {}
+}
+let FECH_AV = '';
+async function avisoFecho(){
+  try {
+    if (ehFunc() || document.getElementById('lock').classList.contains('on')) return;
+    const dk = diaKey(new Date()); if (FECH_AV === dk) return;
+    let j = ''; try { j = localStorage.getItem('lv_fech_av') || ''; } catch(e) {}
+    if (j === dk){ FECH_AV = dk; return; }
+    if (!(await fechoPendente())) return;
+    FECH_AV = dk; try { localStorage.setItem('lv_fech_av', dk); } catch(e) {}
+    const h = horaFechoDia(new Date()); msg('⏰ Hora de fecho de caixa (' + h + '). Falta guardar o fecho de hoje.');
+    notifLocal('Fecho de caixa', 'Hora de fecho (' + h + '). Falta guardar o fecho de hoje.');
+  } catch(e) {}
+}
+setInterval(avisoFecho, 30000);
+// Avisos "Pronto (aguarda admin)": gravados pelo funcionário, mostrados e notificados só na sessão do Administrador
+async function addAvisoAdmin(a, v){
+  try {
+    const l = (await getCfg('avisos_admin', [])).filter(x => x && x.aid !== a.id).slice(-29);
+    l.push({id:uid(), aid:a.id, t:Date.now(), mat:v ? v.matricula : '', tk:a.ticket_id || '', func:nomesF(a), nt:false});
+    await setCfg('avisos_admin', l);
+    try { new BroadcastChannel('lv_avisos').postMessage('n'); } catch(e) {}
+  } catch(e) {}
+}
+async function avisosAdmin(){
+  if (ehFunc()) return [];
+  let l = []; try { l = await getCfg('avisos_admin', []); } catch(e) {} if (!Array.isArray(l)) return [];
+  const vivos = []; for (const x of l){ if (!x || typeof x.aid !== 'string') continue; try { const a = await db.atendimentos.get(x.aid); if (a && a.estado === 'pronta') vivos.push(x); } catch(e) {} }
+  if (vivos.length !== l.length){ try { await setCfg('avisos_admin', vivos); } catch(e) {} }
+  const novos = vivos.filter(x => !x.nt);
+  if (novos.length && !document.getElementById('lock').classList.contains('on')){
+    novos.forEach(x => { x.nt = true; });
+    try { await setCfg('avisos_admin', vivos); } catch(e) {}
+    novos.slice(0, 3).forEach(x => notifLocal('Pronta para entregar', fmtMat(x.mat) + (x.tk ? ' · ' + x.tk : '') + ' · ' + x.func));
+    msg('🔔 ' + novos.length + (novos.length === 1 ? ' viatura pronta aguarda entrega.' : ' viaturas prontas aguardam entrega.'));
+  }
+  return vivos;
+}
+try { const bc = new BroadcastChannel('lv_avisos'); bc.onmessage = () => { if (!ehFunc()) refresh(); }; } catch(e) {}
+async function aplicaPapel(){
+  FUNCS = await getFuncs();
+  if (ehFunc() && !FUNCS.some(f => f.id === papelF() && f.ativo)){ document.dispatchEvent(new Event('lv-bloquear')); return; }
+  document.documentElement.dataset.role = ehFunc() ? 'f' : '';
+  try { await refresh(); } catch(e) {}
+  if (A && flow.classList.contains('on')){ if (ehFunc() && (ADM_V.indexOf(A.view) >= 0)) A.view = 'menu'; try { await renderA(true); } catch(e) {} }
+}
+window.lvRoleMudou = () => { aplicaPapel(); };
+async function novoTicket(){
+  const d = new Date(), pre = 'T' + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-';
+  const n = await db.atendimentos.filter(a => String(a.ticket_id || '').indexOf(pre) === 0).count();
+  let k = n + 1, t = pre + String(k).padStart(3, '0');
+  while (await db.atendimentos.filter(a => a.ticket_id === t).count()){ k++; t = pre + String(k).padStart(3, '0'); }
+  return t;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tk]'); if (!b) return;
+  copiarTexto(b.dataset.tk).then(ok => msg(ok ? 'Ticket copiado.' : 'Não foi possível copiar.'));
+});
 const admOk = () => !!window.lvAdm && Date.now() - window.lvAdm < 600000;
 const admToca = () => { if (window.lvAdm) window.lvAdm = Date.now(); };
 function admPede(){
+  if (ehFunc()){ msg('Sem acesso à Administração.'); return; }
   window.lvPedirAdmin && window.lvPedirAdmin(() => { if (A){ A.conf = null; renderA(); } }, () => { if (A){ A.view = 'menu'; A.conf = null; renderA(); } });
 }
 function htmlAdmGate(){
-  return hdrA('Administração', 'menu') + '<div class="fb"><div class="sec" style="text-align:center;padding:24px 16px"><div style="font-size:42px" aria-hidden="true">🔒</div><p class="lbl" style="margin:10px 0 16px">Área protegida pelo mesmo código da aplicação.<br>Cálculo, preços, backup, dados e atualizações.</p><button class="wide" data-ad="admpin">Introduzir código</button></div></div>';
+  return hdrA('Administração', 'menu') + '<div class="fb"><div class="sec" style="text-align:center;padding:24px 16px"><div style="font-size:42px" aria-hidden="true">🔒</div><p class="lbl" style="margin:10px 0 16px">' + (ehFunc() ? 'Sem acesso. Esta área é só do Administrador.</p>' : 'Área protegida pelo mesmo código da aplicação.<br>Cálculo, preços, backup, dados e atualizações.</p><button class="wide" data-ad="admpin">Introduzir código</button>') + '</div></div>';
 }
 const hdrA = (t, back, extra) => '<div class="fh">' + (back ? '<button class="back" data-ad="' + back + '" aria-label="Voltar">←</button>' : '') + '<span class="vt" style="flex:1">' + t + '</span>' + (extra || '') + (typeof A !== 'undefined' && A && ADM_V.indexOf(A.view) >= 0 && admOk() ? '<button class="chip" data-ad="admsair" aria-label="Sair da administração">🔓 Sair</button>' : '') + eyeBtn() + '</div>';
 
 let ALT = 0, FP = false;
 const TABS = [['inicio','Início','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'], ['hist','Histórico','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'], ['calc','Cálculo','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'], ['escala','Escala','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['mais','Mais','<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>']];
-const tabsHtml = act => '<nav class="tabs" aria-label="Navegação principal">' + TABS.map(t => '<button class="tb' + (t[0] === act ? ' on' : '') + '" data-tab="' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + (t[0] === 'mais' && (ALT || novidadeNova()) ? '<i class="dot" aria-label="Há avisos"></i>' : '') + (t[0] === 'calc' && FP ? '<i class="dot" aria-label="Falta fechar o dia"></i>' : '') + '</button>').join('') + '</nav>';
+const tabsHtml = act => '<nav class="tabs" aria-label="Navegação principal">' + TABS.map(t => '<button class="tb' + (t[0] === act ? ' on' : '') + '" data-tab="' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + (t[0] === 'mais' && ((ALT && !ehFunc()) || novidadeNova()) ? '<i class="dot" aria-label="Há avisos"></i>' : '') + (t[0] === 'calc' && FP && !ehFunc() ? '<i class="dot" aria-label="Falta fechar o dia"></i>' : '') + '</button>').join('') + '</nav>';
 const TAB_DE = {hist:'hist', det:'hist', calc:'calc', caixa:'calc', desp:'calc', rel:'calc', escala:'escala'};
 const subC = act => '<div class="subc">' + [['calc','Cálculo'], ['caixa','Caixa'], ['desp','Despesas'], ['rel','Relatórios']].map(x => '<button class="' + (x[0] === act ? 'on' : '') + '" data-ad="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
 async function irTab(t){
@@ -2017,6 +2434,7 @@ async function renderA(keep){
   const tk = ++A.tk, sc = flow.querySelector('.fb'), top = keep && sc ? sc.scrollTop : 0;
   let h = '';
   try {
+    if (ehFunc() && (A.view === 'caixa' || A.view === 'desp' || A.view === 'rel')) A.view = 'calc';
     if (ADM_V.indexOf(A.view) >= 0 && !admOk()) h = htmlAdmGate();
     else if (ADM_V.indexOf(A.view) >= 0 && (admToca(), false)) h = '';
     else if (A.view === 'menu') h = await htmlMenuA();
@@ -2026,9 +2444,12 @@ async function renderA(keep){
     else if (A.view === 'calc') h = await htmlCalc();
     else if (A.view === 'escala') h = await htmlEscala();
     else if (A.view === 'novidades') h = await htmlNovidades();
+    else if (A.view === 'func') h = await htmlFunc();
     else if (A.view === 'metas') h = await htmlMetas();
     else if (A.view === 'polir') h = await htmlPolir();
     else if (A.view === 'desp') h = await htmlDesp();
+    else if (A.view === 'stock' && ehFunc()){ A.view = 'menu'; h = await htmlMenuA(); }
+    else if (A.view === 'lemb' && ehFunc()){ A.view = 'menu'; h = await htmlMenuA(); }
     else if (A.view === 'stock') h = await htmlStock();
     else if (A.view === 'pnovo') h = htmlPNovo();
     else if (A.view === 'prod') h = htmlProd();
@@ -2047,43 +2468,48 @@ async function renderA(keep){
   if (A.view === 'caixa') updFecho();
 }
 async function htmlMenuA(){
-  const al = await alertasInfo();
+  const al = await alertasInfo(), nloja = String(await getCfg('nome_loja', '') || '');
   const tile = (f, t, sub, novo, alerta) => '<button class="admt' + (alerta ? ' al' : '') + '" data-ad="' + f + '"><b>' + t + (novo ? ' <span class="nbadge">Novo</span>' : '') + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>';
   const ao = admOk(); if (ao) admToca();
-  const ADMB = ao ? '<button class="wide" data-ad="admsair" style="margin-bottom:8px">🔓 Sair / Bloquear administração</button>' : '<button class="wide" data-ad="admpin" style="margin-bottom:8px">🔒 Administração</button>';
+  const ADMB = ehFunc() ? '' : ao ? '<button class="wide" data-ad="admsair" style="margin-bottom:8px">🔓 Sair / Bloquear administração</button>' : '<button class="wide" data-ad="admpin" style="margin-bottom:8px">🔒 Administração</button>';
   return hdrA('Mais', '') + '<div class="fb">' + ADMB + (ao ? '<div class="grp">Preços e Serviços</div><div class="admg">' + tile('precos', 'Tabela de preços', 'Ver e editar') + tile('extras', 'Extras rápidos', 'Atalhos de extras') + tile('metas', 'Metas', 'Dia e semana') + tile('polir', 'Polimento', 'Preços, fase e ROI') + '</div>' +
-    '<div class="grp">Dados e Segurança</div><div class="admg">' + tile('tools', 'Backup e dados', al.bk ? 'Fazer backup' : 'Backup, espaço, reset', false, al.bk) + tile('calc', 'Cálculo / Fecho', '35% e Vales') + '</div>' +
+    '<div class="grp">Dados e Segurança</div><div class="admg">' + tile('tools', 'Backup e dados', al.bk ? 'Fazer backup' : 'Backup, espaço, reset', false, al.bk) + tile('calc', 'Cálculo / Fecho', 'Por funcionário e Vales') + tile('func', 'Funcionários', 'Taxas e códigos') + '</div>' +
     '<div class="grp">App e Sistema</div><div class="admg">' + tile('novidades', 'Novidades e Versões', APP_VERSAO, novidadeNova()) + '</div>' : '') +
-    '<div class="grp">Dia a dia</div><div class="admg">' + tile('stock', 'Stock', al.baixo ? al.baixo + ' a comprar' : 'Falta comprar / OK', false, al.baixo) + tile('lemb', 'Lembretes', al.due ? al.due + ' a contactar' : 'Retorno de clientes', false, al.due) + tile('bloquear', 'Bloquear', 'Pedir o código') + '</div>' +
-    '<div class="tema" role="group" aria-label="Tema"><span>Tema</span><button class="chip' + (temaAtual() === 'esc' ? ' on' : '') + '" data-ad="tema" data-v="esc" aria-pressed="' + (temaAtual() === 'esc') + '">Escuro</button><button class="chip' + (temaAtual() === 'ext' ? ' on' : '') + '" data-ad="tema" data-v="ext" aria-pressed="' + (temaAtual() === 'ext') + '">Exterior / Sol forte</button></div></div>';
+    '<div class="grp">Dia a dia</div><div class="admg">' + (ehFunc() ? '' : tile('stock', 'Stock', al.baixo ? al.baixo + ' a comprar' : 'Falta comprar / OK', false, al.baixo) + tile('lemb', 'Lembretes', al.due ? al.due + ' a contactar' : 'Retorno de clientes', false, al.due)) + tile('bloquear', 'Bloquear', 'Pedir o código') + '</div>' +
+    (!ehFunc() && ao ? '<div class="tema"><span>Nome no talão</span><input class="t" id="nloja" maxlength="40" value="' + esc(nloja) + '" placeholder="Nome da lavagem" aria-label="Nome da lavagem no ticket" style="flex:1;margin:0;height:44px"></div>' : '') +
+    '<div class="tema" role="group" aria-label="Tema"><span>Tema</span><button class="chip' + (temaAtual() === 'ext' ? ' on' : '') + '" data-ad="tema" data-v="ext" aria-pressed="' + (temaAtual() === 'ext') + '">Dia</button><button class="chip' + (temaAtual() === 'esc' ? ' on' : '') + '" data-ad="tema" data-v="esc" aria-pressed="' + (temaAtual() === 'esc') + '">Noite</button></div></div>';
 }
 
 // ----- Histórico -----
 async function carregarHist(){
+  FUNCS = await getFuncs();
   const r = await Promise.all([db.viaturas.toArray(), db.atendimentos.toArray(), db.clientes.toArray()]);
   const cmap = new Map(r[2].map(c => [c.id, c])), por = new Map();
   r[1].forEach(a => { if (!por.has(a.viatura_id)) por.set(a.viatura_id, []); por.get(a.viatura_id).push(a); });
   A.vs = r[0].map(v => {
-    const at = (por.get(v.id) || []).sort((x, y) => y.entrada_em - x.entrada_em);
+    const at = soMeus(por.get(v.id) || []).sort((x, y) => y.entrada_em - x.entrada_em);
     const total = at.filter(a => a.estado === 'entregue').reduce((s, a) => s + (a.valor_recebido || 0), 0);
     const c = v.cliente_id ? cmap.get(v.cliente_id) || null : null;
     return {v:v, c:c, at:at, total:total, ultima:at.length ? at[0].entrada_em : v.criado_em, chave:norm([v.matricula, v.marca, v.modelo, v.cor, c && c.nome, c && c.telemovel].join(' '))};
-  }).sort((x, y) => y.ultima - x.ultima);
+  }).filter(x => !ehFunc() || x.at.length).sort((x, y) => y.ultima - x.ultima);
 }
 async function irHist(){ await carregarHist(); A.view = 'hist'; A.conf = null; await renderA(); }
 function htmlHist(){
-  return hdrA('Histórico', '') + '<div class="fb"><input class="t" id="adq" type="search" placeholder="Matrícula, marca, nome ou telemóvel" value="' + esc(A.q) + '" aria-label="Pesquisar viaturas e clientes" autocomplete="off"><div id="adlist"></div></div>';
+  const hf = !ehFunc() && FUNCS.length ? '<div class="chips"><button class="chip' + (!A.hf ? ' on' : '') + '" data-ad="hf" data-v="">Todos</button>' + [{id:'adm', nome:'Admin/dono'}].concat(FUNCS).map(f => '<button class="chip' + (A.hf === f.id ? ' on' : '') + '" data-ad="hf" data-v="' + esc(f.id) + '">' + esc(f.nome) + '</button>').join('') + '</div>' : '';
+  return hdrA('Histórico', '') + '<div class="fb">' + hf + '<input class="t" id="adq" type="search" placeholder="Matrícula, marca, nome ou telemóvel" value="' + esc(A.q) + '" aria-label="Pesquisar viaturas e clientes" autocomplete="off"><div id="adlist"></div></div>';
 }
 function listaHist(){
   const el = document.getElementById('adlist'); if (!el) return;
-  const q = norm(A.q), r = q ? A.vs.filter(x => x.chave.indexOf(q) >= 0) : A.vs, mostra = r.slice(0, 50);
+  let base = A.vs;
+  if (!ehFunc() && A.hf) base = A.vs.map(x => { const at = x.at.filter(a => temF(a, A.hf)); return at.length ? Object.assign({}, x, {at:at, total:at.filter(a => a.estado === 'entregue').reduce((q, a) => q + (a.valor_recebido || 0), 0), ultima:at[0].entrada_em}) : null; }).filter(Boolean);
+  const q = norm(A.q), r = q ? base.filter(x => x.chave.indexOf(q) >= 0) : base, mostra = r.slice(0, 50);
   const hj = diaKey(new Date()); let ant = false;
   el.innerHTML = mostra.length ? mostra.map((x, k) => {
     const n = x.at.length, eh = diaKey(new Date(x.ultima)) === hj;
     const dv = k === 0 && eh ? '<div class="hdv">Hoje</div>' : (!eh && !ant ? (ant = true, k > 0 ? '<div class="hdv">Dias anteriores</div>' : '') : '');
     const e0 = x.at.length ? x.at[0].estado : '', ce = e0 === 'cancelada' ? ' es-c' : e0 === 'pronta' ? ' es-p' : e0 === 'em_curso' ? ' es-e' : '';
     return dv + '<div class="scard' + ce + '"><button class="main" data-ad="det" data-v="' + x.v.id + '"><span class="hl"><b>' + fmtMat(x.v.matricula) + '</b><span class="badge2">' + n + (n === 1 ? ' visita' : ' visitas') + '</span>' + (e0 === 'cancelada' ? '<span class="badge2 cnc">Serviço cancelado</span>' : '') + (x.at.length && x.at[0].parque_em && (e0 === 'em_curso' || e0 === 'em_espera' || e0 === 'pronta') ? '<span class="badge2 pk">🅿 Em parque</span>' : '') + (x.at.length && x.at[0].espera_em && (e0 === 'em_curso' || e0 === 'em_espera' || e0 === 'pronta') ? '<span class="badge2 ec">⏳ No centro</span>' : '') + '<span class="hv">' + eur(x.total) + '</span></span>' +
-      '<span class="hm">' + esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (x.v.cor ? ' · ' + esc(x.v.cor) : '') + '</span>' + (x.c && x.c.nome ? '<span class="hx">' + esc(x.c.nome) + '</span>' : '') + (x.v.notas ? '<small class="vnota hx">📝 ' + esc(x.v.notas.length > 70 ? x.v.notas.slice(0, 70) + '…' : x.v.notas) + '</small>' : '') +
+      '<span class="hm">' + esc([x.v.marca, x.v.modelo].filter(Boolean).join(' ')) + (x.v.cor ? ' · ' + esc(x.v.cor) : '') + '</span>' + (x.at.length && x.at[0].ticket_id ? '<span class="hx tkt">🎫 ' + esc(x.at[0].ticket_id) + '</span>' : '') + (x.c && x.c.nome ? '<span class="hx">' + esc(x.c.nome) + '</span>' : '') + (x.v.notas ? '<small class="vnota hx">📝 ' + esc(x.v.notas.length > 70 ? x.v.notas.slice(0, 70) + '…' : x.v.notas) + '</small>' : '') +
       '<small class="hx" style="color:var(--mut)">Última: ' + fmtD(x.ultima) + '</small></button></div>';
   }).join('') + (r.length > 50 ? '<p class="lbl">A mostrar 50 de ' + r.length + '. Refine a pesquisa.</p>' : '')
   : '<p class="lbl">' + (A.vs.length ? 'Nenhuma viatura encontrada.' : 'Ainda não há viaturas. Registe a primeira em Entrada.') + '</p>';
@@ -2117,9 +2543,9 @@ function htmlDet(){
         '<div>' + esc(o.s.map(i => i.descricao).join(', ') || 'Sem serviços') + '</div>' +
         '<div class="line"><span>' + (pago ? 'Pago com ' + nomePag(a.forma_pagamento) : 'Valor previsto') + '</span><b>' + eur(pago ? (a.valor_recebido || 0) : (a.valor_orcado || 0)) + '</b></div>' +
         (a.observacoes ? '<div class="obs">Obs.: ' + esc(a.observacoes) + '</div>' : '') +
-        riscosHtml(a) + (a.valor_base != null && !cnc ? '<div class="obs">💶 Base ' + eur(a.valor_base) + ' → ajustado ' + eur(a.valor_orcado || 0) + '</div>' : '') + audHtml(a) +
+        tkLinha(a) + doHtml(a) + riscosHtml(a) + (a.valor_base != null && !cnc ? '<div class="obs">💶 Base ' + eur(a.valor_base) + ' → ajustado ' + eur(a.valor_orcado || 0) + '</div>' : '') + audHtml(a) +
         o.av.map(q => '<div class="obs">⚠ ' + esc(q.tipo) + ' (' + esc(nomePos(q.pos)) + ')' + (q.descricao ? ': ' + esc(q.descricao) : '') + '</div>').join('') +
-        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '<button class="chip" style="margin-top:8px" data-ad="dtalt" data-v="' + a.id + '">🗓 Alterar data</button>' + (!cnc ? '<button class="chip" style="margin-top:8px" data-ad="risco" data-v="' + a.id + '">🧽 Pano / contaminação</button>' : '') + (a.estado === 'entregue' || a.estado === 'pronta' ? '<button class="chip" style="margin-top:8px" data-ad="altval" data-v="' + a.id + '">💶 Alterar valor' + (admOk() ? '' : ' 🔒') + '</button>' : '') + (!cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<button class="chip" style="margin-top:8px" data-ad="ecent" data-v="' + a.id + '">' + (a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro') + '</button>' : '') + '</div>' +
+        (o.nf ? '<button class="chip" style="margin-top:8px" data-ad="fotos" data-v="' + a.id + '">📷 ' + o.nf + (o.nf > 1 ? ' fotos' : ' foto') + '</button>' : '') + '<button class="chip" style="margin-top:8px" data-ad="dtalt" data-v="' + a.id + '">🗓 Alterar data</button>' + (!cnc && !ehFunc() && fidsDe(a).length > 1 ? '<button class="chip" style="margin-top:8px" data-ad="quota" data-v="' + a.id + '">👥 Dividir valor</button>' : '') + (!cnc ? '<button class="chip" style="margin-top:8px" data-ad="risco" data-v="' + a.id + '">🧽 Pano / contaminação</button>' : '') + (!cnc ? '<button class="chip" style="margin-top:8px" data-ad="dano" data-v="' + a.id + '">⚠ Dano</button><button class="chip" style="margin-top:8px" data-ad="objeto" data-v="' + a.id + '">🎒 Objeto perdido</button>' : '') + (!ehFunc() && (a.estado === 'entregue' || a.estado === 'pronta') ? '<button class="chip" style="margin-top:8px" data-ad="altval" data-v="' + a.id + '">💶 Alterar valor' + (admOk() ? '' : ' 🔒') + '</button>' : '') + (!cnc && (a.estado === 'em_curso' || a.estado === 'em_espera' || a.estado === 'pronta') ? '<button class="chip" style="margin-top:8px" data-ad="ecent" data-v="' + a.id + '">' + (a.espera_em ? 'Cliente já saiu' : '⏳ Cliente no centro') + '</button>' : '') + '</div>' +
         (cnc ? '<button class="chip" style="margin-top:8px" data-ad="reativ" data-v="' + a.id + '">↩ Reativar serviço</button>'
              : A.conf === 'cx' + a.id
                ? '<div class="lbl">Motivo do cancelamento</div><div class="chips">' + MOTIVOS_C.map(m => '<button class="chip' + (A.mot === m ? ' on' : '') + '" data-ad="motivo" data-v="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div><input class="t" id="admot" placeholder="Escreva o motivo" value="' + esc(A.mot || '') + '" aria-label="Motivo do cancelamento" maxlength="120"><div class="orow"><button class="chip" data-ad="cancelno">Voltar</button><button class="chip on" data-ad="cancel" data-v="' + a.id + '">Confirmar cancelamento</button></div>'
@@ -2166,6 +2592,117 @@ sheet.addEventListener('click', async e => {
   if (A && A.det){ const vid = A.det.x.v.id; await carregarHist(); await abrirDet(vid); }
   refresh();
 });
+let QT = null;
+function abrirQuota(aid){
+  if (ehFunc()) return;
+  if (!admOk()){ msg('Desbloqueie a Administração para dividir o valor.'); admPede(); return; }
+  admToca(); db.atendimentos.get(aid).then(a => {
+    if (!a || a.estado === 'cancelada' || fidsDe(a).length < 2) return msg('Sem divisão possível.');
+    const tot = a.estado === 'entregue' ? (a.valor_recebido || 0) : (a.valor_orcado || 0);
+    QT = {aid:aid, tot:tot, m:'eur', ids:fidsDe(a), v:{}};
+    partesDe(a, tot).forEach(x => { QT.v[x.id] = x.v; });
+    pintaQt();
+  }).catch(() => msg('Não foi possível abrir.'));
+}
+function pintaQt(){
+  if (!QT) return;
+  const eu = QT.m === 'eur';
+  sheet.innerHTML = '<h2>Dividir valor</h2><div class="lbl">Total do serviço: ' + eur(QT.tot) + '</div><div class="chips"><button class="chip' + (eu ? ' on' : '') + '" data-qt="m" data-v="eur">€</button><button class="chip' + (!eu ? ' on' : '') + '" data-qt="m" data-v="pct">%</button><button class="chip" data-qt="eq">Partes iguais</button></div>' +
+    QT.ids.map(i => '<div class="line"><span>' + esc(nomeFunc(i)) + '</span><input class="t money" data-qi="' + esc(i) + '" inputmode="decimal" value="' + esc(campo(eu ? QT.v[i] : (QT.tot > 0 ? Math.round(QT.v[i] / QT.tot * 10000) / 100 : 0))) + '" aria-label="Quota de ' + esc(nomeFunc(i)) + '" style="width:110px;margin:0;height:44px;text-align:right"></div>').join('') +
+    '<small class="lbl" style="margin:6px 0 0">A soma tem de dar ' + (eu ? eur(QT.tot) : '100%') + '. O total da loja não muda.</small><div class="orow"><button class="chip" data-qt="cancel">Cancelar</button><button class="chip on" data-qt="ok">Guardar</button></div>';
+  scrim.classList.add('on');
+}
+function lerQt(){
+  const eu = QT.m === 'eur', T = Math.round(QT.tot * 100), w = {};
+  QT.ids.forEach(i => { const el = sheet.querySelector('[data-qi="' + (window.CSS && CSS.escape ? CSS.escape(i) : i) + '"]'), n = valEur(el ? el.value : ''); w[i] = (n === null || !(n >= 0)) ? NaN : n; });
+  const vs = QT.ids.map(i => w[i]); if (vs.some(x => !isFinite(x))) return null;
+  const c = vs.map(x => Math.round(x * 100)), soma = c.reduce((q, x) => q + x, 0);
+  if (soma !== (eu ? T : 10000)) return {erro:true, soma:soma};
+  const q = {}; QT.ids.forEach((i, k) => { q[i] = c[k]; }); return {q:q};
+}
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('[data-qt]'); if (!b || !QT) return;
+  const k = b.dataset.qt;
+  if (k === 'cancel'){ QT = null; scrim.classList.remove('on'); return; }
+  if (!admOk()){ QT = null; scrim.classList.remove('on'); msg('Administração bloqueada. Desbloqueie para alterar.'); return admPede(); }
+  if (k === 'm' || k === 'eq'){
+    const r = lerQt();
+    if (k === 'm'){ if (r && r.q){ const a = {func_ids:QT.ids, quotas:r.q}; partesDe(a, QT.tot).forEach(x => { QT.v[x.id] = x.v; }); } QT.m = b.dataset.v; }
+    else { const a = {func_ids:QT.ids}; partesDe(a, QT.tot).forEach(x => { QT.v[x.id] = x.v; }); }
+    return pintaQt();
+  }
+  if (k === 'ok'){
+    const r = lerQt(); if (!r) return msg('Valor inválido.');
+    if (r.erro) return msg(QT.m === 'eur' ? 'A soma tem de dar ' + eur(QT.tot) + '.' : 'A soma tem de dar 100%.');
+    try {
+      const a = await db.atendimentos.get(QT.aid); if (!a || a.estado === 'cancelada') throw new Error('x');
+      // guardamos pesos em cêntimos (€) ou centésimas de % — a divisão é sempre proporcional e exata
+      await db.atendimentos.update(a.id, {quotas:r.q});
+    } catch(err) { return msg('Não foi possível guardar.'); }
+    QT = null; scrim.classList.remove('on'); msg('Divisão guardada.');
+    if (A && A.det){ const vid = A.det.x.v.id; await carregarHist(); await abrirDet(vid); }
+    refresh();
+  }
+});
+const tkDO = a => (a.ticket_id ? '<small class="tkt">🎫 ' + esc(a.ticket_id) + (ehFunc() ? '' : ' · 👤 ' + esc(nomesF(a))) + '</small>' : '') + doLinhas(a);
+const doLinhas = a =>
+  (Array.isArray(a.danos) ? a.danos.filter(d => d && d.estado === 'aberto').map(d => '<small class="pkt">⚠ Dano (' + (d.fase === 'apos' ? 'após' : 'durante') + '): ' + esc(d.desc) + '</small>').join('') : '') +
+  (Array.isArray(a.objetos) ? a.objetos.filter(o => o && o.estado === 'guardado').map(o => '<small class="pkt">🎒 Guardado: ' + esc(o.desc) + (o.local ? ' · ' + esc(o.local) : '') + '</small>').join('') : '');
+const tkLinha = a => (a.ticket_id ? '<div class="obs">🎫 <b>' + esc(a.ticket_id) + '</b> · 👤 ' + esc(nomesF(a)) + ' <button class="lnk" data-tk="' + esc(a.ticket_id) + '">Copiar</button></div>' : (a.func_id ? '<div class="obs">👤 ' + esc(nomesF(a)) + '</div>' : '')) + partLinha(a);
+const partLinha = a => {
+  if (fidsDe(a).length < 2 || a.estado === 'cancelada') return '';
+  const pago = a.estado === 'entregue', tot = pago ? (a.valor_recebido || 0) : (a.valor_orcado || 0), P = partesDe(a, tot);
+  if (ehFunc()){ const m = P.find(x => x.id === papelF()); return '<div class="obs">👥 ' + esc(nomesF(a)) + (m ? ' · A minha parte: <b>' + eur(m.v) + '</b>' : '') + '</div>'; }
+  return '<div class="obs">👥 ' + P.map(x => esc(nomeFunc(x.id)) + ' ' + eur(x.v)).join(' · ') + ' · Total ' + eur(tot) + '</div>';
+};
+const doHtml = a => (Array.isArray(a.danos) ? a.danos : []).filter(Boolean).map(d => '<div class="obs">⚠ Dano ' + (d.fase === 'apos' ? 'após' : 'durante') + ' · ' + esc(fmtDT(d.t)) + ': ' + esc(d.desc) + ' — <b>' + (d.estado === 'resolvido' ? 'Resolvido' : 'Aberto') + '</b> <button class="lnk" data-ad="dnst" data-v="' + esc(a.id + '|' + d.id) + '">' + (d.estado === 'resolvido' ? 'Reabrir' : '✓ Resolvido') + '</button></div>').join('') +
+  (Array.isArray(a.objetos) ? a.objetos : []).filter(Boolean).map(o => '<div class="obs">🎒 ' + esc(o.desc) + (o.local ? ' · ' + esc(o.local) : '') + ' · ' + esc(fmtDT(o.t)) + ' — <b>' + (o.estado === 'devolvido' ? 'Devolvido' : 'Guardado') + '</b> <button class="lnk" data-ad="obst" data-v="' + esc(a.id + '|' + o.id) + '">' + (o.estado === 'devolvido' ? 'Reabrir' : '✓ Devolvido') + '</button></div>').join('');
+let DOS = null;
+function abrirDO(tipo, aid, de){ DOS = {tipo:tipo, aid:aid, de:de, fase:'durante', desc:'', local:''}; pintaDO(); }
+function pintaDO(){
+  const dn = DOS.tipo === 'dn';
+  sheet.innerHTML = '<h2>' + (dn ? 'Dano durante / após a lavagem' : 'Objeto perdido ou esquecido') + '</h2>' +
+    (dn ? '<div class="lbl" style="margin-top:0">Quando</div><div class="chips">' + [['durante', 'Durante a lavagem'], ['apos', 'Após a lavagem']].map(x => '<button class="chip' + (DOS.fase === x[0] ? ' on' : '') + '" data-dof="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '') +
+    '<div class="lbl">Descrição</div><input class="t" id="dodesc" maxlength="120" placeholder="' + (dn ? 'Ex.: risco no espelho direito' : 'Ex.: carteira preta') + '" value="' + esc(DOS.desc) + '" aria-label="Descrição">' +
+    (dn ? '<small class="lbl" style="margin:4px 0 0">É um dano novo. A avaria que já vinha à entrada fica nas fotos.</small>' : '<div class="lbl">Local (onde estava / onde ficou)</div><input class="t" id="dolocal" maxlength="40" placeholder="Ex.: porta-luvas · guardado no escritório" value="' + esc(DOS.local) + '" aria-label="Local">') +
+    '<button class="go blue sm" style="width:100%;margin-top:12px" data-dos="save">GUARDAR</button><button data-dos="cancel">Cancelar</button>';
+  scrim.classList.add('on'); setTimeout(() => { const i = document.getElementById('dodesc'); if (i) i.focus(); }, 60);
+}
+const guardaDO = () => { if (!DOS) return; const d = document.getElementById('dodesc'), l = document.getElementById('dolocal'); if (d) DOS.desc = d.value; if (l) DOS.local = l.value; };
+async function voltaDO(de){
+  scrim.classList.remove('on');
+  if (de === 'curso'){ await refresh(); return showCurso(); }
+  if (A && A.det){ const vid = A.det.x.v.id; await carregarHist(); await abrirDet(vid); }
+  refresh();
+}
+sheet.addEventListener('click', async e => {
+  const o1 = e.target.closest('[data-dnopen],[data-obopen]');
+  if (o1){ if (o1.dataset.dnopen) abrirDO('dn', o1.dataset.dnopen, 'curso'); else abrirDO('ob', o1.dataset.obopen, 'curso'); return; }
+  if (!DOS) return;
+  const ch = e.target.closest('[data-dof]'); if (ch){ guardaDO(); DOS.fase = ch.dataset.dof; pintaDO(); return; }
+  const b = e.target.closest('[data-dos]'); if (!b) return;
+  if (b.dataset.dos === 'cancel'){ const de = DOS.de; DOS = null; return voltaDO(de); }
+  guardaDO(); const desc = DOS.desc.trim();
+  if (desc.length < 2) return msg('Escreva uma descrição curta.');
+  try {
+    const a = await db.atendimentos.get(DOS.aid); if (!a) throw new Error('x');
+    if (ehFunc() && !temF(a, papelF())) throw new Error('x');
+    const k = DOS.tipo === 'dn' ? 'danos' : 'objetos', l = Array.isArray(a[k]) ? a[k].slice(-19) : [];
+    l.push(DOS.tipo === 'dn' ? {id:uid(), t:Date.now(), fase:DOS.fase, desc:desc, estado:'aberto'} : {id:uid(), t:Date.now(), desc:desc, local:DOS.local.trim(), estado:'guardado'});
+    const up = {}; up[k] = l; await db.atendimentos.update(a.id, up);
+  } catch(err) { return msg('Não foi possível guardar.'); }
+  const de = DOS.de; DOS = null; msg('Registado.'); await voltaDO(de);
+});
+async function alternaDO(tipo, v){
+  const q = String(v || '').split('|'), k = tipo === 'dn' ? 'danos' : 'objetos', on = tipo === 'dn' ? 'aberto' : 'guardado', off = tipo === 'dn' ? 'resolvido' : 'devolvido';
+  try {
+    const a = await db.atendimentos.get(q[0]); if (!a || !Array.isArray(a[k])) return;
+    if (ehFunc() && !temF(a, papelF())) return;
+    const l = a[k].map(x => x && x.id === q[1] ? Object.assign({}, x, {estado:x.estado === on ? off : on, t_est:Date.now()}) : x), up = {}; up[k] = l; await db.atendimentos.update(a.id, up);
+  } catch(err) { return msg('Não foi possível guardar.'); }
+  if (A && A.det){ const vid = A.det.x.v.id; await carregarHist(); await abrirDet(vid); }
+  refresh();
+}
 function abrirRisco(aid, de){ RSC = {aid:aid, de:de, tipo:'pano', nota:''}; pintaRisco(); }
 function pintaRisco(){
   sheet.innerHTML = '<h2>Troca de pano / contaminação</h2><div class="chips">' + RSC_T.map(t => '<button class="chip' + (RSC.tipo === t[0] ? ' on' : '') + '" data-rkt="' + t[0] + '" aria-pressed="' + (RSC.tipo === t[0]) + '">' + t[1] + '</button>').join('') +
@@ -2227,7 +2764,7 @@ async function htmlCaixa(){
   if (A.modo === 'dia'){
     const f = await db.fechos.get(diaKey(A.ref));
     if (f && A.cont === '') A.cont = campo(f.contado);
-    h += '<div class="lbl">Fecho de caixa</div><div class="sum"><div class="line"><span>Dinheiro esperado em caixa</span><b>' + eur(A.esp) + '</b></div><small style="display:block;color:var(--mut);margin:2px 0 10px">Dinheiro recebido menos despesas pagas em dinheiro.</small>' +
+    h += '<div class="lbl">Fecho de caixa · hora prevista ' + horaFechoDia(A.ref) + '</div><div class="sum"><div class="line"><span>Dinheiro esperado em caixa</span><b>' + eur(A.esp) + '</b></div><small style="display:block;color:var(--mut);margin:2px 0 10px">Dinheiro recebido menos despesas pagas em dinheiro.</small>' +
       '<input class="t money" id="adcont" inputmode="decimal" placeholder="Dinheiro contado (€)" value="' + esc(A.cont) + '" aria-label="Dinheiro contado em euros"><div id="addif" style="min-height:26px;font-size:calc(18 * var(--u));margin-bottom:8px"></div>' +
       '<button class="go blue sm" style="width:100%" data-ad="fecho">GUARDAR FECHO DO DIA</button>' +
       (f ? '<p class="lbl" style="margin:10px 0 0">Fecho guardado às ' + new Date(f.criado_em).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'}) + ': contado ' + eur(f.contado) + ', diferença ' + eur(f.diferenca) + '.</p>' : '') + '</div>';
@@ -2248,12 +2785,35 @@ function intervaloC(){
   const fim = dia ? new Date(r.getFullYear(), r.getMonth(), r.getDate() + 1) : new Date(r.getFullYear(), r.getMonth() + 1, 1);
   return [ini.getTime(), fim.getTime()];
 }
+async function htmlCalcF(){
+  if (!A.cr) A.cr = hoje0(); if (!A.cm) A.cm = 'dia';
+  FUNCS = await getFuncs();
+  const iv = intervaloC(), dia = A.cm === 'dia', r = A.cr, me = papelF(), f = FUNCS.find(x => x.id === me), tx = f ? f.taxa : 35;
+  const ats = (await db.atendimentos.where('estado').equals('entregue').filter(a => temF(a, me) && a.saida_em >= iv[0] && a.saida_em < iv[1]).toArray()).sort((x, y) => y.saida_em - x.saida_em);
+  const vms = new Map((await db.viaturas.toArray()).map(v => [v.id, v]));
+  const br = Math.round(ats.reduce((q, a) => q + parteDe(a, me, a.valor_recebido || 0), 0) * 100) / 100, com = Math.round(br * tx) / 100;
+  const vl = (await getCfg('vales', [])).filter(x => x.func === me && (dia ? x.data === diaKey(r) : String(x.data).slice(0, 7) === mesKey(r))).sort((a, b) => b.criado_em - a.criado_em), totV = vl.reduce((q, x) => q + (Number(x.valor) || 0), 0);
+  const rot = dia ? (diaKey(r) === diaKey(new Date()) ? 'Hoje · ' : '') + r.toLocaleDateString('pt-PT', {day:'numeric', month:'long', year:'numeric'}) : cap(r.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}));
+  return hdrA('Cálculo', '') + '<div class="fb oq"><div class="chips"><button class="chip' + (dia ? ' on' : '') + '" data-ad="cmodo" data-v="dia">Diária</button><button class="chip' + (!dia ? ' on' : '') + '" data-ad="cmodo" data-v="mes">Mensal</button></div>' +
+    '<div class="nav"><button class="back" data-ad="cprev" aria-label="Período anterior">‹</button><span>' + esc(rot) + '</span><button class="back" data-ad="cnext" aria-label="Período seguinte"' + (iv[1] > Date.now() ? ' disabled' : '') + '>›</button></div>' +
+    '<div class="kpis"><div class="kpi"><small>Bruto</small><b>' + eur(br) + '</b></div><div class="kpi"><small>Serviços</small><b>' + ats.length + '</b></div></div>' +
+    '<div class="lbl">O meu cálculo</div><div class="sum" id="rsbox">' +
+    '<div class="line"><span>Bruto dos meus serviços</span><b>' + eur(br) + '</b></div>' +
+    '<div class="line"><span>Comissão ' + campo(tx) + '%</span><b>' + eur(com) + '</b></div>' +
+    '<div class="line"><span>Vales (depois da comissão)</span><b>' + (totV > 0 ? '−' : '') + eur(totV) + '</b></div>' +
+    '<div class="line" style="font-size:calc(19 * var(--u))"><span>Líquido final</span><b>' + eur(com - totV) + '</b></div></div>' +
+    '<div class="lbl">Serviços (' + ats.length + ')</div><div class="sum">' + (ats.length ? ats.slice(0, 60).map(a => { const v = vms.get(a.viatura_id); return '<div class="line"><span>' + (dia ? '' : fmtD(new Date(a.saida_em)).slice(0, 5) + ' · ') + fmtMat(v ? v.matricula : '') + (a.ticket_id ? ' <small class="tkt">' + esc(a.ticket_id) + '</small>' : '') + (fidsDe(a).length > 1 ? ' <small class="tkt">👥 ' + esc(nomesF(a)) + '</small>' : '') + '</span><b>' + eur(parteDe(a, me, a.valor_recebido || 0)) + '</b></div>'; }).join('') : '<span class="lbl" style="margin:0">Sem serviços neste período.</span>') + '</div>' +
+    (vl.length ? '<div class="lbl">Vales</div><div class="sum">' + vl.map(x => '<div class="line"><span>' + (dia ? '' : fmtD(keyData(x.data)).slice(0, 5) + ' · ') + esc(x.nota || 'Vale') + '</span><b>−' + eur(x.valor) + '</b></div>').join('') + '</div>' : '') +
+    '<p class="lbl">Só leitura. Valores, Vales e fecho são do Administrador.</p></div>';
+}
 async function htmlCalc(){
+  if (ehFunc()) return htmlCalcF();
   if (!A.cr) A.cr = hoje0(); if (!A.cm) A.cm = 'dia';
   const iv = intervaloC(), dia = A.cm === 'dia', r = A.cr;
   const ats = await db.atendimentos.where('estado').equals('entregue').filter(a => a.saida_em >= iv[0] && a.saida_em < iv[1]).toArray();
   const rec = ats.reduce((s, a) => s + (a.valor_recebido || 0), 0), pct = await getCfg('pct_calculo', 35);
   const canc = (await db.atendimentos.where('estado').equals('cancelada').toArray()).filter(a => { const t = a.cancelado_em || a.entrada_em; return t >= iv[0] && t < iv[1]; }).length;
+  const FL = await getFuncs(); FUNCS = FL; const porF = FL.length > 0;
   const vl = (await getCfg('vales', [])).filter(x => dia ? x.data === diaKey(r) : String(x.data).slice(0, 7) === mesKey(r)).sort((a, b) => b.criado_em - a.criado_em), totV = vl.reduce((q, x) => q + (Number(x.valor) || 0), 0);
   const esc7 = await getCfg('escala_semana', {}), seg = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return diaKey(x); };
   const nomeE = id => { const e = EST_E.find(q => q[0] === id); return e ? e[1] : ''; }, naSemana = seg(r) === seg(new Date());
@@ -2262,11 +2822,11 @@ async function htmlCalc(){
   else if (!dia){ const l = DIAS_E.map((n, i) => esc7[i] ? n.slice(0, 3) + ' ' + nomeE(esc7[i]) : '').filter(Boolean); if (l.length) escT = 'Semana atual: ' + l.join(', '); }
   const pg = {dinheiro:0, mbway:0, cartao:0, outro:0};
   ats.forEach(a => { const k = Object.prototype.hasOwnProperty.call(pg, a.forma_pagamento) && a.forma_pagamento !== 'outro' ? a.forma_pagamento : 'outro'; pg[k] += a.valor_recebido || 0; });
-  const fpend = await fechoPendente(), hfe = await getCfg('hora_fecho', '20:00');
+  const fpend = await fechoPendente(), hfe = horaFechoDia(new Date());
   const rot = dia ? (diaKey(r) === diaKey(new Date()) ? 'Hoje · ' : '') + r.toLocaleDateString('pt-PT', {day:'numeric', month:'long', year:'numeric'}) : cap(r.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}));
   const S1 = '<div class="lbl">Percentagem</div><div class="sum" id="adpctbox" data-base="' + rec + '"><div class="line" style="align-items:center"><span><input class="t" id="adpct" inputmode="decimal" value="' + campo(pct) + '" style="width:84px;margin:0;display:inline-block;text-align:right" aria-label="Percentagem"> %</span><b id="adpctv" style="font-size:calc(26 * var(--u))">' + eur(rec * pct / 100) + '</b></div></div>' +
     '<div class="lbl vl">Vales<button class="lnk" data-ad="vnovo">+ Vale</button></div><div class="sum" id="vbox">' + (vl.length
-      ? vl.map(x => '<div class="line"><span>' + (dia ? '' : fmtD(keyData(x.data)).slice(0, 5) + ' · ') + esc(x.nota || 'Vale') + '</span><span><b>−' + eur(x.valor) + '</b><button class="lnk" data-ad="vdel" data-v="' + x.id + '" aria-label="Apagar vale">' + (A.conf === 'v' + x.id ? 'Apagar?' : '✕') + '</button></span></div>').join('') + '<div class="line"><b>Total de vales</b><b>−' + eur(totV) + '</b></div>'
+      ? vl.map(x => '<div class="line"><span>' + (dia ? '' : fmtD(keyData(x.data)).slice(0, 5) + ' · ') + esc(x.nota || 'Vale') + (porF ? ' · ' + esc(nomeFunc(x.func)) : '') + '</span><span><b>−' + eur(x.valor) + '</b><button class="lnk" data-ad="vdel" data-v="' + x.id + '" aria-label="Apagar vale">' + (A.conf === 'v' + x.id ? 'Apagar?' : '✕') + '</button></span></div>').join('') + '<div class="line"><b>Total de vales</b><b>−' + eur(totV) + '</b></div>'
       : '<span class="lbl" style="margin:0">Sem vales. Descontam depois dos ' + campo(pct) + '%.</span>') + '</div>';
   const S2 = '<div class="lbl">Resumo rápido</div><div class="sum" id="rsbox" data-vales="' + totV + '" data-rot="' + esc(rot) + '" data-conc="' + ats.length + '" data-canc="' + canc + '" data-rec="' + rec + '" data-esc="' + esc(escT) + '" data-pg="' + [pg.dinheiro, pg.mbway, pg.cartao, pg.outro].join('|') + '">' +
       '<div class="line"><span>Viaturas concluídas</span><b>' + ats.length + '</b></div>' +
@@ -2280,10 +2840,24 @@ async function htmlCalc(){
   const S3 = '<div class="lbl">Por meio de pagamento</div><div class="sum" id="pgbox">' +
       '<div class="line"><span>Dinheiro (gaveta)</span><b>' + eur(pg.dinheiro) + '</b></div>' +
       '<div class="line"><span>MB Way</span><b>' + eur(pg.mbway) + '</b></div>' +
-      '<div class="line"><span>Multibanco / Cartão</span><b>' + eur(pg.cartao) + '</b></div>' +
-      (pg.outro > 0 ? '<div class="line"><span>Transferência / outro</span><b>' + eur(pg.outro) + '</b></div>' : '') +
+      ((pg.cartao + pg.outro) > 0 ? '<div class="line"><span>Cartão / transferência (antigos)</span><b>' + eur(pg.cartao + pg.outro) + '</b></div>' : '') +
       '<div class="line"><b>Total</b><b>' + eur(rec) + '</b></div>' +
       '<small class="lbl" style="margin:6px 0 0">Só divide o que já entrou. Não altera os ' + campo(pct) + '% nem os Vales.</small></div>';
+  let S1x = S1, S2x = S2;
+  if (porF){
+    const r2 = n => Math.round(n * 100) / 100, ids = ['adm'].concat(FL.map(f => f.id));
+    [].concat([].concat.apply([], ats.map(fidsDe)), vl.map(x => x.func || 'adm')).forEach(i => { if (ids.indexOf(i) < 0) ids.push(i); });
+    const G = ids.map(i => { const f = FL.find(q => q.id === i), tx = i === 'adm' ? (typeof pct === 'number' && isFinite(pct) ? pct : 35) : (f ? f.taxa : 35), mine = ats.filter(a => temF(a, i)), br = r2(mine.reduce((q, a) => q + parteDe(a, i, a.valor_recebido || 0), 0)), vv = vl.filter(x => (x.func || 'adm') === i).reduce((q, x) => q + (Number(x.valor) || 0), 0), com = r2(br * tx / 100);
+      return {nome:nomeFunc(i), tx:tx, n:mine.length, br:br, vv:vv, com:com, liq:r2(com - vv), ativo:i === 'adm' || !f || f.ativo}; }).filter(g => g.n || g.vv || g.ativo);
+    const tC = G.reduce((q, g) => q + g.com, 0), tL = G.reduce((q, g) => q + g.liq, 0);
+    const txt = ['Resumo — ' + rot, 'Viaturas concluídas: ' + ats.length, 'Viaturas canceladas: ' + canc, 'Faturado na Caixa: ' + eurR(rec)].concat(G.map(g => g.nome + ' (' + g.n + '): ' + eurR(g.br) + ' × ' + campo(g.tx) + '% = ' + eurR(g.com) + ' − vales ' + eurR(g.vv) + ' = ' + eurR(g.liq)), ['Líquido total: ' + eurR(tL)], escT ? ['Escala — ' + escT] : []).join('\n');
+    S1x = S1.slice(S1.indexOf('<div class="lbl vl">'));
+    S2x = '<div class="lbl">Por funcionário</div><div class="sum" id="rsbox" data-txt="' + esc(txt) + '" data-vales="' + totV + '" data-rot="' + esc(rot) + '" data-conc="' + ats.length + '" data-canc="' + canc + '" data-rec="' + rec + '" data-esc="' + esc(escT) + '" data-pg="' + [pg.dinheiro, pg.mbway, pg.cartao, pg.outro].join('|') + '">' +
+      '<div class="line"><span>Viaturas concluídas</span><b>' + ats.length + '</b></div><div class="line"><span>Viaturas canceladas</span><b>' + canc + '</b></div><div class="line"><span>Faturado na Caixa</span><b>' + eur(rec) + '</b></div>' +
+      G.map(g => '<div style="border-top:1px solid #2a2f36;margin-top:8px;padding-top:6px"><div class="line"><b>' + esc(g.nome) + '</b><small>' + g.n + (g.n === 1 ? ' serviço' : ' serviços') + '</small></div><div class="line"><span>Bruto</span><b>' + eur(g.br) + '</b></div><div class="line"><span>' + campo(g.tx) + '% do bruto</span><b>' + eur(g.com) + '</b></div><div class="line"><span>Vales (depois da %)</span><b>' + (g.vv > 0 ? '−' : '') + eur(g.vv) + '</b></div><div class="line"><b>Líquido</b><b>' + eur(g.liq) + '</b></div></div>').join('') +
+      '<div class="line" style="font-size:calc(19 * var(--u));border-top:1px solid #2a2f36;margin-top:8px;padding-top:6px"><span>Líquido total</span><b id="rsn">' + eur(tL) + '</b></div>' +
+      '<button class="wide" data-ad="rscopy" style="margin-top:10px">Copiar resumo</button></div>';
+  }
   // ----- Fecho em 2 passos (só apresentação: não altera 35%, Vales nem a gravação do fecho) -----
   const teto = await getCfg('vales_teto', 50), tetoN = (typeof teto === 'number' && isFinite(teto) && teto > 0) ? teto : 0, porDia = {};
   vl.forEach(x => { porDia[x.data] = (porDia[x.data] || 0) + (Number(x.valor) || 0); });
@@ -2293,19 +2867,21 @@ async function htmlCalc(){
   const passo = f2 ? ((A.f2d === dk && (A.f2p === 1 || A.f2p === 2)) ? A.f2p : (cfd.ok ? 2 : 1)) : 0;
   const cfv = k => (typeof cfd[k] === 'number' && isFinite(cfd[k])) ? cfd[k] : null;
   const dif = (c, x) => { if (c === null) return ''; const d = Math.round((c - x) * 100) / 100; return Math.abs(d) < 0.005 ? '✓ Certo' : (d > 0 ? '+' : '−') + eur(Math.abs(d)); };
-  const MEIOS = [['d', 'Dinheiro (gaveta)', pg.dinheiro], ['m', 'MB Way', pg.mbway], ['c', 'Multibanco / Cartão', pg.cartao]];
+  const MEIOS = [['d', 'Dinheiro (gaveta)', pg.dinheiro], ['m', 'MB Way', pg.mbway]];
   const CF1 = '<div class="lbl">Passo 1 · Conferência física</div><div class="sum" id="cfbox">' +
     MEIOS.map(m => '<div class="cfl"><span>' + m[1] + '<small class="cfx" style="text-align:left">Esperado ' + eur(m[2]) + '</small></span><span><input class="t money" id="cf_' + m[0] + '" inputmode="decimal" data-exp="' + m[2] + '" value="' + (cfv(m[0]) === null ? '' : campo(cfv(m[0]))) + '" placeholder="Contado" aria-label="Contado em ' + m[1] + '"><small class="cfx" id="cfx_' + m[0] + '">' + dif(cfv(m[0]), m[2]) + '</small></span></div>').join('') +
-    (pg.outro > 0 ? '<div class="line"><span>Transferência / outro</span><b>' + eur(pg.outro) + '</b></div>' : '') +
+    ((pg.cartao + pg.outro) > 0 ? '<div class="line"><span>Cartão / transferência (antigos)</span><b>' + eur(pg.cartao + pg.outro) + '</b></div>' : '') +
     '<small class="lbl" style="margin:6px 0 0">Conte o que tem na gaveta e nos terminais. Só confere; não altera os ' + campo(pct) + '% nem os Vales.</small>' +
     '<button class="go blue sm" style="width:100%;margin-top:10px" data-ad="f2ok">CONFIRMAR CONFERÊNCIA</button></div>';
   const CF2 = '<div class="lbl">Conferência confirmada</div><div class="sum">' + MEIOS.map(m => '<div class="line"><span>' + m[1] + '</span><span>' + eur(cfv(m[0]) === null ? 0 : cfv(m[0])) + ' <small>' + dif(cfv(m[0]), m[2]) + '</small></span></div>').join('') + '<button class="lnk" data-ad="f2p" data-v="1">← Rever conferência</button></div>';
   const stp = f2 ? '<div class="stp"><button class="chip' + (passo === 1 ? ' on' : '') + '" data-ad="f2p" data-v="1">① Conferência</button><button class="chip' + (passo === 2 ? ' on' : '') + '" data-ad="f2p" data-v="2">② Cálculo</button></div>' : '';
-  const MID = (!f2 ? S1 + S2 + S3 : passo === 1 ? CF1 : CF2 + S1 + S2 + '<button class="wide" data-ad="caixa" style="margin-top:10px">Gravar fecho na Caixa</button>');
+  const txtF = ['Fecho — ' + rot, 'Viaturas entregues: ' + ats.length, 'Canceladas (fora do total): ' + canc, 'Total faturado da loja: ' + eurR(rec), 'Dinheiro: ' + eurR(pg.dinheiro), 'MB Way: ' + eurR(pg.mbway)].concat((pg.cartao + pg.outro) > 0 ? ['Cartão/transferência (antigos): ' + eurR(pg.cartao + pg.outro)] : []).join('\n');
+  const FCH = '<div class="lbl">Fecho do dia · total da loja</div><div class="sum" id="fcbox" data-txt="' + esc(txtF) + '"><div class="line" style="font-size:calc(19 * var(--u))"><span>Total faturado</span><b>' + eur(rec) + '</b></div><div class="line"><span>Viaturas entregues</span><b>' + ats.length + '</b></div><div class="line"><span>Canceladas (fora do total)</span><b>' + canc + '</b></div><button class="wide" data-ad="fccopy" style="margin-top:10px">Copiar fecho</button><button class="lnk" data-ad="fcom" style="margin-top:6px">' + (A.fcom ? 'Esconder comissões' : 'Ver comissões (fora do fecho)') + '</button></div>';
+  const MID = (!f2 ? S1x + S2x + S3 : passo === 1 ? CF1 : CF2 + FCH + S3 + (A.fcom ? S1x + S2x : '') + '<button class="wide" data-ad="caixa" style="margin-top:10px">Gravar fecho na Caixa</button>');
   return hdrA('Cálculo / Fecho', '') + '<div class="fb oq">' + subC('calc') + (fpend ? '<div class="alr" role="status">⏰ Falta fechar o dia de hoje.<button class="lnk" data-ad="caixa">Fechar agora</button></div>' : '') + valesAviso + '<div class="chips"><button class="chip' + (dia ? ' on' : '') + '" data-ad="cmodo" data-v="dia">Dia</button><button class="chip' + (!dia ? ' on' : '') + '" data-ad="cmodo" data-v="mes">Mês</button></div>' +
     '<div class="nav"><button class="back" data-ad="cprev" aria-label="Período anterior">‹</button><span>' + esc(rot) + '</span><button class="back" data-ad="cnext" aria-label="Período seguinte"' + (iv[1] > Date.now() ? ' disabled' : '') + '>›</button></div>' +
     (dia ? '<button class="chip ecal" data-ad="f2tog" aria-pressed="' + !!f2 + '">Fecho em 2 passos: ' + (f2 ? 'ligado' : 'desligado') + '</button>' + stp : '') + '<div class="kpis"><div class="kpi"><small>Total recebido</small><b>' + eur(rec) + '</b></div><div class="kpi"><small>Serviços</small><b>' + ats.length + '</b></div></div>' +
-    MID + '<div class="lbl">Lembrete de fecho</div><div class="sum"><div class="line"><span>Avisar a partir das</span><input class="t" type="time" id="hfecho" value="' + esc(/^\d{2}:\d{2}$/.test(hfe) ? hfe : '') + '" aria-label="Hora do lembrete de fecho" style="width:auto;margin:0;height:44px"></div><small class="lbl" style="margin:6px 0 0">Vazio = sem lembrete. Só aparece se houver serviços entregues hoje e o fecho ainda não estiver guardado.</small></div>' +
+    MID + '<div class="lbl">Hora de fecho de caixa</div><div class="sum"><div class="line"><span>Hoje</span><b>' + esc(hfe) + '</b></div><small class="lbl" style="margin:6px 0 0">Automático: 23:00 às sextas e sábados; 22:00 nos restantes dias. Avisa à hora, ou depois, se o fecho ficar pendente (só com serviços entregues hoje).</small></div>' +
     '<div class="lbl">Teto de Vales por dia</div><div class="sum"><div class="line"><span>Avisar acima de (€)</span><input class="t money" id="vteto" inputmode="decimal" value="' + (tetoN ? campo(tetoN) : '') + '" placeholder="Sem aviso" aria-label="Teto de Vales por dia em euros" style="width:110px;margin:0;height:44px;text-align:right"></div><small class="lbl" style="margin:6px 0 0">Só avisa; nunca bloqueia o lançamento de um Vale.</small></div>' +
     '<p class="lbl">Apenas informativo.</p></div>';
 }
@@ -2319,14 +2895,15 @@ async function fecho2Acao(f, v){
       A.f2d = dk; A.f2p = v === '2' ? 2 : 1; return renderA(true);
     }
     const q = {};
-    for (const k of ['d', 'm', 'c']){ const el = document.getElementById('cf_' + k), n = el ? valEur(el.value) : null; if (n === null || n === undefined) return msg('Preencha o que contou em cada meio (0 se não houver).'); q[k] = n; }
-    const all = Object.assign({}, await getCfg('conf_fecho', {})); all[dk] = {d:q.d, m:q.m, c:q.c, ok:true, t:Date.now()};
+    for (const k of ['d', 'm']){ const el = document.getElementById('cf_' + k), n = el ? valEur(el.value) : null; if (n === null || n === undefined) return msg('Preencha o que contou em cada meio (0 se não houver).'); q[k] = n; }
+    const all = Object.assign({}, await getCfg('conf_fecho', {})); all[dk] = {d:q.d, m:q.m, c:0, ok:true, t:Date.now()};
     const lim = diaKey(new Date(Date.now() - 45 * 86400000)); Object.keys(all).forEach(d => { if (d < lim) delete all[d]; });
     await new Promise(r => setTimeout(r, 80)); const cur2 = Object.assign({}, await getCfg('conf_fecho', {})); cur2[dk] = all[dk]; Object.keys(all).forEach(d => { if (d !== dk && !(d in cur2)) cur2[d] = all[d]; }); await setCfg('conf_fecho', cur2); A.f2d = dk; A.f2p = 2; renderA(true);
   } catch(err) { msg('Não foi possível guardar.'); }
 }
+const horaFechoDia = d => { const w = new Date(d).getDay(); return (w === 5 || w === 6) ? '23:00' : '22:00'; };
 async function fechoPendente(){
-  const h = await getCfg('hora_fecho', '20:00'); if (!/^\d{2}:\d{2}$/.test(h)) return false;
+  const h = horaFechoDia(new Date());
   const n = new Date(), p = h.split(':').map(Number); if (n.getHours() * 60 + n.getMinutes() < p[0] * 60 + p[1]) return false;
   if (await db.fechos.get(diaKey(n))) return false;
   const i0 = hoje0().getTime();
@@ -2334,10 +2911,11 @@ async function fechoPendente(){
 }
 function textoResumo(){
   const b = document.getElementById('rsbox'); if (!b) return '';
+  if (b.dataset.txt) return b.dataset.txt;
   const rec = Number(b.dataset.rec), p = valEur((document.getElementById('adpct') || {}).value);
   const pc = p === null || p === undefined ? 35 : p;
   const l = ['Resumo — ' + b.dataset.rot, 'Viaturas concluídas: ' + b.dataset.conc, 'Viaturas canceladas: ' + b.dataset.canc, 'Faturado na Caixa: ' + eurR(rec), campo(pc) + '%: ' + eurR(rec * pc / 100), 'Vales descontados: ' + (Number(b.dataset.vales || 0) > 0 ? '−' : '') + eurR(Number(b.dataset.vales || 0)), 'Líquido final: ' + eurR(rec * pc / 100 - Number(b.dataset.vales || 0))];
-  if (b.dataset.pg){ const q = b.dataset.pg.split('|').map(Number); l.push('Dinheiro: ' + eurR(q[0] || 0), 'MB Way: ' + eurR(q[1] || 0), 'Multibanco/Cartão: ' + eurR(q[2] || 0)); if (q[3] > 0) l.push('Outros: ' + eurR(q[3])); }
+  if (b.dataset.pg){ const q = b.dataset.pg.split('|').map(Number); l.push('Dinheiro: ' + eurR(q[0] || 0), 'MB Way: ' + eurR(q[1] || 0)); if ((q[2] || 0) + (q[3] || 0) > 0) l.push('Cartão/transferência (antigos): ' + eurR((q[2] || 0) + (q[3] || 0))); }
   if (b.dataset.esc) l.push('Escala — ' + b.dataset.esc);
   return l.join('\n');
 }
@@ -2347,11 +2925,18 @@ async function copiarTexto(t){
 }
 // ----- Escala semanal (só informativa; não toca em Caixa, Despesas, Histórico nem Cálculo) -----
 const DIAS_E = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
-const EST_E = [['ab', 'Abertura'], ['fe', 'Fecho'], ['fo', 'Folga'], ['fw', 'Fui trabalhar']];
+const EST_E = [['ab', 'Abertura'], ['fe', 'Fecho'], ['fo', 'Folga'], ['fw', 'Fui trabalhar'], ['nf', 'Não foi']];
 async function htmlEscala(){
-  const esc7 = await getCfg('escala_semana', {}), hj = (new Date().getDay() + 6) % 7;
+  FUNCS = await getFuncs(); const ro = ehFunc(); let fid = ro ? papelF() : (A.ef || 'adm');
+  if (fid !== 'adm' && !FUNCS.some(f => f.id === fid)){ fid = 'adm'; A.ef = 'adm'; }
+  const ER = await escRead(fid), esc7 = ER.sem, hj = (new Date().getDay() + 6) % 7;
   if (A.ecal === undefined){ try { A.ecal = localStorage.getItem('lv_ecal') === '1'; } catch(err) { A.ecal = false; } }
-  const esd = A.ecal ? await getCfg('escala_dias', {}) : {}, ag = A.ecal ? await getCfg('agenda_dias', {}) : {};
+  const esd = A.ecal ? ER.dias : {}, ag = A.ecal ? await getCfg('agenda_dias', {}) : {}, vv = {};
+  if (A.ecal){
+    const m0 = A.cmes || (A.cmes = new Date(new Date().getFullYear(), new Date().getMonth(), 1)), i0 = m0.getTime(), i1 = new Date(m0.getFullYear(), m0.getMonth() + 1, 1).getTime();
+    (await db.atendimentos.where('estado').equals('entregue').filter(a => a.saida_em >= i0 && a.saida_em < i1).toArray()).forEach(a => { const k = diaKey(new Date(a.saida_em)); vv[k] = (vv[k] || 0) + (a.valor_recebido || 0); });
+  }
+  const selF = ro ? '<p class="lbl" style="margin-top:0">A minha escala · só leitura</p>' : (FUNCS.length ? '<div class="chips">' + [{id:'adm', nome:'Admin/dono'}].concat(FUNCS).map(f => '<button class="chip' + (fid === f.id ? ' on' : '') + '" data-ad="efsel" data-v="' + esc(f.id) + '">' + esc(f.nome) + '</button>').join('') + '</div>' : '');
   const tem = Object.keys(esc7 || {}).length > 0, conf = A.conf === 'escr';
   const nome = id => { const e = EST_E.find(x => x[0] === id); return e ? e[1] : '—'; };
   const limpa = '<button class="chip eslimpa' + (conf ? ' on' : '') + '" data-ad="ereset"' + (tem || conf ? '' : ' disabled') + '>' + (conf ? 'Confirmar?' : 'Limpar semana') + '</button>';
@@ -2359,10 +2944,10 @@ async function htmlEscala(){
   const nd = await getCfg('notas_dia', {}), nt = nd && typeof nd[diaKey(new Date())] === 'string' ? nd[diaKey(new Date())] : '';
   if (A.nd === undefined){ try { A.nd = localStorage.getItem('lv_nd') === '1'; } catch(err) { A.nd = false; } }
   const nbox = '<button class="chip ecal" data-ad="nd" aria-expanded="' + !!A.nd + '">📝 Notas do dia' + (nt ? ' ●' : '') + ' ' + (A.nd ? '▴' : '▾') + '</button>' + (A.nd ? '<textarea class="t" id="ndnota" rows="3" maxlength="400" placeholder="Apontamentos do turno (só para si)" aria-label="Notas do dia">' + esc(nt) + '</textarea><small class="lbl" style="margin:0 0 10px">Só do dia de hoje. Não se mistura com as notas das viaturas.</small>' : '');
-  return hdrA('Escala', '', limpa) + '<div class="fb">' + nbox + cont +
-    DIAS_E.map((n, i) => '<button class="esr' + (i === hj ? ' hj' : '') + '" data-ad="edia" data-v="' + i + '" aria-label="' + n + ': ' + nome(esc7[i]) + '. Toque para mudar"><span>' + n + (i === hj ? '<span class="hjt">Hoje</span>' : '') + '</span><span class="sel' + (esc7[i] ? ' s-' + esc7[i] : '') + '">' + nome(esc7[i]) + '</span></button>').join('') +
-    '<p class="lbl" style="margin-top:8px">Toque no dia para mudar o estado. Só informativo.</p>' +
-    '<button class="chip ecal" data-ad="ecal" aria-expanded="' + !!A.ecal + '">📅 Calendário do mês ' + (A.ecal ? '▴' : '▾') + '</button>' + (A.ecal ? htmlCalendario(esd, esc7 || {}, ag) : '') + '</div>';
+  return hdrA('Escala', '', ro ? '' : limpa) + '<div class="fb">' + selF + nbox + cont +
+    DIAS_E.map((n, i) => '<' + (ro ? 'div' : 'button') + ' class="esr' + (i === hj ? ' hj' : '') + '"' + (ro ? '' : ' data-ad="edia" data-v="' + i + '"') + ' aria-label="' + n + ': ' + nome(esc7[i]) + (ro ? '' : '. Toque para mudar') + '"><span>' + n + (i === hj ? '<span class="hjt">Hoje</span>' : '') + '</span><span class="sel' + (esc7[i] ? ' s-' + esc7[i] : '') + '">' + nome(esc7[i]) + '</span></' + (ro ? 'div' : 'button') + '>').join('') +
+    '<p class="lbl" style="margin-top:8px">' + (ro ? 'Só leitura. O Administrador define a escala.' : 'Toque no dia para mudar o estado. Só informativo.') + '</p>' +
+    '<button class="chip ecal" data-ad="ecal" aria-expanded="' + !!A.ecal + '">📅 Calendário do mês ' + (A.ecal ? '▴' : '▾') + '</button>' + (A.ecal ? htmlCalendario(esd, esc7 || {}, ag, vv) + '<p class="lbl">Valor pequeno em cada dia: total da loja (entregues, sem cancelados).</p>' : '') + '</div>';
 }
 const SELO = {N:['Novo','n'], C:['Correção','c'], A:['Ajuste','a']};
 const NT_TIPOS = [['erro','Erro'], ['visual','Visual'], ['calculo','Cálculo'], ['outro','Outro']], NT_ECRAS = ['Início', 'Histórico', 'Cálculo', 'Escala', 'Mais'];
@@ -2477,6 +3062,7 @@ function htmlTools(){
 flow.addEventListener('click', e => {
   const b = e.target.closest('[data-ad]'); if (!b || !A || b.disabled) return;
   const f = b.dataset.ad, v = b.dataset.v;
+  if (ehFunc() && NEG_F.indexOf(f) >= 0){ msg('Só o Administrador pode fazer isto.'); return; }
   if (f === 'close'){ flow.classList.remove('on'); refresh(); }
   else if (f === 'menu'){ A.view = 'menu'; A.conf = null; renderA(); }
   else if (f === 'admpin') admPede();
@@ -2488,7 +3074,12 @@ flow.addEventListener('click', e => {
   else if (f === 'vnovo') novoVale();
   else if (f === 'dtalt') abrirDataAlt(v);
   else if (f === 'risco') abrirRisco(v, 'det');
+  else if (f === 'dano') abrirDO('dn', v, 'det');
+  else if (f === 'objeto') abrirDO('ob', v, 'det');
+  else if (f === 'dnst') alternaDO('dn', v);
+  else if (f === 'obst') alternaDO('ob', v);
   else if (f === 'altval') abrirAltVal(v);
+  else if (f === 'quota') abrirQuota(v);
   else if (f === 'ecent') alternaEspera(v);
   else if (f === 'tema'){ setTema(v, true); renderA(true); }
   else if (f === 'cdia') abrirDia(v);
@@ -2533,16 +3124,26 @@ flow.addEventListener('click', e => {
   else if (f === 'modo'){ A.modo = v; A.cont = ''; renderA(); }
   else if (f === 'calc'){ A.view = 'calc'; renderA(); }
   else if (f === 'escala'){ A.view = 'escala'; A.conf = null; renderA(); }
+  else if (f === 'fccopy'){ const bx = document.getElementById('fcbox'); copiarTexto(bx ? bx.dataset.txt || '' : '').then(ok => msg(ok ? 'Fecho copiado.' : 'Não foi possível copiar.')); }
+  else if (f === 'fcom'){ A.fcom = !A.fcom; renderA(true); }
   else if (f === 'rscopy'){ copiarTexto(textoResumo()).then(ok => msg(ok ? 'Resumo copiado.' : 'Não foi possível copiar. Selecione o texto à mão.')); }
+  else if (f === 'func'){ A.view = 'func'; A.conf = null; renderA(); }
+  else if (f === 'fnovo') abrirFunc('novo', '');
+  else if (f === 'fcod') abrirFunc('cod', v);
+  else if (f === 'fativo') fAtivo(v);
+  else if (f === 'ftaxa') fTaxa(v);
+  else if (f === 'fdel'){ if (A.conf === 'f' + v){ A.conf = null; fRemover(v); } else { A.conf = 'f' + v; renderA(true); } }
   else if (f === 'novidades'){ marcarVisto(); A.view = 'novidades'; renderA(); refresh(); }
+  else if (f === 'efsel'){ A.ef = v; A.conf = null; renderA(true); }
+  else if (f === 'hf'){ A.hf = v || ''; renderA(true); }
   else if (f === 'edia'){
     const d = Number(v), ids = [''].concat(EST_E.map(x => x[0]));
-    getCfg('escala_semana', {}).then(o => { o = Object.assign({}, o); const n = ids[(ids.indexOf(o[d] || '') + 1) % ids.length]; if (n) o[d] = n; else delete o[d]; return setCfg('escala_semana', o); })
+    const fe = escScope(); escRead(fe).then(R => { const n = ids[(ids.indexOf(R.sem[d] || '') + 1) % ids.length]; return escGrava(fe, String(d), n); })
       .then(() => { A.conf = null; renderA(true); }).catch(() => msg('Não foi possível guardar a escala.'));
   }
   else if (f === 'ereset'){
     if (A.conf !== 'escr'){ A.conf = 'escr'; return renderA(true); }
-    setCfg('escala_semana', {}).then(() => { A.conf = null; renderA(true); msg('Escala limpa.'); }).catch(() => msg('Não foi possível limpar a escala.'));
+    escLimpaSem(escScope()).then(() => { A.conf = null; renderA(true); msg('Escala limpa.'); }).catch(() => msg('Não foi possível limpar a escala.'));
   }
   else if (f === 'cmodo'){ A.cm = v; renderA(); }
   else if (f === 'cprev' || f === 'cnext'){
@@ -2571,7 +3172,7 @@ flow.addEventListener('click', e => {
   else if (f === 'limpar'){
     if (A.conf !== 'limpar'){ A.conf = 'limpar'; return renderA(true); }
     Promise.all(['atendimentos','viaturas','atendimento_servicos','fotos','avarias','clientes','orcamentos','despesas','fechos','produtos','movimentos_stock','lembretes'].map(t => db[t].clear()))
-      .then(() => setCfg('vales', [])).then(() => setCfg('polimento', {})).then(() => setCfg('escala_dias', {})).then(() => setCfg('agenda_dias', {})).then(() => setCfg('notas_dia', {})).then(() => setCfg('notas_app', [])).then(() => setCfg('conf_fecho', {})).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
+      .then(() => setCfg('vales', [])).then(() => setCfg('polimento', {})).then(() => setCfg('escala_dias', {})).then(() => setCfg('agenda_dias', {})).then(() => setCfg('notas_dia', {})).then(() => setCfg('notas_app', [])).then(() => setCfg('funcs', [])).then(() => setCfg('escala_f', {})).then(() => setCfg('conf_fecho', {})).then(() => { A.conf = null; return refresh(); }).then(() => { msg('Dados apagados.'); renderA(true); }).catch(() => msg('Não foi possível apagar.'));
   }
 });
 flow.addEventListener('input', e => {
@@ -2731,9 +3332,9 @@ function textoRetorno(x){
 function contactarLb(id){
   const x = A.lb.find(y => y.l.id === id); if (!x) return;
   const t = textoRetorno(x), n = tel351(x.c && x.c.telemovel);
-  if (n){ try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
-  else if (navigator.share) navigator.share({text:t}).catch(() => {});
-  else { try { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch(e) {} }
+  if (n){ try { window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(waSafe(t)), '_blank'); } catch(e) {} }
+  else if (navigator.share) navigator.share({text:waSafe(t)}).catch(() => {});
+  else { try { window.open('https://wa.me/?text=' + encodeURIComponent(waSafe(t)), '_blank'); } catch(e) {} }
 }
 
 // ----- Relatórios -----
@@ -3164,6 +3765,7 @@ async function puxarVeiculoOrc(m){
     }).catch(() => {});
   }
 })();
+aplicaPapel();
 </script>
 </body>
 </html>

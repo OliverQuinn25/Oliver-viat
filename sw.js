@@ -1,23 +1,25 @@
 // Versão: mude este valor a cada entrega (o navegador só instala um novo SW se este ficheiro mudar).
-const VERSAO = 'lavagem-v38';
+const VERSAO = 'lavagem-v45';
 const PREFIXO = 'lavagem-';
 const CASA = [
   './', 'index.html', 'manifest.webmanifest',
   'vendor/dexie.min.js', 'vendor/jszip.min.js', 'vendor/tesseract.min.js', 'vendor/fonts.css',
   'vendor/fonts/barlow-latin-400-normal.woff2', 'vendor/fonts/barlow-latin-500-normal.woff2',
   'vendor/fonts/barlow-condensed-latin-600-normal.woff2', 'vendor/fonts/barlow-condensed-latin-800-normal.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-maskable-192.png', 'icons/apple-touch-icon.png'
+  'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/icon-maskable-192.png', 'assets/apple-touch-icon.png', 'assets/logo-ticket.png', 'assets/bg-car-wash-spa.png'
 ];
 const OCR = [
   'vendor/tesseract/worker.min.js', 'vendor/tesseract/tesseract-core-lstm.wasm.js',
   'vendor/tesseract/tesseract-core-simd-lstm.wasm.js', 'vendor/tesseract/lang/eng.traineddata.gz'
 ];
+const OPCIONAL = []; // ficheiros extra que não devem bloquear a instalação se faltarem
 const LIMITE_REDE = 4000; // ms: com rede lenta usa a cache em vez de esperar
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSAO);
     await Promise.all(CASA.map(async u => { const r = await fetch(new Request(u, {cache:'reload'})); if (!r.ok) throw new Error(u); await c.put(u, r); }));
+    for (const u of OPCIONAL) { try { await c.add(new Request(u, {cache:'reload'})); } catch (err) {} }
     for (const u of OCR) { try { await c.add(new Request(u, {cache:'reload'})); } catch (err) {} }
     // Sem skipWaiting aqui: a nova versão espera até a pessoa tocar em "Atualizar" na app.
   })());
@@ -35,7 +37,7 @@ self.addEventListener('activate', e => {
 });
 
 const ehApp = (r, u) => r.mode === 'navigate' || /\.(html|js|css|webmanifest|json)$/i.test(u.pathname) || u.pathname.endsWith('/');
-const pesado = u => /\/vendor\/(tesseract\/|fonts\/)/.test(u.pathname) || /\.(png|woff2|gz|wasm)$/i.test(u.pathname);
+const pesado = u => /\/vendor\/(tesseract\/|fonts\/)/.test(u.pathname) || /\.(png|jpe?g|webp|woff2|gz|wasm)$/i.test(u.pathname);
 
 async function redePrimeiro(r, c){
   try {
