@@ -1,4 +1,4 @@
-# Controlo de Lavagem — Car Wash & Spa
+# Controlo de Lavagem — 
 
 Aplicação PWA 100% offline-first para gestão de lavagem automóvel a seco (registo de viaturas, histórico, fecho/cálculo, escala semanal e partilha de tickets).
 
@@ -7,4 +7,4 @@ Aplicação PWA 100% offline-first para gestão de lavagem automóvel a seco (re
 - **Ativos:** `assets/` (ícones PWA, logótipo dos tickets e fundo)
 - **Publicação:** GitHub Pages (`.nojekyll` ativo)
 
-Para detalhes de utilização e backup, consulta o ficheiro `LEIA-ME.txt`.
+Para detalhes de utilização e backup, consulta o ficheiro .
