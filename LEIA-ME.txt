@@ -1,1 +1,55 @@
-2
+CONTROLO DE LAVAGEM - pacote para instalar no telemóvel
+
+1) Subir para o GitHub Pages
+   - Crie um repositório no GitHub e envie para lá TODO o conteúdo desta pasta (index.html, sw.js, manifest.webmanifest, vendor/, icons/, .nojekyll).
+   - Em Settings > Pages escolha "Deploy from a branch", branch main, pasta / (root). O endereço fica https://SEU-UTILIZADOR.github.io/NOME-DO-REPOSITORIO/
+   - Todos os caminhos são relativos, por isso funciona dentro da subpasta do repositório.
+   Alternativa: Netlify (app.netlify.com/drop) ou Cloudflare Pages.
+
+2) Instalar no Samsung
+   - Chrome: abra o endereço, toque em ⋮ e escolha "Instalar aplicação" ou "Adicionar ao ecrã principal".
+   - Samsung Internet: toque em ☰, "Adicionar página a" e "Ecrã inicial".
+   - Abra a app uma vez com internet; depois funciona sem ligação.
+   - Para mudar o ecrã (fullscreen) numa versão já instalada, desinstale e instale de novo.
+
+3) Bloqueio
+   - A app pede um código ao abrir e depois de 2 minutos em segundo plano. Aceita dois códigos (o principal e um secundário), guardados só como hash SHA-256 no início do script do index.html (constantes _s = salt, _h = código principal, _g = código secundário).
+   - 3 tentativas erradas seguidas bloqueiam durante 30 minutos (o bloqueio fica guardado no telemóvel e sobrevive a fechar a app). Durante o bloqueio, só o código principal (_h) desbloqueia e limpa o contador; o secundário (_g) só funciona fora do bloqueio.
+   - Códigos de 4 dígitos confirmam-se com o botão ✓; os de 6 dígitos entram sozinhos.
+   - Para trocar um código: gere SHA-256 de (_s + novo código) em hexadecimal e substitua o valor.
+   - É uma barreira de privacidade simples, não segurança forte: quem tiver acesso técnico ao ficheiro ou ao armazenamento do navegador pode contorná-la (por exemplo limpando os dados do site ou alterando a hora do telemóvel).
+
+4) Atualizações
+   - Os ficheiros da app (HTML/JS/CSS) são pedidos primeiro à rede e só vêm da cache quando está offline.
+   - Em Mais > Novidades e Versões há o botão Procurar atualização. Quando há uma versão nova, aparece o aviso "Nova versão disponível" com o botão Atualizar. A app nunca recarrega sozinha: só muda de versão quando tocar em Atualizar (ou ao fechar e abrir de novo a app). As caches antigas são apagadas nessa altura. Os dados (Dexie) nunca são apagados.
+   - Em cada entrega nova, altere o valor de VERSAO no início do sw.js (por exemplo lavagem-v27). Sem isso o navegador pode não detetar a atualização.
+
+5) Novidades
+   - A secção Mais > Novidades e Versões lista as versões. Para acrescentar uma, edite a lista NOVIDADES no início do script do index.html: copie um bloco e ponha-o em primeiro lugar (v, d, itens). O selo "Novo" aparece sozinho quando a versão mais recente é diferente da última que foi vista no telemóvel.
+
+6) Dados
+   - Os Vales, as metas, os extras rápidos e a escala ficam na configuração local e entram no backup.
+   - Ficam só neste telemóvel. Faça backup com fotos em Mais > Backup e dados e guarde o ficheiro fora do telemóvel.
+   - Ao atualizar a app, os dados mantêm-se (o endereço não pode mudar).
+
+v3.6 - Rascunho da entrada: ao abrir a câmara a entrada fica guardada neste telemóvel e volta se a app recarregar. A app não pede o código ao voltar da câmara (até 10 min) nem ao trocar de app por menos de 2 min.
+
+v3.7 - Alterar data da viatura (na Entrada e no Histórico > visita > Alterar data). Escala: calendário do mês com estado do dia e marcações (só lembrete). Tudo guardado no telemóvel e incluído no backup.
+
+v3.8 - Correções de segurança: atraso crescente durante o bloqueio, restauro de backup validado (um backup só de dados já não apaga as fotos), matrículas protegidas e proteção contra duplo toque em Registar.
+
+v3.9 - Ícone novo (silhueta de carro) e atalhos no ícone da app (Nova viatura, Cálculo / Fecho). Mais > App e Sistema > Tema: Escuro ou Exterior / Sol forte. Se já tem a app instalada e o ícone não mudar, desinstale e instale de novo (os dados ficam no telemóvel; faça backup antes por precaução).
+v3.10 (25/12/2026): leitor de matrícula por foto melhorado (recorte central, faixa azul ignorada, contraste/nitidez/binarização, PSM 7/8 com recurso a 6, correção por posição, confirmação antes de seguir). Service Worker lavagem-v33.
+v3.11 (25/12/2026): orçamento rápido de polimento (copiar/enviar), estado Em parque com hora, total por meio de pagamento + lembrete de fecho em Cálculo, aviso de nota/avaria ao registar matrícula, notas do dia na Escala, exportação CSV do mês (Mais → Backup e dados), ecrã limpo (botão ◐ no Início). Sem alterações ao esquema Dexie. Service Worker lavagem-v34.
+v3.11.1 (25/12/2026): correção — 'Em parque / a aguardar levantamento' é uma marca separada (parque_em) e já não muda o estado para 'Pronta'. Service Worker lavagem-v35.
+v3.12 (25/12/2026): desbloqueio opcional por impressão digital (WebAuthn), com bloqueio da digital após 3 falhas até entrar com o código.
+v3.13 (25/12/2026): Novidades e Versões mais curto (histórico recolhível, selos Novo/Correção/Ajuste) e bloco de anotações/erros locais com 'Copiar prompt'. Service Worker lavagem-v36.
+v3.15 (26/12/2026): botão Administração (mesmo código/digital) com Cálculo, preços, backup, dados e atualizações; v3.14: etiqueta Cliente no centro, registo de pano/contaminação, fecho em 2 passos e aviso de Vales. SW lavagem-v37.
+v3.16 (27/12/2026): valor a cobrar ajustável no registo (preço base guardado) e Alterar valor no Histórico só em Administração, com auditoria. SW lavagem-v38.
+v3.17 (30/12/2026): vales acima de 50 EUR exigem justificacao. SW lavagem-v39.
+v3.18 (30/12/2026): funcionarios com codigo e taxa (35/32/30%), atribuicao de viaturas pelo Admin, estado Aguarda entrega Admin, ticket por viatura, danos e objetos perdidos, calculo por funcionario. SW lavagem-v40.
+v3.19 - Calculo, Historico e Escala por perfil; Stock/Lembretes so Admin; tema Dia/Noite (SW lavagem-v41)
+v3.20 - Multi-funcionario com divisao de valor; Orcamento so Admin; Ticket de Saida renovado (SW lavagem-v42)
+v3.21 - Barra de abas fixa; Inicio do funcionario com cartao de estado vazio (SW lavagem-v43)
+v3.22 - Cronometro, hora de entrega e atraso, relogio, cartao vertical (SW lavagem-v44)
+v3.24 - Logotipo CAR wash & spa (icones, marca de agua sem bordas, tickets com PNG); Orcamento total editavel; Entrega prevista; avisos Admin; fecho automatico; texto WhatsApp sem caracteres invalidos (SW lavagem-v45). Nota: icons/ passou para assets/
